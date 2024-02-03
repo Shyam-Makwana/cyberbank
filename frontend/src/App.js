@@ -1,17 +1,20 @@
 import './App.css';
+import React from 'react';
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import Navbar from './components/navbar/navbar';
+import Home from './pages/home/home';
+import User from './pages/user/user';
 
-function App() {
+const App = () => {
   return (
-    <div className="App">
-      <header className="App-header">
-        <h1 style={{ color: "red" }}>
-          CyberBank
-        </h1>
-        <h3>
-          Systems & Protocol Security and Information Assurance Project
-        </h3>
-      </header>
-    </div>
+    <Router>
+      <Navbar />
+      <Routes>
+        <Route exact path="/" element={<Home />} />
+        <Route exact path="/home" element={<Home />} />
+        <Route exact path="/user" element={<User />} />
+      </Routes>
+    </Router>
   );
 }
 
