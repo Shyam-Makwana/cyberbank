@@ -4,6 +4,7 @@ import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import Navbar from './components/navbar/navbar';
 import Home from './pages/home/home';
 import User from './pages/user/user';
+import Login from './pages/login/login';
 
 const App = () => {
   return (
@@ -11,8 +12,8 @@ const App = () => {
       <Navbar />
       <Routes>
         <Route exact path="/" element={<Home />} />
-        <Route exact path="/home" element={<Home />} />
-        <Route exact path="/user" element={<User />} />
+        <Route exact path="/new-user" element={<User />} />
+        <Route exact path="/login" element={<Login />} />
       </Routes>
     </Router>
   );

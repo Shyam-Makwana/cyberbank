@@ -1,4 +1,5 @@
 import React from 'react';
+import { Box } from '@mui/material';
 
 const Home = () => {
   return (
@@ -6,9 +7,10 @@ const Home = () => {
       <h1 style={{ color: "red" }}>
         CyberBank
       </h1>
-      <h3>
-        Systems & Protocol Security and Information Assurance Project
-      </h3>
+      <Box>
+        <h3>
+          Systems & Protocol Security and Information Assurance Project
+        </h3></Box>
     </div>
   );
 }
