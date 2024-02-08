@@ -7,7 +7,7 @@ const Navbar = () => {
   const pages = ['new-user', 'login'];
 
   return (
-    <Stack direction="row" spacing={2} position="static" sx={{ justifyContent: "space-between", alignItems: "center", backgroundColor: "#EFEFEF", height: "42px", boxShadow: 5 }}>
+    <Stack direction="row" spacing={2} position="static" sx={{ justifyContent: "space-between", alignItems: "center", backgroundColor: "#EFEFEF", height: "45px", boxShadow: 5, borderRadius: "6px" }}>
       <Link to="/" style={{ textDecoration: 'none', color: 'black' }}>
         <Stack direction="row" spacing={2} sx={{ justifyContent: "center", alignItems: "center", pl: 2 }}>
           <AccountBalance sx={{ color: "black" }}></AccountBalance>
