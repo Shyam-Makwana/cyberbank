@@ -33,9 +33,8 @@ const Navbar = () => {
         sx={{ pr: 2, justifyContent: "center", alignItems: "center" }}
       >
         {pages.map((page) => (
-          <Link to={`/${page}`} style={{ textDecoration: 'none', color: 'black' }}>
+          <Link key={page} to={`/${page}`} style={{ textDecoration: 'none', color: 'black' }}>
             <Button
-              key={page}
               sx={{ my: 3, color: 'black', display: 'block' }}
             >
               {page.split("-").join(" ")}
