@@ -20,7 +20,7 @@ const Login = () => {
 
         try {
             const response = await axios.post(
-                `https://cyberbank-api.onrender.com/api/auth/login`, { token: token }
+                `${process.env.REACT_APP_BASE_API_URL}/auth/login`, { token: token }
             );
             console.log(response.data);
 
