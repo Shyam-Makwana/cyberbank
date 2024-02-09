@@ -1,0 +1,5 @@
+[[redirects]]
+  from = "/*"
+  to = "https://cyberbank-api.onrender.com/api/*"
+  status = 200
+  force = true
