@@ -34,3 +34,8 @@ body,
   border-radius: 8px;
   background: #d1c8c8;
 }
+
+button:disabled {
+  cursor: not-allowed;
+  pointer-events: all !important;
+}

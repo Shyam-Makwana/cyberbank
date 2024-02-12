@@ -82,6 +82,7 @@ const Login = () => {
                         loadingPosition="start"
                         startIcon={<Send />}
                         variant="contained"
+                        disabled={loading}
                     >
                         <span>Login</span>
                     </LoadingButton>
