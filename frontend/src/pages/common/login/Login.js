@@ -6,7 +6,9 @@ import LoadingButton from '@mui/lab/LoadingButton';
 import ReCAPTCHA from "react-google-recaptcha";
 import { useNavigate } from "react-router-dom";
 
-const Login = () => {
+const Login = (props) => {
+    const { setIsLoggedIn, setUserType } = props;
+
     const [errorMessage, setErrorMessage] = useState("");
     const [loading, setLoading] = useState(false);
     const captchaRef = useRef(null);
@@ -25,7 +27,9 @@ const Login = () => {
             console.log(response.data);
 
             if (response.data.success) {
-                navigate("/");
+                setUserType("customer");
+                setIsLoggedIn(true);
+                navigate("/banking");
             } else {
                 setErrorMessage("Login failed");
             }
