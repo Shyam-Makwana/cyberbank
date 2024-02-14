@@ -1,22 +1,50 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './index.css';
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import Navbar from './components/navbar/navbar';
-import Footer from './components/footer/footer';
-import Home from './pages/home/home';
-import User from './pages/user/user';
-import Login from './pages/login/login';
+import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
+import CustomerSidebar from './components/customer/sidebar/SideBar';
+import MerchantSidebar from './components/customer/sidebar/SideBar'; // Another example
+import Navbar from './components/common/navbar/Navbar';
+import Home from './pages/common/home/Home';
+import About from './pages/common/about/About';
+import Contact from './pages/common/contact/Contact';
+import SignUp from './pages/common/sign-up/SignUp';
+import Login from './pages/common/login/Login';
 
 const App = () => {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userType, setUserType] = useState('');
+
+  const renderBankingSidebar = () => {
+    switch (userType) {
+      case 'customer':
+        return <CustomerSidebar setIsLoggedIn={setIsLoggedIn}/>;
+      case 'merchant':
+        return <MerchantSidebar />;
+      default:
+        return <Navigate to="/" />;
+    }
+  };
+
   return (
     <Router>
       <Navbar />
       <Routes>
-        <Route exact path="/" element={<Home />} />
-        <Route exact path="/new-user" element={<User />} />
-        <Route exact path="/login" element={<Login />} />
+        {isLoggedIn ? (
+          <>
+            <Route path="/banking" element={renderBankingSidebar()} />
+            <Route path="*" element={<Navigate replace to="/banking" />} />
+          </>
+        ) : (
+          <>
+            <Route exact path="/" element={<Home />} />
+            <Route exact path="/contact" element={<Contact />} />
+            <Route exact path="/about" element={<About />} />
+            <Route exact path="/sign-up" element={<SignUp />} />
+            <Route exact path="/login" element={<Login setIsLoggedIn={setIsLoggedIn} setUserType={setUserType} />} />
+            <Route path="*" element={<Navigate replace to="/" />} />
+          </>
+        )}
       </Routes>
-      <Footer />
     </Router>
   );
 }
