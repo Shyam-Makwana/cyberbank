@@ -4,7 +4,7 @@ import { Typography, Button, Stack } from '@mui/material';
 import { AccountBalance } from '@mui/icons-material';
 
 const Navbar = (props) => {
-  const pages = ['contact', 'about', 'sign-up', 'login'];
+  const pages = ['home', 'contact', 'about', 'sign-up', 'login'];
 
   return (
     <Stack direction="row" spacing={2} position="static" sx={{ justifyContent: "space-between", alignItems: "center", backgroundColor: "white", height: "65px", boxShadow: 7, borderRadius: "6px" }}>

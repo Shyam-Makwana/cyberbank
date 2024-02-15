@@ -31,7 +31,7 @@ const AccountSummary = () => {
           <Loading />
         </Box>
         :
-        <Box sx={{ display: "flex", justifyContent: "center", flexDirection: "column", alignItems: "center", p: 3, m: -3, minHeight: "calc(100vh - 65px)", backgroundColor: "#EFEFEF" }}>
+        <Box sx={{ display: "flex", justifyContent: "center", flexDirection: "column", alignItems: "center", p: 3, m: -3, pt: "60px", minHeight: "100vh", backgroundColor: "#EFEFEF" }}>
           <AccountList />
           <AccountAccessList />
         </Box>
