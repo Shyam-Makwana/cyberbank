@@ -146,11 +146,11 @@ const SideBar = (props) => {
                     <Box sx={{ flexGrow: 1 }}></Box>
                     <List>
                         <ListItem disablePadding>
-                            <ListItemButton>
+                            <ListItemButton onClick={() => setIsLoggedIn(false)}>
                                 <ListItemIcon>
                                     <Logout />
                                 </ListItemIcon>
-                                <ListItemText primary="Logout" sx={{ ml: -2 }} onClick={() => setIsLoggedIn(false)}/>
+                                <ListItemText primary="Logout" sx={{ ml: -2 }}/>
                             </ListItemButton>
                         </ListItem>
                     </List>
