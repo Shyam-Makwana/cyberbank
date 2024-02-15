@@ -14,10 +14,10 @@ const App = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userType, setUserType] = useState('');
 
-  const renderBankingSidebar = () => {
+  const renderSidebar = () => {
     switch (userType) {
       case 'customer':
-        return <CustomerSidebar setIsLoggedIn={setIsLoggedIn}/>;
+        return <CustomerSidebar setIsLoggedIn={setIsLoggedIn} />;
       case 'merchant':
         return <MerchantSidebar />;
       default:
@@ -27,16 +27,17 @@ const App = () => {
 
   return (
     <Router>
-      <Navbar />
+      {!isLoggedIn && <Navbar />}
       <Routes>
         {isLoggedIn ? (
           <>
-            <Route path="/banking" element={renderBankingSidebar()} />
+            <Route path="/banking" element={renderSidebar()} />
             <Route path="*" element={<Navigate replace to="/banking" />} />
           </>
         ) : (
           <>
             <Route exact path="/" element={<Home />} />
+            <Route exact path="/home" element={<Home />} />
             <Route exact path="/contact" element={<Contact />} />
             <Route exact path="/about" element={<About />} />
             <Route exact path="/sign-up" element={<SignUp />} />
