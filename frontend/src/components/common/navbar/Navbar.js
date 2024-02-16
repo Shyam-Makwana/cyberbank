@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Typography, Button, Stack } from '@mui/material';
-import { AccountBalance } from '@mui/icons-material';
+import { Box, Button, Stack } from '@mui/material';
+import Logo from "../../../assests/Logo.png";
 
 const Navbar = (props) => {
   const pages = ['home', 'contact', 'about', 'sign-up', 'login'];
@@ -10,21 +10,14 @@ const Navbar = (props) => {
     <Stack direction="row" spacing={2} position="static" sx={{ justifyContent: "space-between", alignItems: "center", backgroundColor: "white", height: "65px", boxShadow: 7, borderRadius: "6px" }}>
       <Link to="/" style={{ textDecoration: 'none', color: 'black' }}>
         <Stack direction="row" spacing={2} sx={{ justifyContent: "center", alignItems: "center", pl: 2 }}>
-          <AccountBalance sx={{ color: "black", fontSize: 30 }}></AccountBalance>
-          <Typography
-            variant="h5"
-            noWrap
+          <Box
+            component="img"
             sx={{
-              mr: 2,
-              fontWeight: 500,
-              fontSize: 28,
-              color: 'black',
-              letterSpacing: '.2rem',
-              textDecoration: 'none',
+              height: 50,
             }}
-          >
-            CyberBank
-          </Typography>
+            alt="CyberBank Logo"
+            src={Logo}
+          />
         </Stack>
       </Link>
       <Stack
@@ -35,7 +28,7 @@ const Navbar = (props) => {
         {pages.map((page) => (
           <Link key={page} to={`/${page}`} style={{ textDecoration: 'none', color: 'black' }}>
             <Button
-              sx={{ my: 3, color: 'black', display: 'block', fontSize: 18 }}
+              sx={{ my: 3, color: 'black', display: 'block', fontSize: 18, fontWeight: "bold" }}
             >
               {page.split("-").join(" ")}
             </Button>

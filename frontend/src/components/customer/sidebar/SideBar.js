@@ -90,9 +90,9 @@ const SideBar = (props) => {
                         edge="start"
                         sx={{ mr: 2, color: "black", ...(open && { display: 'none' }) }}
                     >
-                        <Menu sx={{ fontSize: 25 }} />
+                        <Menu sx={{ fontSize: 28 }} />
                     </IconButton>
-                    <Typography variant="h6" noWrap component="div" sx={{ fontSize: 20 }}>
+                    <Typography variant="h6" noWrap component="div" sx={{ fontSize: 25 }}>
                         CyberBank
                     </Typography>
                 </Toolbar>
@@ -121,8 +121,8 @@ const SideBar = (props) => {
                     }}
                 >
                     <Stack direction="row" alignItems={"center"} justifyContent={"center"}>
-                        <Typography variant="h6" noWrap sx={{ pt: 0.2, pl: 1, fontSize: 23 }}>
-                            CyberBank
+                        <Typography variant="h6" noWrap sx={{ pt: 0.2, pl: 1, fontSize: 25 }}>
+                            Shyam
                         </Typography>
                     </Stack>
                     <IconButton onClick={handleDrawerClose}>
@@ -136,7 +136,11 @@ const SideBar = (props) => {
                             <ListItem key={menu} disablePadding>
                                 <ListItemButton onClick={() => setActiveComponent(menu)}>
                                     <ListItemIcon>
-                                        {listIcons(menu)}
+                                        <IconButton
+                                            sx={{ color: "black", ml: -0.5 }}
+                                        >
+                                            {listIcons(menu)}
+                                        </IconButton>
                                     </ListItemIcon>
                                     <ListItemText primary={menu} sx={{ ml: -1.5 }} />
                                 </ListItemButton>
@@ -148,9 +152,9 @@ const SideBar = (props) => {
                         <ListItem disablePadding>
                             <ListItemButton onClick={() => setIsLoggedIn(false)}>
                                 <ListItemIcon>
-                                    <Logout />
+                                    <Logout sx={{ color: "black" }} />
                                 </ListItemIcon>
-                                <ListItemText primary="Logout" sx={{ ml: -2 }}/>
+                                <ListItemText primary="Logout" sx={{ ml: -2 }} />
                             </ListItemButton>
                         </ListItem>
                     </List>
