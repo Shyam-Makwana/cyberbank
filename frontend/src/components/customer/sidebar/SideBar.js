@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { styled, useTheme } from '@mui/material/styles';
 import { Box, Stack, Drawer, CssBaseline, AppBar, Toolbar, List, Typography, Divider, IconButton, ListItem, ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
-import { Close, Menu, Home, AccountBalanceWallet, AccountCircle, Compress, CurrencyExchange, RequestQuote, Logout } from '@mui/icons-material';
+import { Close, Menu, Home, AccountBalanceWallet, AccountCircle, Compress, CurrencyExchange, RequestQuote, FormatListNumbered, Logout } from '@mui/icons-material';
 import AccountSummary from '../../../pages/customer/account-summary/AccountSummary';
 import Profile from '../../../pages/customer/profile/Profile';
 import DebitCredit from '../../../pages/customer/debit-credit/DebitCredit';
 import FundTransfer from '../../../pages/customer/fund-transfer/FundTransfer';
 import TransactionHistory from '../../../pages/customer/transaction-history/TransactionHistory';
+import AccountAccess from '../../../pages/customer/account-access/AccountAccess';
 
-const drawerWidth = 240;
+const drawerWidth = 270;
 
 const Main = styled('main', { shouldForwardProp: (prop) => prop !== 'open' })(
     ({ theme, open }) => ({
@@ -35,7 +36,7 @@ const SideBar = (props) => {
     const [open, setOpen] = useState(true);
     const [activeComponent, setActiveComponent] = useState('Account Summary');
 
-    const menus = ['Account Summary', 'Profile', 'Debit Credit', 'Fund Transfer', 'Transaction History'];
+    const menus = ['Account Summary', 'Profile', 'Debit Credit', 'Fund Transfer', 'Transaction History', 'Account Access'];
 
     const handleDrawerOpen = () => {
         setOpen(true);
@@ -57,6 +58,8 @@ const SideBar = (props) => {
                 return <FundTransfer />;
             case 'Transaction History':
                 return <TransactionHistory />;
+            case 'Account Access':
+                return <AccountAccess />;
             default:
                 return <Typography variant="body1">Select a menu item</Typography>;
         }
@@ -73,6 +76,8 @@ const SideBar = (props) => {
                 return <CurrencyExchange />;
             case 'Transaction History':
                 return <RequestQuote />;
+            case 'Account Access':
+                return <FormatListNumbered />;
             default:
                 return <Home />;
         }
@@ -161,7 +166,9 @@ const SideBar = (props) => {
                 </Box>
             </Drawer>
             <Main open={open}>
-                {renderActiveComponent()}
+                <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", p: 3, m: -3, pt: "100px", minHeight: "100vh", backgroundColor: "#EFEFEF" }}>
+                    {renderActiveComponent()}
+                </Box>
             </Main>
         </Box>
     );
