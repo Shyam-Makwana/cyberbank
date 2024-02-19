@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Box } from "@mui/material";
 import axios from "axios";
 import Table from "./Table";
 
@@ -51,12 +52,14 @@ const AccountAccess = () => {
 	}, [reFetch]);
 
 	return (
-		<Table
-			data={data}
-			setData={setData}
-			loading={loading}
-			setReFetch={setReFetch}
-		/>
+		<Box mt={5}>
+			<Table
+				data={data}
+				setData={setData}
+				loading={loading}
+				setReFetch={setReFetch}
+			/>
+		</Box>
 	);
 };
 

@@ -12,6 +12,6 @@ def login():
     response = r.json()
     print(response)
     if response["success"] == True:
-        return jsonify({"success": "Login successfully."}), 201
+        return jsonify({"success": "Login successfully.", "name": "Shyam", "role": "1055"}), 201
     else:
         return jsonify({"error": "Invalid or missing user_id"}), 400

@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { styled, useTheme } from '@mui/material/styles';
-import { Box, Stack, Drawer, CssBaseline, AppBar, Toolbar, List, Typography, Divider, IconButton, ListItem, ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
-import { Close, Menu, Home, AccountBalanceWallet, AccountCircle, Compress, CurrencyExchange, RequestQuote, FormatListNumbered, Logout } from '@mui/icons-material';
+import { useState } from 'react';
+import useAuth from '../../../hooks/useAuth';
+import { Box, Stack, Typography, Divider, IconButton } from '@mui/material';
+import { Menu as MenuClose, Home, AccountBalanceWallet, AccountCircle, Compress, CurrencyExchange, RequestQuote, FormatListNumbered, MenuOpen } from '@mui/icons-material';
+import { Sidebar, Menu, MenuItem } from 'react-pro-sidebar';
 import AccountSummary from '../../../pages/customer/account-summary/AccountSummary';
 import Profile from '../../../pages/customer/profile/Profile';
 import DebitCredit from '../../../pages/customer/debit-credit/DebitCredit';
@@ -9,42 +10,14 @@ import FundTransfer from '../../../pages/customer/fund-transfer/FundTransfer';
 import TransactionHistory from '../../../pages/customer/transaction-history/TransactionHistory';
 import AccountAccess from '../../../pages/customer/account-access/AccountAccess';
 
-const drawerWidth = 270;
+const SideBar = () => {
 
-const Main = styled('main', { shouldForwardProp: (prop) => prop !== 'open' })(
-    ({ theme, open }) => ({
-        flexGrow: 1,
-        padding: theme.spacing(3),
-        transition: theme.transitions.create('margin', {
-            easing: theme.transitions.easing.sharp,
-            duration: theme.transitions.duration.leavingScreen,
-        }),
-        marginLeft: `-${drawerWidth}px`,
-        ...(open && {
-            transition: theme.transitions.create('margin', {
-                easing: theme.transitions.easing.easeOut,
-                duration: theme.transitions.duration.enteringScreen,
-            }),
-            marginLeft: 0,
-        }),
-    }),
-);
+    const { user } = useAuth();
 
-const SideBar = (props) => {
-    const { setIsLoggedIn } = props;
-    const theme = useTheme();
-    const [open, setOpen] = useState(true);
+    const [collapsed, setCollapsed] = useState(false);
     const [activeComponent, setActiveComponent] = useState('Account Summary');
 
     const menus = ['Account Summary', 'Profile', 'Debit Credit', 'Fund Transfer', 'Transaction History', 'Account Access'];
-
-    const handleDrawerOpen = () => {
-        setOpen(true);
-    };
-
-    const handleDrawerClose = () => {
-        setOpen(false);
-    };
 
     const renderActiveComponent = () => {
         switch (activeComponent) {
@@ -84,37 +57,8 @@ const SideBar = (props) => {
     };
 
     return (
-        <Box sx={{ display: 'flex' }}>
-            <CssBaseline />
-            <AppBar position="fixed" open={open} sx={{ color: "black", backgroundColor: "white" }}>
-                <Toolbar>
-                    <IconButton
-                        color="inherit"
-                        aria-label="open drawer"
-                        onClick={handleDrawerOpen}
-                        edge="start"
-                        sx={{ mr: 2, color: "black", ...(open && { display: 'none' }) }}
-                    >
-                        <Menu sx={{ fontSize: 28 }} />
-                    </IconButton>
-                    <Typography variant="h6" noWrap component="div" sx={{ fontSize: 25 }}>
-                        CyberBank
-                    </Typography>
-                </Toolbar>
-            </AppBar>
-            <Drawer
-                sx={{
-                    width: drawerWidth,
-                    flexShrink: 0,
-                    '& .MuiDrawer-paper': {
-                        width: drawerWidth,
-                        boxSizing: 'border-box',
-                    },
-                }}
-                variant="persistent"
-                anchor="left"
-                open={open}
-            >
+        <Box sx={{ display: "flex", height: 'calc(100vh - 65px)', mt: '65px' }}>
+            <Sidebar collapsed={collapsed} sx={{ height: '100%', overflow: 'hidden' }}>
                 <Stack
                     direction="row"
                     sx={{
@@ -122,54 +66,48 @@ const SideBar = (props) => {
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         padding: 1,
-                        ...theme.mixins.toolbar,
                     }}
                 >
-                    <Stack direction="row" alignItems={"center"} justifyContent={"center"}>
-                        <Typography variant="h6" noWrap sx={{ pt: 0.2, pl: 1, fontSize: 25 }}>
-                            Shyam
+                    {!collapsed && <Stack direction="row" alignItems={"center"} justifyContent={"center"}>
+                        <Typography variant="h6" noWrap sx={{ pt: 0.2, pl: 2, fontSize: 25 }}>
+                            {user["name"]}
                         </Typography>
-                    </Stack>
-                    <IconButton onClick={handleDrawerClose}>
-                        <Close sx={{ color: "black" }} />
-                    </IconButton>
+                    </Stack>}
+                    {collapsed ?
+                        <IconButton onClick={() => setCollapsed(!collapsed)}>
+                            <MenuClose sx={{ color: "black", pl: 1.5 }} />
+                        </IconButton> : <IconButton onClick={() => setCollapsed(!collapsed)}>
+                            <MenuOpen sx={{ color: "black" }} />
+                        </IconButton>
+                    }
                 </Stack>
-                <Divider />
-                <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-                    <List>
-                        {menus.map((menu) => (
-                            <ListItem key={menu} disablePadding>
-                                <ListItemButton onClick={() => setActiveComponent(menu)}>
-                                    <ListItemIcon>
-                                        <IconButton
-                                            sx={{ color: "black", ml: -0.5 }}
-                                        >
-                                            {listIcons(menu)}
-                                        </IconButton>
-                                    </ListItemIcon>
-                                    <ListItemText primary={menu} sx={{ ml: -1.5 }} />
-                                </ListItemButton>
-                            </ListItem>
-                        ))}
-                    </List>
-                    <Box sx={{ flexGrow: 1 }}></Box>
-                    <List>
-                        <ListItem disablePadding>
-                            <ListItemButton onClick={() => setIsLoggedIn(false)}>
-                                <ListItemIcon>
-                                    <Logout sx={{ color: "black" }} />
-                                </ListItemIcon>
-                                <ListItemText primary="Logout" sx={{ ml: -2 }} />
-                            </ListItemButton>
-                        </ListItem>
-                    </List>
-                </Box>
-            </Drawer>
-            <Main open={open}>
-                <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", p: 3, m: -3, pt: "100px", minHeight: "100vh", backgroundColor: "#EFEFEF" }}>
-                    {renderActiveComponent()}
-                </Box>
-            </Main>
+                <Menu>
+                    {menus.map((menu) => {
+                        return (
+                            <>
+                                <span key={menu}>
+                                    <Divider />
+                                    <MenuItem icon={listIcons(menu)} onClick={() => setActiveComponent(menu)}>
+                                        {menu}
+                                    </MenuItem>
+                                </span>
+                            </>
+                        )
+                    })}
+                    <Divider />
+                </Menu>
+            </Sidebar>
+            <Box sx={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                overflowY: "auto",
+                flexGrow: 1,
+                backgroundColor: "#EFEFEF",
+                width: '100%',
+            }}>
+                {renderActiveComponent()}
+            </Box>
         </Box>
     );
 }
