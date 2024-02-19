@@ -38,6 +38,7 @@ const AccountSummary = () => {
   useEffect(() => {
     const getData = async () => {
       setLoading(true);
+      setData(null);
       try {
         await axios.get(`${process.env.REACT_APP_BASE_API_URL}/customer/account_summary/get_data`);
         // setData(response.data.data);
@@ -52,8 +53,8 @@ const AccountSummary = () => {
 
   return (
     <>
-      {loading && <Loading />}
-      {data && <Card sx={{ minWidth: 500, width: "30%" }}>
+      {loading && <Box mt={5}><Loading /></Box>}
+      {data && <Card sx={{ minWidth: 500, width: "30%", mt: 5 }}>
         <TabContext value={tabValue}>
           <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
             <Tabs value={tabValue} onChange={handleTabChange} centered variant="fullWidth">
@@ -62,10 +63,10 @@ const AccountSummary = () => {
             </Tabs>
           </Box>
           <TabPanel value="1">
-            <Checking data={data["checking"]} setData={setData}/>
+            <Checking data={data["checking"]} setData={setData} />
           </TabPanel>
           <TabPanel value="2">
-            <Savings data={data["savings"]} setData={setData}/>
+            <Savings data={data["savings"]} setData={setData} />
           </TabPanel>
         </TabContext>
       </Card>

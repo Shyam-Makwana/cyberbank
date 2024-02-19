@@ -1,4 +1,5 @@
-import React, { useState, useRef } from 'react';
+import { useState, useRef } from 'react';
+import useAuth from '../../../hooks/useAuth';
 import axios from "axios";
 import { Box, Stack, Typography, TextField } from '@mui/material';
 import { Send } from '@mui/icons-material';
@@ -7,14 +8,14 @@ import ReCAPTCHA from "react-google-recaptcha";
 import { useNavigate } from "react-router-dom";
 
 const Login = (props) => {
-    const { setIsLoggedIn, setUserType } = props;
+    const { login } = useAuth();
 
     const [errorMessage, setErrorMessage] = useState("");
     const [loading, setLoading] = useState(false);
     const captchaRef = useRef(null);
     const navigate = useNavigate();
 
-    const handleSubmit = async (e) => {
+    const handleSubmit = async () => {
         setLoading(true);
         setErrorMessage("");
         const token = captchaRef.current.getValue();
@@ -24,11 +25,9 @@ const Login = (props) => {
             const response = await axios.post(
                 `${process.env.REACT_APP_BASE_API_URL}/auth/login`, { token: token }
             );
-            console.log(response.data);
 
             if (response.data.success) {
-                setUserType("customer");
-                setIsLoggedIn(true);
+                login("Token12345", response.data.role, response.data.name);
                 navigate("/banking");
             } else {
                 setErrorMessage("Login failed");

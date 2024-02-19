@@ -113,13 +113,15 @@ const Table = (props) => {
                 }}
             >
                 <Tooltip arrow title='Refresh Data'>
-                    <IconButton
-                        color='primary'
-                        disabled={loading}
-                        onClick={() => setReFetch((prev) => !prev)}
-                    >
-                        <Refresh />
-                    </IconButton>
+                    <span>
+                        <IconButton
+                            color='primary'
+                            disabled={loading}
+                            onClick={() => setReFetch((prev) => !prev)}
+                        >
+                            <Refresh />
+                        </IconButton>
+                    </span>
                 </Tooltip>
                 <Button
                     disabled={
