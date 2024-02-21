@@ -1,11 +1,17 @@
 from flask import Blueprint, jsonify
-from flask import current_app
-import os
-import time
 
-account_summary = Blueprint('account_summary', __name__)
+account_summary = Blueprint("account_summary", __name__)
 
-@account_summary.route('/account_summary/get_data', methods=['GET'])
+@account_summary.route("/get_data", methods=["GET"])
 def get_data():
-    time.sleep(3)
-    return jsonify({"data": "data"})
+    data = {
+        "checking": {
+            "account_holder": "Shyam Makwana",
+            "account_no": 2707199912,
+            "routing_no": 87293733,
+            "account_type": "Checking",
+            "account_balance": 453,
+        },
+        "savings": {},
+    }
+    return jsonify({"data": data})

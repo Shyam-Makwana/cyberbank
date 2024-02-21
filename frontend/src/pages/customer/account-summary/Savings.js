@@ -1,10 +1,22 @@
+import { useMemo } from 'react';
 import { Box, Button, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material';
 import { Numbers, Badge, AccountBalanceWallet, AttachMoney, VpnKey } from '@mui/icons-material';
 import { AddCard } from '@mui/icons-material';
+import { useTheme } from '@mui/material/styles';
 
 const Savings = (props) => {
 
     const { data, setData } = props;
+    const theme = useTheme();
+
+    const buttonTheme = useMemo(() => {
+        return {
+            my: 3, color: 'white', backgroundColor: theme.mainColor, fontSize: 15, fontWeight: "bold", borderRadius: 2,
+            '&:hover': {
+                backgroundColor: '#b30000', color: 'white', fontSize: 15, fontWeight: "bold", borderRadius: 2
+            },
+        }
+    }, [theme.mainColor]);
 
     const addSavingsAccount = () => {
         setData(prev => ({
@@ -50,7 +62,7 @@ const Savings = (props) => {
                             <TableRow>
                                 <TableCell><AttachMoney /></TableCell>
                                 <TableCell>Amount</TableCell>
-                                <TableCell>${data["account_balance"].toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</TableCell>
+                                <TableCell>$ {data["account_balance"].toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</TableCell>
                             </TableRow>
                             <TableRow>
                                 <TableCell><AccountBalanceWallet /></TableCell>
@@ -61,10 +73,17 @@ const Savings = (props) => {
                     </Table>
                 </> :
                 <Box display="flex" flexDirection="column" alignItems="center" justifyContent="center" minHeight="200px">
-                    <Typography variant="body1" sx={{ mb: 2 }}>
+                    <Typography sx={{ mb: 2, fontSize: 18 }}>
                         There is no Savings account associated with this account.
                     </Typography>
-                    <Button variant="contained" startIcon={<AddCard />} onClick={() => addSavingsAccount()}>Open Savings Account</Button>
+                    <Button
+                        variant="contained"
+                        startIcon={<AddCard />}
+                        onClick={() => addSavingsAccount()}
+                        sx={{ ...buttonTheme }}
+                    >
+                        Open Savings Account
+                    </Button>
                 </Box>
             }
         </>

@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import useAuth from '../../../hooks/useAuth';
 import axios from "axios";
 import { Box, Stack, Typography, TextField } from '@mui/material';
@@ -6,14 +6,26 @@ import { Send } from '@mui/icons-material';
 import LoadingButton from '@mui/lab/LoadingButton';
 import ReCAPTCHA from "react-google-recaptcha";
 import { useNavigate } from "react-router-dom";
+import { useTheme } from '@mui/material/styles';
 
-const Login = (props) => {
+const Login = () => {
     const { login } = useAuth();
+
+    const theme = useTheme();
 
     const [errorMessage, setErrorMessage] = useState("");
     const [loading, setLoading] = useState(false);
     const captchaRef = useRef(null);
     const navigate = useNavigate();
+
+    const buttonTheme = useMemo(() => {
+        return {
+            my: 3, color: 'white', backgroundColor: theme.mainColor, fontSize: 18, fontWeight: "bold", borderRadius: 2,
+            '&:hover': {
+                backgroundColor: '#b30000', color: 'white', fontSize: 18, fontWeight: "bold", borderRadius: 2
+            },
+        }
+    }, [theme.mainColor]);
 
     const handleSubmit = async () => {
         setLoading(true);
@@ -57,7 +69,7 @@ const Login = (props) => {
                     textAlign: 'center',
                 }}
             >
-                <Typography variant="h4" component="h1" color="primary" pb={2}>
+                <Typography variant="h4" component="h1" color={theme.mainColor} pb={2}>
                     Login
                 </Typography>
                 <Stack spacing={2} alignItems="center">
@@ -79,13 +91,13 @@ const Login = (props) => {
                         {errorMessage}
                     </Typography>}
                     <LoadingButton
-                        color="primary"
                         onClick={handleSubmit}
                         loading={loading}
                         loadingPosition="start"
                         startIcon={<Send />}
                         variant="contained"
                         disabled={loading}
+                        sx={{ ...buttonTheme }}
                     >
                         <span>Login</span>
                     </LoadingButton>

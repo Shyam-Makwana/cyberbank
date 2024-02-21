@@ -3,30 +3,6 @@ import { Box } from "@mui/material";
 import axios from "axios";
 import Table from "./Table";
 
-const DUMMY_DATA = [
-	{
-		id: 20,
-		name: "Donald Trump",
-		customer_id: "CB233483746",
-		type: "Savings",
-		email: "donald@usa.com",
-	},
-	{
-		id: 35,
-		name: "Joe Biden",
-		customer_id: "CB287483754",
-		type: "Current",
-		email: "joe@usa.com",
-	},
-	{
-		id: 37,
-		name: "Dhairya Shah",
-		customer_id: "CB297483787",
-		type: "Savings",
-		email: "shyam@usa.com",
-	},
-];
-
 const AccountAccess = () => {
 	const [data, setData] = useState([]);
 	const [loading, setLoading] = useState(true);
@@ -37,11 +13,10 @@ const AccountAccess = () => {
 			setData([]);
 			setLoading(true);
 			try {
-				await axios.get(
+				const response = await axios.get(
 					`${process.env.REACT_APP_BASE_API_URL}/customer/account_access/get_data`
 				);
-				// setData(response.data.data);
-				setData(DUMMY_DATA);
+				setData(response.data.data);
 				setLoading(false);
 			} catch (error) {
 				console.error(error);
