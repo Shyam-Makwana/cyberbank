@@ -1,8 +1,6 @@
-import {
-    MaterialReactTable,
-    createMRTColumnHelper,
-    useMaterialReactTable,
-} from "material-react-table";
+import { useMemo } from "react";
+import { MaterialReactTable, createMRTColumnHelper, useMaterialReactTable } from "material-react-table";
+import { useTheme } from '@mui/material/styles';
 import { Box, Button, Tooltip, IconButton } from "@mui/material";
 import { Delete, Refresh, GroupAdd } from "@mui/icons-material";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
@@ -32,6 +30,17 @@ const columns = [
 
 const Table = (props) => {
     const { data, setData, loading, setReFetch } = props;
+
+    const theme = useTheme();
+
+    const buttonTheme = useMemo(() => {
+        return {
+            color: theme.mainColor, fontSize: 13, fontWeight: "bold", borderRadius: 2, borderColor: theme.mainColor,
+            '&:hover': {
+                backgroundColor: theme.mainColor, color: 'white', fontSize: 13, fontWeight: "bold", borderRadius: 2, borderColor: theme.mainColor
+            },
+        }
+    }, [theme.mainColor]);
 
     const handleExportRows = (rows) => {
         const doc = new jsPDF();
@@ -92,10 +101,11 @@ const Table = (props) => {
         }),
         renderRowActions: ({ row, table }) => (
             <Box sx={{ display: "flex", gap: "1rem" }}>
-                <Tooltip title='Delete'>
+                <Tooltip title='Delete Record' placement="left">
                     <IconButton
                         color='error'
                         onClick={() => deleteAccess(row.original.id)}
+                        sx={{ color: theme.mainColor }}
                     >
                         <Delete />
                     </IconButton>
@@ -115,9 +125,9 @@ const Table = (props) => {
                 <Tooltip arrow title='Refresh Data'>
                     <span>
                         <IconButton
-                            color='primary'
                             disabled={loading}
                             onClick={() => setReFetch((prev) => !prev)}
+                            sx={{ color: theme.mainColor }}
                         >
                             <Refresh />
                         </IconButton>
@@ -132,7 +142,7 @@ const Table = (props) => {
                     }
                     startIcon={<FileDownloadIcon />}
                     variant='outlined'
-                    sx={{ fontSize: "13px" }}
+                    sx={{ ...buttonTheme }}
                 >
                     Export All
                 </Button>
@@ -144,14 +154,14 @@ const Table = (props) => {
                     onClick={() => handleExportRows(table.getSelectedRowModel().rows)}
                     startIcon={<FileDownloadIcon />}
                     variant='outlined'
-                    sx={{ fontSize: "13px" }}
+                    sx={{ ...buttonTheme }}
                 >
                     Export Sel
                 </Button>
             </Box>
         ),
         renderBottomToolbarCustomActions: ({ table }) => (
-            <Button variant='outlined' startIcon={<GroupAdd />} disabled={loading}>
+            <Button variant='outlined' startIcon={<GroupAdd />} disabled={loading} sx={{ ...buttonTheme }}>
                 Grant Account Access
             </Button>
         ),

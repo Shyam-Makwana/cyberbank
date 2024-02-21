@@ -3,14 +3,20 @@ import useAuth from '../../../hooks/useAuth';
 import { Link } from 'react-router-dom';
 import { Box, Button, Stack } from '@mui/material';
 import Logo from "../../../assests/Logo.png";
+import { useTheme } from '@mui/material/styles';
 
 const Navbar = () => {
 
   const { token, logout } = useAuth();
+  const theme = useTheme();
 
-  const linkButton = useMemo(() => {
-    return { my: 3, color: 'black', display: 'block', fontSize: 18, fontWeight: "bold" }
-  }, [])
+  const buttonTheme = useMemo(() => {
+    return { my: 3, color: theme.mainColor, fontSize: 18, fontWeight: "bold", borderRadius: 2,
+    '&:hover': {
+      backgroundColor: theme.mainColor, color: 'white', fontSize: 18, fontWeight: "bold", borderRadius: 2
+    },    
+  }
+  }, [theme.mainColor]);
 
   const pages = ['home', 'contact', 'about'];
 
@@ -35,30 +41,30 @@ const Navbar = () => {
       >
         {pages.map((page) => (
           <Link key={page} to={`/${page}`} style={{ textDecoration: 'none', color: 'black' }}>
-            <Button sx={{ ...linkButton }} >
+            <Button sx={{ ...buttonTheme }} >
               {page.split("-").join(" ")}
             </Button>
           </Link>
         ))}
         {token ?
           <Link to={'/banking'} style={{ textDecoration: 'none', color: 'black' }}>
-            <Button sx={{ ...linkButton }} >
+            <Button sx={{ ...buttonTheme }} >
               Banking
             </Button>
           </Link> :
           <Link to={'/sign-up'} style={{ textDecoration: 'none', color: 'black' }}>
-            <Button sx={{ ...linkButton }} >
+            <Button sx={{ ...buttonTheme }} >
               Sign Up
             </Button>
           </Link>
         }
         {token ?
-          <Button sx={{ ...linkButton }}
+          <Button sx={{ ...buttonTheme }}
             onClick={logout}>
             Logout
           </Button> :
           <Link to={'/login'} style={{ textDecoration: 'none', color: 'black' }}>
-            <Button sx={{ ...linkButton }} >
+            <Button sx={{ ...buttonTheme }} >
               Login
             </Button>
           </Link>

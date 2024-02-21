@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import useAuth from '../../../hooks/useAuth';
 import { Box, Stack, Typography, Divider, IconButton } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import { Menu as MenuClose, Home, AccountBalanceWallet, AccountCircle, Compress, CurrencyExchange, RequestQuote, FormatListNumbered, MenuOpen } from '@mui/icons-material';
 import { Sidebar, Menu, MenuItem } from 'react-pro-sidebar';
 import AccountSummary from '../../../pages/customer/account-summary/AccountSummary';
@@ -18,6 +19,7 @@ const SideBar = () => {
     const [activeComponent, setActiveComponent] = useState('Account Summary');
 
     const menus = ['Account Summary', 'Profile', 'Debit Credit', 'Fund Transfer', 'Transaction History', 'Account Access'];
+    const theme = useTheme();
 
     const renderActiveComponent = () => {
         switch (activeComponent) {
@@ -34,31 +36,41 @@ const SideBar = () => {
             case 'Account Access':
                 return <AccountAccess />;
             default:
-                return <Typography variant="body1">Select a menu item</Typography>;
-        }
-    };
-    const listIcons = (menu) => {
-        switch (menu) {
-            case 'Account Summary':
-                return <AccountBalanceWallet />;
-            case 'Profile':
-                return <AccountCircle />;
-            case 'Debit Credit':
-                return <Compress />;
-            case 'Fund Transfer':
-                return <CurrencyExchange />;
-            case 'Transaction History':
-                return <RequestQuote />;
-            case 'Account Access':
-                return <FormatListNumbered />;
-            default:
-                return <Home />;
+                return <Typography variant="body1">Select a Menu</Typography>;
         }
     };
 
+    const getMenuIcon = useCallback((menu) => {
+        const getIcon = (menu) => {
+            switch (menu) {
+                case 'Account Summary':
+                    return <AccountBalanceWallet />;
+                case 'Profile':
+                    return <AccountCircle />;
+                case 'Debit Credit':
+                    return <Compress />;
+                case 'Fund Transfer':
+                    return <CurrencyExchange />;
+                case 'Transaction History':
+                    return <RequestQuote />;
+                case 'Account Access':
+                    return <FormatListNumbered />;
+                default:
+                    return <Home />;
+            }
+        };
+
+        return (
+            <IconButton sx={{ color: theme.mainColor }}>
+                {getIcon(menu)}
+            </IconButton>
+        );
+    }, [theme.mainColor]);
+
+
     return (
         <Box sx={{ display: "flex", height: 'calc(100vh - 65px)', mt: '65px' }}>
-            <Sidebar collapsed={collapsed} sx={{ height: '100%', overflow: 'hidden' }}>
+            <Sidebar collapsed={collapsed} width="300px" sx={{ height: '100%', overflow: 'hidden' }}>
                 <Stack
                     direction="row"
                     sx={{
@@ -69,25 +81,38 @@ const SideBar = () => {
                     }}
                 >
                     {!collapsed && <Stack direction="row" alignItems={"center"} justifyContent={"center"}>
-                        <Typography variant="h6" noWrap sx={{ pt: 0.2, pl: 2, fontSize: 25 }}>
+                        <Typography variant="h6" noWrap sx={{ pt: 0.2, pl: 2, fontSize: 27 }}>
                             {user["name"]}
                         </Typography>
                     </Stack>}
                     {collapsed ?
                         <IconButton onClick={() => setCollapsed(!collapsed)}>
-                            <MenuClose sx={{ color: "black", pl: 1.5 }} />
+                            <MenuClose sx={{ color: "black", pl: 1.5, fontSize: 28 }} />
                         </IconButton> : <IconButton onClick={() => setCollapsed(!collapsed)}>
-                            <MenuOpen sx={{ color: "black" }} />
+                            <MenuOpen sx={{ color: "black", fontSize: 28 }} />
                         </IconButton>
                     }
                 </Stack>
-                <Menu>
+                <Menu
+                    menuItemStyles={{
+                        button: {
+                            // backgroundColor: 'red',
+                            '&:hover': {
+                                backgroundColor: 'lightgrey',
+                            },
+                        },
+                    }}
+                >
                     {menus.map((menu) => {
                         return (
                             <>
                                 <span key={menu}>
                                     <Divider />
-                                    <MenuItem icon={listIcons(menu)} onClick={() => setActiveComponent(menu)}>
+                                    <MenuItem
+                                        icon={getMenuIcon(menu)}
+                                        onClick={() => setActiveComponent(menu)}
+                                        rootStyles={{ fontSize: 19 }}
+                                    >
                                         {menu}
                                     </MenuItem>
                                 </span>

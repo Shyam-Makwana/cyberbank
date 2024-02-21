@@ -1,12 +1,14 @@
+/* @import url('https://fonts.googleapis.com/css2?family=Anta&family=Inter:wght@500&display=swap'); */
+
 html,
 body,
 #root,
 .app,
 .content {
   margin: 0;
-  /* height: 90%; */
   width: 100%;
-  font-family: "Source Sans Pro", sans-serif;
+  /* font-family: "Inter", sans-serif; */
+  font-family: "Anta", sans-serif;
 }
 
 .app {

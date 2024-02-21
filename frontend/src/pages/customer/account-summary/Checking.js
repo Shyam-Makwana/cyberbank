@@ -38,7 +38,7 @@ const Checking = (props) => {
               <TableRow>
                 <TableCell><AttachMoney /></TableCell>
                 <TableCell>Amount</TableCell>
-                <TableCell>${data["account_balance"].toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</TableCell>
+                <TableCell>$ {data["account_balance"].toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</TableCell>
               </TableRow>
               <TableRow>
                 <TableCell><AccountBalanceWallet /></TableCell>
