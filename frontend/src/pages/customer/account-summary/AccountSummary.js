@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import axios from "axios";
 import { Box, Card, Tab, Tabs, Typography } from '@mui/material';
 import { TabContext, TabPanel } from '@mui/lab';
@@ -6,6 +6,7 @@ import Savings from './Savings';
 import Checking from './Checking';
 import Loading from '../../../components/common/loading/Loading';
 import { useTheme } from '@mui/material/styles';
+import { notifySuccess, notifyError } from "../../../components/common/toast/ToastFunc";
 
 const AccountSummary = () => {
 
@@ -19,12 +20,23 @@ const AccountSummary = () => {
     setTabValue(newValue);
   };
 
+  const addAccount = useCallback(async () => {
+    try {
+      const response = await axios.get(`${process.env.REACT_APP_BASE_API_URL}/customer/account_summary/add-account`);
+      setData(response.data.data);
+      notifySuccess("Account added successfully!")
+    } catch (error) {
+      console.error(error);
+      notifyError("Something went wrong!")
+    }
+  }, [setData]);
+
   useEffect(() => {
     const getData = async () => {
       setLoading(true);
       setData(null);
       try {
-        const response = await axios.get(`${process.env.REACT_APP_BASE_API_URL}/customer/account_summary/get_data`);
+        const response = await axios.get(`${process.env.REACT_APP_BASE_API_URL}/customer/account_summary/get-data`);
         setData(response.data.data);
       } catch (error) {
         console.error(error);
@@ -56,7 +68,7 @@ const AccountSummary = () => {
               <Checking data={data["checking"]} setData={setData} />
             </TabPanel>
             <TabPanel value="2">
-              <Savings data={data["savings"]} setData={setData} />
+              <Savings data={data["savings"]} setData={setData} addAccount={() => addAccount()} />
             </TabPanel>
           </TabContext>
         </Card>

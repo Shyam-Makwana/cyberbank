@@ -2,7 +2,7 @@ from flask import Blueprint, jsonify
 
 account_access = Blueprint("account_access", __name__)
 
-@account_access.route("/get_data", methods=["GET"])
+@account_access.route("/get-data", methods=["GET"])
 def get_data():
     data = [
         {

@@ -6,7 +6,7 @@ import { useTheme } from '@mui/material/styles';
 
 const Savings = (props) => {
 
-    const { data, setData } = props;
+    const { data, addAccount } = props;
     const theme = useTheme();
 
     const buttonTheme = useMemo(() => {
@@ -17,19 +17,6 @@ const Savings = (props) => {
             },
         }
     }, [theme.mainColor]);
-
-    const addSavingsAccount = () => {
-        setData(prev => ({
-            ...prev,
-            "savings": {
-                "account_holder": "Shyam Makwana",
-                "account_no": 2707199924,
-                "routing_no": 87293733,
-                "account_type": "Savings",
-                "account_balance": 4330
-            }
-        }))
-    }
 
     return (
         <>
@@ -79,7 +66,7 @@ const Savings = (props) => {
                     <Button
                         variant="contained"
                         startIcon={<AddCard />}
-                        onClick={() => addSavingsAccount()}
+                        onClick={addAccount}
                         sx={{ ...buttonTheme }}
                     >
                         Open Savings Account

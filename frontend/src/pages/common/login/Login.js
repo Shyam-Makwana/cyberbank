@@ -7,6 +7,7 @@ import LoadingButton from '@mui/lab/LoadingButton';
 import ReCAPTCHA from "react-google-recaptcha";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from '@mui/material/styles';
+import { notifySuccess } from "../../../components/common/toast/ToastFunc";
 
 const Login = () => {
     const { login } = useAuth();
@@ -39,6 +40,7 @@ const Login = () => {
             );
 
             if (response.data.success) {
+                notifySuccess("Login Successful!");
                 login("Token12345", response.data.role, response.data.name);
                 navigate("/banking");
             } else {

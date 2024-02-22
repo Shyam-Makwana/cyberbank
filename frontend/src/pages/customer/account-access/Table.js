@@ -137,9 +137,7 @@ const Table = (props) => {
                     disabled={
                         table.getPrePaginationRowModel().rows.length === 0 || loading
                     }
-                    onClick={() =>
-                        handleExportRows(table.getPrePaginationRowModel().rows)
-                    }
+                    onClick={() => handleExportRows(table.getPrePaginationRowModel().rows)}
                     startIcon={<FileDownloadIcon />}
                     variant='outlined'
                     sx={{ ...buttonTheme }}
@@ -158,7 +156,7 @@ const Table = (props) => {
                 >
                     Export Sel
                 </Button>
-            </Box>
+            </Box >
         ),
         renderBottomToolbarCustomActions: ({ table }) => (
             <Button variant='outlined' startIcon={<GroupAdd />} disabled={loading} sx={{ ...buttonTheme }}>

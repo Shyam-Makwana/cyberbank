@@ -10,6 +10,7 @@ import Contact from './pages/common/contact/Contact';
 import SignUp from './pages/common/sign-up/SignUp';
 import Login from './pages/common/login/Login';
 import NotFound from './components/common/not-found/NotFound';
+import Toast from "./components/common/toast/Toast";
 
 const App = () => {
 
@@ -28,6 +29,7 @@ const App = () => {
 
   return (
     <>
+      <Toast />
       <Navbar />
       <Routes>
         {isAppRendered &&
