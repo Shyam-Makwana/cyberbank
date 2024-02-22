@@ -8,6 +8,9 @@ import { ThemeProvider, createTheme } from '@mui/material/styles';
 
 const theme = createTheme({
   mainColor: '#990000',
+  typography: {
+    fontFamily: '"Nunito",sans-serif',
+  },
 });
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
