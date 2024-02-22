@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Box } from "@mui/material";
 import axios from "axios";
 import Table from "./Table";
+import { notifyError } from "../../../components/common/toast/ToastFunc";
 
 const AccountAccess = () => {
 	const [data, setData] = useState([]);
@@ -14,12 +15,13 @@ const AccountAccess = () => {
 			setLoading(true);
 			try {
 				const response = await axios.get(
-					`${process.env.REACT_APP_BASE_API_URL}/customer/account_access/get_data`
+					`${process.env.REACT_APP_BASE_API_URL}/customer/account_access/get-data`
 				);
 				setData(response.data.data);
 				setLoading(false);
 			} catch (error) {
-				console.error(error);
+				// console.error(error);
+				notifyError("Something went wrong!");
 			}
 			setLoading(false);
 		};
