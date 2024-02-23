@@ -22,7 +22,7 @@ const Navbar = () => {
 
   return (
     <Stack direction="row" spacing={2} position="fixed" sx={{ zIndex: 1100, justifyContent: "space-between", alignItems: "center", backgroundColor: "white", height: "65px", top: 0, width: "100%", boxShadow: 7, borderRadius: "6px" }}>
-      <Link to="/" style={{ textDecoration: 'none', color: 'black' }}>
+      <Link to="/" sx={{ textDecoration: 'none', color: 'black' }}>
         <Stack direction="row" spacing={2} sx={{ justifyContent: "center", alignItems: "center", pl: 2 }}>
           <Box
             component="img"

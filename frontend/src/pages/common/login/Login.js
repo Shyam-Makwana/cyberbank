@@ -31,12 +31,12 @@ const Login = () => {
     const handleSubmit = async () => {
         setLoading(true);
         setErrorMessage("");
-        const token = captchaRef.current.getValue();
+        const captchaToken = captchaRef.current.getValue();
         captchaRef.current.reset();
 
         try {
             const response = await axios.post(
-                `${process.env.REACT_APP_BASE_API_URL}/auth/login`, { token: token }
+                `${process.env.REACT_APP_BASE_API_URL}/auth/login`, { captchaToken }
             );
 
             if (response.data.success) {
@@ -86,7 +86,6 @@ const Login = () => {
                         <ReCAPTCHA
                             sitekey={process.env.REACT_APP_SITE_KEY}
                             ref={captchaRef}
-                        // onChange={onChange}
                         />
                     </Box>
                     {errorMessage && <Typography variant="h6" component="h1" color="red" pb={2}>
