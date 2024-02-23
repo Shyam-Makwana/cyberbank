@@ -40,8 +40,6 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    const url = location.pathname;
-    console.log(url);
     const storedData = JSON.parse(sessionStorage.getItem('userData'));
     if (storedData && storedData.token && new Date(storedData.expiration) > new Date()) {
       login(storedData.token, storedData.user.role, storedData.user.name, new Date(storedData.expiration));

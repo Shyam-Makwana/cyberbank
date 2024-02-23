@@ -1,7 +1,7 @@
 from flask import Flask, jsonify
 from flask_cors import CORS
 
-from views.login import login_bp
+from views.auth import auth_bp
 from views.home import home_bp
 from views.user import user_bp
 from views.customer import customer_bp
@@ -19,7 +19,7 @@ app.config.from_object('config.ProductionConfig')
 def index():
     return jsonify({"message": "Hello from the index page!"})
 
-app.register_blueprint(login_bp, url_prefix='/api/auth')
+app.register_blueprint(auth_bp, url_prefix='/api/auth')
 app.register_blueprint(home_bp, url_prefix='/api/home')
 app.register_blueprint(user_bp, url_prefix='/api/user')
 app.register_blueprint(customer_bp, url_prefix='/api/customer')
