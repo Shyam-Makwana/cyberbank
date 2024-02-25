@@ -1,36 +1,59 @@
 import { useState, useRef, useMemo } from 'react';
 import useAuth from '../../../hooks/useAuth';
 import axios from "axios";
-import { Box, Stack, Typography, TextField } from '@mui/material';
-import { Send } from '@mui/icons-material';
+import { Box, Typography, TextField, Grid, Link, IconButton, InputAdornment } from '@mui/material';
+import { Visibility, VisibilityOff, Login as LoginIcon} from '@mui/icons-material';
 import LoadingButton from '@mui/lab/LoadingButton';
 import ReCAPTCHA from "react-google-recaptcha";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from '@mui/material/styles';
-import { notifySuccess } from "../../../components/common/toast/ToastFunc";
+import { notifyError, notifySuccess } from "../../../components/common/toast/ToastFunc";
+import LoginImage from "../../../assests/images/login.png";
 
 const Login = () => {
+
     const { login } = useAuth();
 
     const theme = useTheme();
 
-    const [errorMessage, setErrorMessage] = useState("");
     const [loading, setLoading] = useState(false);
+    const [formData, setFormData] = useState({
+        customer_id: '',
+        password: '',
+        show_password: false,
+    });
+
     const captchaRef = useRef(null);
     const navigate = useNavigate();
 
-    const buttonTheme = useMemo(() => {
-        return {
-            my: 3, color: 'white', backgroundColor: theme.mainColor, fontSize: 18, fontWeight: "bold", borderRadius: 2,
-            '&:hover': {
-                backgroundColor: '#b30000', color: 'white', fontSize: 18, fontWeight: "bold", borderRadius: 2
-            },
-        }
-    }, [theme.mainColor]);
+    const handleInputChange = (event) => {
+        const { name, value } = event.target;
+        setFormData({ ...formData, [name]: value });
+    };
+
+    const handleMouseDownPassword = (event) => {
+        event.preventDefault();
+    };
+
+    const buttonTheme = useMemo(() => ({
+        color: 'white',
+        backgroundColor: theme.mainColor,
+        fontSize: "18px",
+        fontWeight: 'bold',
+        borderRadius: "7px",
+        height: "45px",
+        '&:hover': {
+          backgroundColor: '#b30000',
+          color: 'white',
+          fontSize: "18px",
+          fontWeight: 'bold',
+          borderRadius: "7px",
+        },
+      }), [theme.mainColor]);
 
     const handleSubmit = async () => {
         setLoading(true);
-        setErrorMessage("");
+        // setErrorMessage("");
         const captchaToken = captchaRef.current.getValue();
         captchaRef.current.reset();
 
@@ -44,68 +67,133 @@ const Login = () => {
                 login("Token12345", response.data.role, response.data.name);
                 navigate("/banking");
             } else {
-                setErrorMessage("Login failed");
+                notifyError("Login failed");
             }
         } catch (error) {
-            console.error(error);
-            setErrorMessage("Login failed");
+            // console.error(error);
+            // setErrorMessage("Login failed");
+            notifyError("Login failed");
         }
         setLoading(false);
     }
 
-
     return (
-        <Box
-            display="flex"
-            justifyContent="center"
-            alignItems="center"
-            minHeight="calc(99vh - 115px)"
-        >
-            <Box
-                sx={{
-                    width: '100%',
-                    maxWidth: 360,
-                    p: 2,
-                    boxShadow: 3,
-                    borderRadius: 2,
-                    textAlign: 'center',
-                }}
-            >
-                <Typography variant="h4" component="h1" color={theme.mainColor} pb={2}>
-                    Login
-                </Typography>
-                <Stack spacing={2} alignItems="center">
-                    <TextField
-                        id="name"
-                        label="Name"
-                        variant="outlined"
-                    />
+        <Grid container spacing={2} sx={{ alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
+            <Grid item xs={12} md={4} lg={4}>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: "100%",
+                        height: "100%",
+                        mt: "65px",
+                        m: 2
+                    }}>
+                    <Typography gutterBottom sx={{ fontSize: "32px", color: "#990000" }}>
+                        Hi, Welcome Back
+                    </Typography>
                     <Box
-                        sx={{ display: "flex", justifyContent: 'center', width: '100%' }}
-                    >
-                        <ReCAPTCHA
-                            sitekey={process.env.REACT_APP_SITE_KEY}
-                            ref={captchaRef}
-                        />
-                    </Box>
-                    {errorMessage && <Typography variant="h6" component="h1" color="red" pb={2}>
-                        {errorMessage}
-                    </Typography>}
-                    <LoadingButton
-                        onClick={handleSubmit}
-                        loading={loading}
-                        loadingPosition="start"
-                        startIcon={<Send />}
-                        variant="contained"
-                        disabled={loading}
-                        sx={{ ...buttonTheme }}
-                    >
-                        <span>Login</span>
-                    </LoadingButton>
-                </Stack>
-            </Box>
-        </Box>
+                        component="img"
+                        sx={{
+                            height: 350,
+                            width: 470,
+                            mt: 3
+                        }}
+                        alt="Login Image"
+                        src={LoginImage} // Update this path with the actual image path
+                    />
+                </Box>
+            </Grid>
+
+            <Grid item xs={12} md={8} lg={8}
+                sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                }}>
+                <Box
+                    component="form"
+                    noValidate
+                    autoComplete="off"
+                    sx={{
+                        maxWidth: 400,
+                        p: 2,
+                    }}
+                >
+                    <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', mb: 3 }}>
+                        <Typography variant="h5" sx={{ color: theme.mainColor }}>
+                            Access your account instantly.
+                        </Typography>
+                    </Grid>
+                    <Grid container spacing={2}>
+                        <Grid item xs={12}>
+                            <TextField
+                                fullWidth
+                                label="Customer Id"
+                                variant="outlined"
+                                name="customer_id"
+                                value={formData.customer_id}
+                                onChange={handleInputChange}
+                            />
+                        </Grid>
+                        <Grid item xs={12}>
+                            <TextField
+                                fullWidth
+                                type={formData.show_password ? 'text' : 'password'}
+                                label="Password"
+                                variant="outlined"
+                                name="password"
+                                value={formData.password}
+                                onChange={handleInputChange}
+                                InputProps={{
+                                    endAdornment: (
+                                        <InputAdornment position="end">
+                                            <IconButton
+                                                aria-label="toggle password visibility"
+                                                onClick={() => setFormData(prev => ({ ...prev, show_password: !prev.show_password }))}
+                                                onMouseDown={handleMouseDownPassword}
+                                            >
+                                                {formData.show_password ? <VisibilityOff /> : <Visibility />}
+                                            </IconButton>
+                                        </InputAdornment>
+                                    ),
+                                }}
+                            />
+                        </Grid>
+                        <Grid item xs={12} display="flex" justifyContent="center">
+                            <ReCAPTCHA
+                                sitekey={process.env.REACT_APP_SITE_KEY}
+                                ref={captchaRef}
+                            />
+                        </Grid>
+                        <Grid item xs={12}>
+                            <LoadingButton
+                                onClick={handleSubmit}
+                                loading={loading}
+                                loadingPosition="start"
+                                startIcon={<LoginIcon />}
+                                variant="contained"
+                                sx={{ ...buttonTheme }}
+                                fullWidth
+                            >
+                                Login
+                            </LoadingButton>
+                        </Grid>
+                        <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+                            <Link href="/login" sx={{ textDecoration: 'none', color: theme.mainColor }}>
+                                <Typography variant="h6">
+                                    Forgot password?
+                                </Typography>
+                            </Link>
+                        </Grid>
+                    </Grid>
+                </Box>
+            </Grid>
+        </Grid>
     );
-}
+};
 
 export default Login;
