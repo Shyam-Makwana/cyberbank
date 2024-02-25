@@ -7,7 +7,6 @@ auth_bp = Blueprint("auth", __name__)
 
 @auth_bp.route("/signup", methods=["POST"])
 def signup():
-    print(request.json)
     return jsonify({"success": "Signup successfully."}), 201
     # print(request.headers)
 
