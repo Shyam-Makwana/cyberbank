@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { Box, Button, Stack } from '@mui/material';
 import Logo from "../../../assests/images/logo.png";
 import { useTheme } from '@mui/material/styles';
-import './Button.css';
+import customButton from './customButton';
 
 const Navbar = () => {
 
@@ -50,23 +50,22 @@ const Navbar = () => {
         ))}
         {token ?
           <Link to={'/banking'} style={{ textDecoration: 'none', color: 'black' }}>
-            <Button className='button-name' >
+            <Button sx={{ ...customButton }} >
               Banking
             </Button>
           </Link> :
           <Link to={'/sign-up'} style={{ textDecoration: 'none', color: 'black' }}>
-            <Button className='button-name' >
+            <Button sx={{ ...customButton }} >
               Sign Up
             </Button>
           </Link>
         }
         {token ?
-          <Button className='button-name' onClick={logout}>
+          <Button sx={{ ...customButton }} onClick={logout}>
             Logout
           </Button> :
           <Link to={'/login'} style={{ textDecoration: 'none', color: 'black' }}>
-            {/* <Button sx={{ ...buttonTheme }} > */}
-            <Button className='button-name' >
+            <Button sx={{ ...customButton }} >
               Login
             </Button>
           </Link>
