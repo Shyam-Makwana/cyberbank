@@ -1,8 +1,9 @@
 import { useState, useRef, useMemo } from 'react';
 import useAuth from '../../../hooks/useAuth';
 import axios from "axios";
-import { Box, Typography, TextField, Grid, Link, IconButton, InputAdornment } from '@mui/material';
-import { Visibility, VisibilityOff, Login as LoginIcon} from '@mui/icons-material';
+import { Link } from 'react-router-dom';
+import { Box, Typography, TextField, Grid, IconButton, InputAdornment } from '@mui/material';
+import { Visibility, VisibilityOff, Login as LoginIcon } from '@mui/icons-material';
 import LoadingButton from '@mui/lab/LoadingButton';
 import ReCAPTCHA from "react-google-recaptcha";
 import { useNavigate } from "react-router-dom";
@@ -43,13 +44,31 @@ const Login = () => {
         borderRadius: "7px",
         height: "45px",
         '&:hover': {
-          backgroundColor: '#b30000',
-          color: 'white',
-          fontSize: "18px",
-          fontWeight: 'bold',
-          borderRadius: "7px",
+            backgroundColor: '#b30000',
+            color: 'white',
+            fontSize: "18px",
+            fontWeight: 'bold',
+            borderRadius: "7px",
         },
-      }), [theme.mainColor]);
+    }), [theme.mainColor]);
+
+    const textFieldTheme = useMemo(() => ({
+        '& label.Mui-focused': {
+            color: theme.mainColor,
+        },
+        '& .MuiOutlinedInput-root': {
+            '& fieldset': {
+                borderColor: 'grey',
+                borderRadius: '7px',
+            },
+            '&:hover fieldset': {
+                borderColor: theme.mainColor,
+            },
+            '&.Mui-focused fieldset': {
+                border: '1px solid #990000',
+            },
+        },
+    }), [theme.mainColor]);
 
     const handleSubmit = async () => {
         setLoading(true);
@@ -91,7 +110,7 @@ const Login = () => {
                         mt: "65px",
                         m: 2
                     }}>
-                    <Typography gutterBottom sx={{ fontSize: "32px", color: "#990000" }}>
+                    <Typography gutterBottom sx={{ fontSize: "35px", color: "#990000", fontWeight: "bold" }}>
                         Hi, Welcome Back
                     </Typography>
                     <Box
@@ -124,7 +143,7 @@ const Login = () => {
                     }}
                 >
                     <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', mb: 3 }}>
-                        <Typography variant="h5" sx={{ color: theme.mainColor }}>
+                        <Typography variant="h5" sx={{ color: theme.mainColor, fontWeight: "500" }}>
                             Access your account instantly.
                         </Typography>
                     </Grid>
@@ -137,6 +156,9 @@ const Login = () => {
                                 name="customer_id"
                                 value={formData.customer_id}
                                 onChange={handleInputChange}
+                                sx={{
+                                    ...textFieldTheme
+                                }}
                             />
                         </Grid>
                         <Grid item xs={12}>
@@ -148,6 +170,9 @@ const Login = () => {
                                 name="password"
                                 value={formData.password}
                                 onChange={handleInputChange}
+                                sx={{
+                                    ...textFieldTheme
+                                }}
                                 InputProps={{
                                     endAdornment: (
                                         <InputAdornment position="end">
@@ -183,9 +208,16 @@ const Login = () => {
                             </LoadingButton>
                         </Grid>
                         <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-                            <Link href="/login" sx={{ textDecoration: 'none', color: theme.mainColor }}>
-                                <Typography variant="h6">
+                            <Link to="#" style={{ textDecoration: 'none', color: theme.mainColor }}>
+                                <Typography sx={{ fontSize: "18px", fontWeight: "500" }}>
                                     Forgot password?
+                                </Typography>
+                            </Link>
+                        </Grid>
+                        <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', mt: -1 }}>
+                            <Link to="/sign-up" style={{ textDecoration: 'none', color: theme.mainColor }}>
+                                <Typography sx={{ fontSize: "18px", fontWeight: "500" }}>
+                                    Not a Customer? Sign Up
                                 </Typography>
                             </Link>
                         </Grid>

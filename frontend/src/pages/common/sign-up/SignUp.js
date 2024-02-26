@@ -1,7 +1,8 @@
 import { useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { Box, Stack, Typography, TextField, Grid, Select, MenuItem, FormControl, InputLabel, Checkbox, Link, IconButton, InputAdornment, ListItemText, Autocomplete } from '@mui/material';
+import { Link } from 'react-router-dom';
+import { Box, Typography, TextField, Grid, Select, MenuItem, FormControl, InputLabel, Checkbox, IconButton, InputAdornment, ListItemText, Autocomplete } from '@mui/material';
 import dayjs from 'dayjs';
 import { DemoContainer } from '@mui/x-date-pickers/internals/demo';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -68,6 +69,45 @@ const SignUp = () => {
     },
   }), [theme.mainColor]);
 
+  const textFieldTheme = useMemo(() => ({
+    '& label.Mui-focused': {
+      color: theme.mainColor,
+    },
+    '& .MuiOutlinedInput-root': {
+      '& fieldset': {
+        borderColor: 'grey',
+        borderRadius: '7px',
+      },
+      '&:hover fieldset': {
+        borderColor: theme.mainColor,
+      },
+      '&.Mui-focused fieldset': {
+        border: '1px solid #990000',
+      },
+    },
+  }), [theme.mainColor]);
+
+  const selectTheme = useMemo(() => ({
+    '& .MuiInputLabel-root': {
+      color: 'grey',
+      '&.Mui-focused': {
+        color: theme.mainColor,
+      },
+    },
+    '& .MuiOutlinedInput-root': {
+      '& fieldset': {
+        borderColor: 'grey',
+        borderRadius: '8px',
+      },
+      '&:hover fieldset': {
+        borderColor: theme.mainColor,
+      },
+      '&.Mui-focused fieldset': {
+        borderColor: theme.mainColor,
+      },
+    },
+  }), [theme.mainColor]);
+
   const checkPasswordCriteria = useCallback((password) => {
     const lengthCheck = password.length >= 12;
     const uppercaseCheck = /[A-Z]/.test(password);
@@ -124,7 +164,7 @@ const SignUp = () => {
             mt: "65px",
             m: 2
           }}>
-          <Typography gutterBottom sx={{ fontSize: "32px", color: "#990000" }}>
+          <Typography sx={{ fontSize: "30px", color: theme.mainColor, fontWeight: "500" }}>
             Create Bank Account from anywhere
           </Typography>
           <Box
@@ -152,7 +192,7 @@ const SignUp = () => {
           noValidate
           autoComplete="off"
           sx={{
-            maxWidth: 800,
+            maxWidth: 785,
             p: 2,
           }}
         >
@@ -170,6 +210,7 @@ const SignUp = () => {
                 name="first_name"
                 value={formData.first_name}
                 onChange={handleInputChange}
+                sx={{ ...textFieldTheme }}
               />
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
@@ -180,6 +221,7 @@ const SignUp = () => {
                 name="last_name"
                 value={formData.last_name}
                 onChange={handleInputChange}
+                sx={{ ...textFieldTheme }}
               />
             </Grid>
             <Grid item xs={12} md={4}>
@@ -190,6 +232,7 @@ const SignUp = () => {
                 name="email"
                 value={formData.email}
                 onChange={handleInputChange}
+                sx={{ ...textFieldTheme }}
               />
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
@@ -200,6 +243,7 @@ const SignUp = () => {
                 name="mobile_no"
                 value={formData.mobile_no}
                 onChange={handleInputChange}
+                sx={{ ...textFieldTheme }}
               />
             </Grid>
             <Grid item xs={12} sm={6} md={4} sx={{ mt: -1 }}>
@@ -220,6 +264,7 @@ const SignUp = () => {
                 name="address"
                 value={formData.address}
                 onChange={handleInputChange}
+                sx={{ ...textFieldTheme }}
               />
             </Grid>
             <Grid item xs={12} sm={4}>
@@ -230,6 +275,7 @@ const SignUp = () => {
                 name="city"
                 value={formData.city}
                 onChange={handleInputChange}
+                sx={{ ...textFieldTheme }}
               />
             </Grid>
             <Grid item xs={12} sm={4}>
@@ -243,13 +289,16 @@ const SignUp = () => {
                     label="State"
                     variant="outlined"
                     name="state"
+                    sx={{
+                      ...textFieldTheme
+                    }}
                   />
                 )}
                 value={usStatesList.find(state => state.name === formData.state) || null}
                 onChange={(event, newValue) => {
                   setFormData({ ...formData, state: newValue ? newValue.name : '' });
                 }}
-                ListboxProps={{ style: { maxHeight: '200px', overflow: 'auto' } }}
+                ListboxProps={{ style: { maxHeight: '200px', overflow: 'auto', borderRadius: '8px' } }}
               />
             </Grid>
 
@@ -261,10 +310,11 @@ const SignUp = () => {
                 name="zipcode"
                 value={formData.zipcode}
                 onChange={handleInputChange}
+                sx={{ ...textFieldTheme }}
               />
             </Grid>
             <Grid item xs={12} sm={4}>
-              <FormControl fullWidth>
+              <FormControl fullWidth sx={{ ...selectTheme }}>
                 <InputLabel>ID Type</InputLabel>
                 <Select
                   label="ID Type"
@@ -286,10 +336,11 @@ const SignUp = () => {
                 name="id_number"
                 value={formData.id_number}
                 onChange={handleInputChange}
+                sx={{ ...textFieldTheme }}
               />
             </Grid>
             <Grid item xs={12} sm={4}>
-              <FormControl fullWidth>
+              <FormControl fullWidth sx={{ ...selectTheme }}>
                 <InputLabel>Type of Account</InputLabel>
                 <Select
                   multiple
@@ -317,6 +368,7 @@ const SignUp = () => {
                 name="password"
                 value={formData.password}
                 onChange={handleInputChange}
+                sx={{ ...textFieldTheme }}
                 InputProps={{
                   endAdornment: (
                     <InputAdornment position="end">
@@ -341,6 +393,7 @@ const SignUp = () => {
                 name="confirm_password"
                 value={formData.confirm_password}
                 onChange={handleInputChange}
+                sx={{ ...textFieldTheme }}
                 InputProps={{
                   endAdornment: (
                     <InputAdornment position="end">
@@ -393,19 +446,11 @@ const SignUp = () => {
               </LoadingButton>
             </Grid>
             <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-              <Stack
-                direction="row"
-                spacing={1}
-              >
-                <Typography variant="h6">
-                  Already a customer?
+              <Link to="/login" style={{ textDecoration: 'none', color: theme.mainColor }}>
+                <Typography sx={{ fontSize: "18px", fontWeight: "500" }}>
+                  Already a customer? Login
                 </Typography>
-                <Link href="/login" sx={{ textDecoration: 'none', color: theme.mainColor }}>
-                  <Typography variant="h6">
-                    Login
-                  </Typography>
-                </Link>
-              </Stack>
+              </Link>
             </Grid>
           </Grid>
         </Box>
