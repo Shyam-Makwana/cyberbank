@@ -6,6 +6,10 @@ import Logo from "../../../assests/images/logo.png";
 import { useTheme } from '@mui/material/styles';
 import customButton from './customButton';
 
+const linkTheme = () => ({
+  textDecoration: 'none', color: 'black'
+});
+
 const Navbar = () => {
 
   const { token, logout } = useAuth();
@@ -13,9 +17,9 @@ const Navbar = () => {
 
   const buttonTheme = useMemo(() => {
     return {
-      my: 3, color: theme.mainColor, fontSize: "18px", fontWeight: "bold", borderRadius: "7px",
+      color: theme.mainColor, fontSize: "16px", fontWeight: "bold", borderRadius: "7px", height: "40px", px: "9px", border: "1.5px solid #990000", transition: "box-shadow 0.15s ease, transform 0.15s ease",
       '&:hover': {
-        backgroundColor: theme.mainColor, color: 'white', fontSize: "18px", fontWeight: "bold", borderRadius: "7px"
+        backgroundColor: 'white', color: theme.mainColor, borderRadius: "7px", transform: "translateY(-0.1em)"
       },
     }
   }, [theme.mainColor]);
@@ -24,7 +28,7 @@ const Navbar = () => {
 
   return (
     <Stack direction="row" spacing={2} position="fixed" sx={{ zIndex: 1100, justifyContent: "space-between", alignItems: "center", backgroundColor: "white", height: "65px", top: 0, width: "100%", borderRadius: "6px" }}>
-      <Link to="/" sx={{ textDecoration: 'none', color: 'black' }}>
+      <Link to="/" style={{ ...linkTheme }}>
         <Stack direction="row" spacing={2} sx={{ justifyContent: "center", alignItems: "center", pl: 2 }}>
           <Box
             component="img"
@@ -38,23 +42,23 @@ const Navbar = () => {
       </Link>
       <Stack
         direction="row"
-        spacing={2}
+        spacing={1.5}
         sx={{ pr: 2, justifyContent: "center", alignItems: "center" }}
       >
         {pages.map((page) => (
-          <Link key={page} to={`/${page}`} style={{ textDecoration: 'none', color: 'black' }}>
+          <Link key={page} to={`/${page}`} style={{ ...linkTheme }}>
             <Button sx={{ ...buttonTheme }} >
               {page.split("-").join(" ")}
             </Button>
           </Link>
         ))}
         {token ?
-          <Link to={'/banking'} style={{ textDecoration: 'none', color: 'black' }}>
+          <Link to={'/banking'} style={{ ...linkTheme }}>
             <Button sx={{ ...customButton }} >
               Banking
             </Button>
           </Link> :
-          <Link to={'/sign-up'} style={{ textDecoration: 'none', color: 'black' }}>
+          <Link to={'/sign-up'} style={{ ...linkTheme }}>
             <Button sx={{ ...customButton }} >
               Sign Up
             </Button>
@@ -64,7 +68,7 @@ const Navbar = () => {
           <Button sx={{ ...customButton }} onClick={logout}>
             Logout
           </Button> :
-          <Link to={'/login'} style={{ textDecoration: 'none', color: 'black' }}>
+          <Link to={'/login'} style={{ ...linkTheme }}>
             <Button sx={{ ...customButton }} >
               Login
             </Button>
