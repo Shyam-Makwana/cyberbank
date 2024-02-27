@@ -8,7 +8,6 @@ from db import engine
 import datetime
 
 def create_tables():
-    print("inside create table")
     Base.metadata.create_all(bind=engine)
 
 class Base(DeclarativeBase):

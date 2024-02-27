@@ -1,21 +1,22 @@
 import { createContext, useState, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import axios from 'axios';
 
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState({ role: "", name: "" });
+  const [user, setUser] = useState({ role: "", first_name: "" });
   const [token, setToken] = useState(null);
   const [isAppRendered, setIsAppRendered] = useState(null);
 
   const location = useLocation();
   const navigate = useNavigate();
 
-  const login = useCallback((token, role, name, expirationDate) => {
+  const login = useCallback((token, role, first_name, expirationDate) => {
     setToken(token);
     setUser({
       "role": role,
-      "name": name
+      "first_name": first_name
     })
     const tokenExpirationTime = expirationDate || new Date(new Date().getTime() + 1000 * 60 * 10);
     sessionStorage.setItem(
@@ -23,7 +24,7 @@ export const AuthProvider = ({ children }) => {
       JSON.stringify({
         user: {
           role,
-          name
+          first_name
         },
         token,
         expiration: tokenExpirationTime.toISOString()
@@ -31,27 +32,49 @@ export const AuthProvider = ({ children }) => {
     );
   }, []);
 
-  const logout = useCallback(() => {
+  const clearData = () => {
     setToken(null);
     setUser({});
     sessionStorage.removeItem('userData');
+  };
+
+  const logout = useCallback(() => {
+    clearData();
     navigate("/");
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    const storedData = JSON.parse(sessionStorage.getItem('userData'));
-    if (storedData && storedData.token && new Date(storedData.expiration) > new Date()) {
-      login(storedData.token, storedData.user.role, storedData.user.name, new Date(storedData.expiration));
-      navigate(location.pathname);
-    }
-    else {
-      setToken(null);
-      setUser({});
-      sessionStorage.removeItem('userData');
+  const validateSessionData = async (sessionData) => {
+    try {
+      const response = await axios.get(
+        `${process.env.REACT_APP_BASE_API_URL}/customer/user-info/get-data`, {
+        headers: { Authorization: `Bearer ${token}` }
+      }
+      );
+      const responseData = response.data.data;
+      if (responseData.role === sessionData.user?.role && responseData.first_name === sessionData.user?.first_name) {
+        login(sessionData.token, sessionData.user.role, sessionData.user.first_name, new Date(sessionData.expiration));
+        navigate(location.pathname);
+      }
+      else {
+        logout();
+      }
+    } catch (error) {
+      logout();
     }
     setIsAppRendered(true);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  };
+
+  useEffect(() => {
+    const sessionData = JSON.parse(sessionStorage.getItem('userData'));
+    if (sessionData && sessionData.user && sessionData.token && new Date(sessionData.expiration) > new Date()) {
+      validateSessionData(sessionData);
+    }
+    else {
+      clearData();
+      setIsAppRendered(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

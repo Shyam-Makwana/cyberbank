@@ -25,16 +25,17 @@ const SignUp = () => {
   const [formData, setFormData] = useState({
     first_name: '',
     last_name: '',
-    email: '',
+    email_id: '',
     mobile_no: '',
     dob: dayjs(),
     address: '',
     city: '',
     state: '',
-    zipcode: '',
+    zip_code: '',
     id_type: '',
     id_number: '',
     account_types: [],
+    role: '',
     password: '',
     confirm_password: '',
     show_password: false,
@@ -126,12 +127,9 @@ const SignUp = () => {
     setFormData(prev => ({ ...prev, dob: dayjs(prev["dob"]).format('MM/DD/YYYY') }))
 
     try {
-      console.log(formData);
       const response = await axios.post(`${process.env.REACT_APP_BASE_API_URL}/auth/signup`, {
-        formData: {
-          ...formData,
-          dob: dayjs(formData["dob"]).format('MM/DD/YYYY')
-        },
+        ...formData,
+        dob: dayjs(formData["dob"]).format('MM/DD/YYYY')
         // captchaToken,
       });
 
@@ -151,7 +149,7 @@ const SignUp = () => {
   };
 
   return (
-    <Grid container spacing={2} sx={{ alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
+    <Grid container spacing={2} sx={{ alignItems: 'center', justifyContent: 'center', height: 'calc(100vh - 65px)' }}>
       <Grid item xs={12} md={4} lg={4}>
         <Box
           sx={{
@@ -229,8 +227,8 @@ const SignUp = () => {
                 fullWidth
                 label="Email ID"
                 variant="outlined"
-                name="email"
-                value={formData.email}
+                name="email_id"
+                value={formData.email_id}
                 onChange={handleInputChange}
                 sx={{ ...textFieldTheme }}
               />
@@ -305,10 +303,10 @@ const SignUp = () => {
             <Grid item xs={12} sm={4}>
               <TextField
                 fullWidth
-                label="Zipcode"
+                label="Zip Code"
                 variant="outlined"
-                name="zipcode"
-                value={formData.zipcode}
+                name="zip_code"
+                value={formData.zip_code}
                 onChange={handleInputChange}
                 sx={{ ...textFieldTheme }}
               />
@@ -359,7 +357,21 @@ const SignUp = () => {
                 </Select>
               </FormControl>
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid item xs={12} sm={4}>
+              <FormControl fullWidth sx={{ ...selectTheme }}>
+                <InputLabel>Role</InputLabel>
+                <Select
+                  label="Role"
+                  name="role"
+                  value={formData.role}
+                  onChange={handleInputChange}
+                >
+                  <MenuItem value="Customer">Customer</MenuItem>
+                  <MenuItem value="Merchant">Merchant</MenuItem>
+                </Select>
+              </FormControl>
+            </Grid>
+            <Grid item xs={12} sm={4}>
               <TextField
                 fullWidth
                 type={formData.show_password ? 'text' : 'password'}
@@ -384,7 +396,7 @@ const SignUp = () => {
                 }}
               />
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid item xs={12} sm={4}>
               <TextField
                 fullWidth
                 type={formData.show_confirm_password ? 'text' : 'password'}
@@ -416,6 +428,9 @@ const SignUp = () => {
                   sx={{
                     display: 'flex',
                     alignItems: 'center',
+                    justifyContent: 'center',
+                    mb: 1,
+                    fontSize: "16px",
                     color: checkPasswordCriteria(formData.password) ? "green" : "red",
                   }}
                 >

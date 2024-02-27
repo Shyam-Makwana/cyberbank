@@ -15,7 +15,7 @@ const AccountAccess = () => {
 			setLoading(true);
 			try {
 				const response = await axios.get(
-					`${process.env.REACT_APP_BASE_API_URL}/customer/account_access/get-data`
+					`${process.env.REACT_APP_BASE_API_URL}/customer/account-access/get-data`
 				);
 				setData(response.data.data);
 				setLoading(false);
