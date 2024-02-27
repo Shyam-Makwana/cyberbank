@@ -18,12 +18,12 @@ const App = () => {
 
   const renderSidebar = () => {
     switch (user["role"]) {
-      case '1055':
+      case 'customer':
         return <CustomerSidebar />;
-      case '1545':
+      case 'merchant':
         return <MerchantSidebar />;
       default:
-        return <CustomerSidebar />;
+        return <NotFound />;
     }
   };
 
@@ -31,30 +31,26 @@ const App = () => {
     <>
       <Toast />
       <Navbar />
-      <Routes>
-        {isAppRendered &&
-          (!!token ? (
+      {isAppRendered && (
+        <Routes>
+          <Route exact path="/" element={<Home />} />
+          <Route exact path="/home" element={<Home />} />
+          <Route exact path="/contact" element={<Contact />} />
+          <Route exact path="/about" element={<About />} />
+
+          {token ? (
             <>
-              <Route exact path="/" element={<Login />} />
-              <Route exact path="/home" element={<Home />} />
-              <Route exact path="/contact" element={<Contact />} />
-              <Route exact path="/about" element={<About />} />
               <Route exact path="/banking" element={renderSidebar()} />
-              <Route path="*" element={<NotFound />} />
             </>
           ) : (
             <>
-              <Route exact path="/" element={<Home />} />
-              <Route exact path="/home" element={<Home />} />
-              <Route exact path="/contact" element={<Contact />} />
-              <Route exact path="/about" element={<About />} />
               <Route exact path="/sign-up" element={<SignUp />} />
               <Route exact path="/login" element={<Login />} />
-              <Route path="*" element={<NotFound />} />
             </>
-          ))
-        }
-      </Routes>
+          )}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      )}
     </>
   );
 }

@@ -14,16 +14,16 @@ const columns = [
         header: "Name",
         size: 180,
     }),
-    columnHelper.accessor("customer_id", {
-        header: "Customer Id",
+    columnHelper.accessor("user_id", {
+        header: "User ID",
         size: 150,
     }),
     columnHelper.accessor("type", {
         header: "Type",
         size: 100,
     }),
-    columnHelper.accessor("email", {
-        header: "Email",
+    columnHelper.accessor("email_id", {
+        header: "Email ID",
         size: 250,
     }),
 ];
@@ -47,12 +47,12 @@ const Table = (props) => {
         const tableData = rows.map((row, index) => [
             index + 1,
             row.original["name"],
-            row.original["customer_id"],
+            row.original["user_id"],
             row.original["type"],
-            row.original["email"],
+            row.original["email_id"],
         ]);
 
-        const tableHeaders = ["No.", "Name", "Customer Id", "Type", "Email"];
+        const tableHeaders = ["No.", "Name", "User ID", "Type", "Email ID"];
 
         autoTable(doc, {
             head: [tableHeaders],

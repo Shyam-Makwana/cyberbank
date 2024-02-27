@@ -69,7 +69,7 @@ const SideBar = () => {
 
 
     return (
-        <Box sx={{ display: "flex", height: 'calc(100vh - 65px)', mt: '65px' }}>
+        <Box sx={{ display: "flex", height: 'calc(100vh - 65px)' }}>
             <Sidebar collapsed={collapsed} width="300px" sx={{ height: '100%', overflow: 'hidden' }}>
                 <Stack
                     direction="row"
@@ -82,7 +82,7 @@ const SideBar = () => {
                 >
                     {!collapsed && <Stack direction="row" alignItems={"center"} justifyContent={"center"}>
                         <Typography variant="h6" noWrap sx={{ pt: 0.2, pl: 2, fontSize: 27 }}>
-                            {user["name"]}
+                            {user["first_name"]}
                         </Typography>
                     </Stack>}
                     {collapsed ?
@@ -106,16 +106,17 @@ const SideBar = () => {
                     {menus.map((menu) => {
                         return (
                             <>
-                                <span key={menu}>
+                                <div key={menu}>
                                     <Divider />
                                     <MenuItem
+                                        key={menu}
                                         icon={getMenuIcon(menu)}
                                         onClick={() => setActiveComponent(menu)}
                                         rootStyles={{ fontSize: 19 }}
                                     >
                                         {menu}
                                     </MenuItem>
-                                </span>
+                                </div>
                             </>
                         )
                     })}
@@ -129,7 +130,6 @@ const SideBar = () => {
                 overflowY: "auto",
                 flexGrow: 1,
                 backgroundColor: "#EFEFEF",
-                width: '100%',
             }}>
                 {renderActiveComponent()}
             </Box>

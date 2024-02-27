@@ -22,7 +22,7 @@ const AccountSummary = () => {
 
   const addAccount = useCallback(async () => {
     try {
-      const response = await axios.get(`${process.env.REACT_APP_BASE_API_URL}/customer/account_summary/add-account`);
+      const response = await axios.get(`${process.env.REACT_APP_BASE_API_URL}/customer/account-summary/add-account`);
       setData(response.data.data);
       notifySuccess("Account added successfully!")
     } catch (error) {
@@ -36,7 +36,7 @@ const AccountSummary = () => {
       setLoading(true);
       setData(null);
       try {
-        const response = await axios.get(`${process.env.REACT_APP_BASE_API_URL}/customer/account_summary/get-data`);
+        const response = await axios.get(`${process.env.REACT_APP_BASE_API_URL}/customer/account-summary/get-data`);
         setData(response.data.data);
       } catch (error) {
         console.error(error);

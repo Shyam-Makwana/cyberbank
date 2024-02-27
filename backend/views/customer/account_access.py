@@ -8,23 +8,23 @@ def get_data():
         {
             "id": 20,
             "name": "Donald Trump",
-            "customer_id": "CB233483746",
+            "user_id": "CB233483746",
             "type": "Savings",
-            "email": "donald@usa.com",
+            "email_id": "donald@usa.com",
         },
         {
             "id": 35,
             "name": "Joe Biden",
-            "customer_id": "CB287483754",
+            "user_id": "CB287483754",
             "type": "Current",
-            "email": "joe@usa.com",
+            "email_id": "joe@usa.com",
         },
         {
             "id": 37,
             "name": "Dhairya Shah",
-            "customer_id": "CB297483787",
+            "user_id": "CB297483787",
             "type": "Savings",
-            "email": "shyam@usa.com",
+            "email_id": "shyam@usa.com",
         },
     ]
 

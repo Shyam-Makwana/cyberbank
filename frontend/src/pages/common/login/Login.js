@@ -19,7 +19,7 @@ const Login = () => {
 
     const [loading, setLoading] = useState(false);
     const [formData, setFormData] = useState({
-        customer_id: '',
+        user_id: '',
         password: '',
         show_password: false,
     });
@@ -97,7 +97,7 @@ const Login = () => {
     }
 
     return (
-        <Grid container spacing={2} sx={{ alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
+        <Grid container spacing={2} sx={{ alignItems: 'center', justifyContent: 'center', height: 'calc(100vh - 65px)' }}>
             <Grid item xs={12} md={4} lg={4}>
                 <Box
                     sx={{
@@ -151,10 +151,10 @@ const Login = () => {
                         <Grid item xs={12}>
                             <TextField
                                 fullWidth
-                                label="Customer Id"
+                                label="User ID"
                                 variant="outlined"
-                                name="customer_id"
-                                value={formData.customer_id}
+                                name="user_id"
+                                value={formData.user_id}
                                 onChange={handleInputChange}
                                 sx={{
                                     ...textFieldTheme
