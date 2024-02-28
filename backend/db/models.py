@@ -2,7 +2,7 @@ from typing import List
 from typing import Optional
 import enum
 from uuid import UUID, uuid4
-from sqlalchemy import Integer, String, Enum, DateTime, ForeignKey, Double, Date
+from sqlalchemy import Integer, String, DateTime, ForeignKey, Double, Date, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, DeclarativeBase
 from db import engine
 import datetime
@@ -35,7 +35,7 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(100), unique=True)
     first_name: Mapped[str] = mapped_column(String(30))
     last_name: Mapped[str] = mapped_column(String(30))
-    role: Mapped[enum] = mapped_column(Enum(Role)) 
+    role: Mapped[Role]
     city: Mapped[str] = mapped_column(String(15))
     state: Mapped[str] = mapped_column(String(15))
     zip_code: Mapped[str] = mapped_column(String(5))
@@ -72,10 +72,11 @@ class Account(Base):
     __tablename__ = "accounts"
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
-    type: Mapped[enum] = mapped_column(Enum(AccountType)) 
+    type: Mapped[AccountType]
     balance: Mapped[float] = mapped_column(Double)
     created_at: Mapped[datetime.time] = mapped_column(DateTime, default=datetime.datetime.utcnow)
-
+    __table_args__ = (UniqueConstraint('user_id', 'type', name='user_id_type_unique_index'),)
+    
     def __repr__(self) -> str:
         return f"Account (id={self.id})"
 
@@ -93,7 +94,7 @@ class Transaction(Base):
     from_user: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
     to_user: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
     amount: Mapped[float] = mapped_column(Double)
-    status: Mapped[enum] = mapped_column(Enum(TransactionStatus)) 
+    status: Mapped[TransactionStatus]
     created_at: Mapped[datetime.time] = mapped_column(DateTime, default=datetime.datetime.utcnow)
 
     def __repr__(self) -> str:
