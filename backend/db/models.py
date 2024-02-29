@@ -28,6 +28,11 @@ class TransactionStatus(enum.Enum):
     SUCCESS = 2
     REJECT = 3
 
+class TransactionType(enum.Enum):
+    CREDIT = 1
+    DEBIT = 2
+    INTERNAL = 3
+
 class User(Base):
     __tablename__ = "users"
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
@@ -91,14 +96,15 @@ class Account(Base):
 class Transaction(Base):
     __tablename__ = "transactions"
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
-    from_user: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
-    to_user: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
+    from_acc: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
+    to_acc: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
+    type: Mapped[TransactionType]
     amount: Mapped[float] = mapped_column(Double)
     status: Mapped[TransactionStatus]
     created_at: Mapped[datetime.time] = mapped_column(DateTime, default=datetime.datetime.utcnow)
 
     def __repr__(self) -> str:
-        return f"Transaction (id={self.id})"
+        return f"Transaction (id={self.id}, from_acc={self.from_acc}, to_acc={self.to_acc}, amount={self.amount}, status={self.status}, type={self.type})"
 
     def serialize(self):
         return {
