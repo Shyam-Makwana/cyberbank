@@ -11,13 +11,14 @@ const Transactions = () => {
   const [reFetch, setReFetch] = useState(false);
 
   const formatData = useCallback((data) => {
-    const formattedData = data?.map(item => {
+    const formattedData = data?.filter(item => item.status === "IN_REVIEW")?.map(item => {
+      const status = item.status.split("_").join(" ").toLowerCase()
       return {
         amount: `$ ${item.amount}`,
         created_at: dayjs(item.created_at).format('DD/MM/YYYY HH:mm:ss'), // Formatting date with dayjs
         from_acc: item.from_acc,
         id: item.id,
-        status: item.status.charAt(0) + item.status.slice(1).toLowerCase(),
+        status: status.charAt(0).toUpperCase() + status.slice(1).toLowerCase(),
         to_acc: item.to_acc,
         type: item.type.charAt(0) + item.type.slice(1).toLowerCase() // Capitalizing the first letter
       };
@@ -46,7 +47,7 @@ const Transactions = () => {
   }, [formatData, reFetch]);
 
   return (
-    <Box mt={5}>
+    <Box my={5}>
       <Table
         data={data}
         setData={setData}
