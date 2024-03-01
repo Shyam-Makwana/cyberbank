@@ -2,6 +2,7 @@ from flask import Flask, jsonify, request, g
 from flask_cors import CORS
 from views.auth import auth_bp
 from views.customer import customer_bp
+from views.transactions import transaction_bp
 from db import models
 from dotenv import load_dotenv
 from flask_jwt_extended import JWTManager, jwt_required, get_jwt_identity, verify_jwt_in_request
@@ -36,6 +37,7 @@ def index():
 
 app.register_blueprint(auth_bp, url_prefix="/api/auth")
 app.register_blueprint(customer_bp, url_prefix="/api/customer")
+app.register_blueprint(transaction_bp, url_prefix="/api/transaction")
 
 if __name__ == "__main__":
     app.run(debug=True)
