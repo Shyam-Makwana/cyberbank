@@ -25,7 +25,7 @@ def get_data():
     }
     return {"data": data}
 
-@user_info.route("/update-data", methods=["POST"])
+@user_info.route("/update-profile", methods=["POST"])
 def update_data():
     session = get_session()
     data = request.get_json()

@@ -73,17 +73,17 @@ const Login = () => {
     const handleSubmit = async () => {
         setLoading(true);
         // setErrorMessage("");
-        const captchaToken = captchaRef.current.getValue();
+        // const captchaToken = captchaRef.current.getValue();
         captchaRef.current.reset();
 
         try {
             const response = await axios.post(
-                `${process.env.REACT_APP_BASE_API_URL}/auth/login`, { captchaToken }
+                `${process.env.REACT_APP_BASE_API_URL}/auth/login`, { user_id: formData["user_id"], password: formData["password"] }
             );
 
             if (response.data.success) {
                 notifySuccess("Login Successful!");
-                login("Token12345", response.data.role, response.data.name);
+                login(response.data?.access_token, response.data?.role, response.data?.name);
                 navigate("/banking");
             } else {
                 notifyError("Login failed");

@@ -59,7 +59,7 @@ const Table = (props) => {
             body: tableData,
         });
 
-        doc.save("account-access-list.pdf");
+        doc.save("account_access_list.pdf");
     };
 
     const deleteAccess = (id) => {
