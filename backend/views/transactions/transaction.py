@@ -50,7 +50,7 @@ def approve_transaction():
         if len(res) == 0:
             return jsonify({"message": "no such transaction exists"})
         transaction = res[0]._asdict()["Transaction"]
-        if transaction.status != TransactionStatus.IN_PROGRESS:
+        if transaction.status != TransactionStatus.IN_REVIEW:
             return jsonify({"message": "not an in progress transaction!"})
         if transaction.type in [TransactionType.CREDIT, TransactionType.DEBIT]:
             # self credit or debit, just update the balance
@@ -95,7 +95,7 @@ def reject_transaction():
         if len(res) == 0:
             return jsonify({"message": "no such transaction exists"})
         transaction = res[0]._asdict()["Transaction"]
-        if transaction.status != TransactionStatus.IN_PROGRESS:
+        if transaction.status != TransactionStatus.IN_REVIEW:
             return jsonify({"message": "not an in progress transaction!"})
         transaction.status = TransactionStatus.REJECT
         session.commit()
