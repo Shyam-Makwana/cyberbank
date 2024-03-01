@@ -20,7 +20,7 @@ class Role(enum.Enum):
     ADMIN = 4
 
 class AccountType(enum.Enum):
-    CHECKINGS = 1
+    CHECKING = 1
     SAVINGS = 2
 
 class TransactionStatus(enum.Enum):
@@ -30,9 +30,9 @@ class TransactionStatus(enum.Enum):
 
 class User(Base):
     __tablename__ = "users"
-    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
     email_id: Mapped[str] = mapped_column(String(100), unique=True)
-    password_hash: Mapped[str] = mapped_column(String(100), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(500), unique=True)
     first_name: Mapped[str] = mapped_column(String(30))
     last_name: Mapped[str] = mapped_column(String(30))
     role: Mapped[Role]
@@ -42,7 +42,7 @@ class User(Base):
     address: Mapped[str] = mapped_column(String(150))
     pii_id: Mapped[str] = mapped_column(String(30))
     pii_type: Mapped[str] = mapped_column(String(30))
-    mobile_no: Mapped[str] = mapped_column(Integer, unique=True)
+    mobile_no: Mapped[str] = mapped_column(String(12), unique=True)
     dob: Mapped[datetime.date] = mapped_column(Date)
     created_at: Mapped[datetime.time] = mapped_column(DateTime, default=datetime.datetime.utcnow)
 
