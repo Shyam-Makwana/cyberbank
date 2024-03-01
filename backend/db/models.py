@@ -26,7 +26,7 @@ class AccountType(str, enum.Enum):
     SAVINGS = "SAVINGS"
 
 class TransactionStatus(str, enum.Enum):
-    IN_PROGRESS = "IN_PROGRESS"
+    IN_REVIEW = "IN_REVIEW"
     SUCCESS = "SUCCESS"
     REJECT = "REJECT"
 
