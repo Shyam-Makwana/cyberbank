@@ -12,7 +12,14 @@ export const AuthProvider = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const login = useCallback((token, role, first_name, expirationDate) => {
+  const login = useCallback(async (token, role, first_name, expirationDate) => {
+    // const response = await axios.get(
+    //   `${process.env.REACT_APP_BASE_API_URL}/customer/user-info/get-data`, {
+    //   headers: { Authorization: `Bearer ${token}` }
+    // }
+    // );
+    // const responseData = response.data?.data;
+    // const { role, first_name } = responseData;
     setToken(token);
     setUser({
       "role": role,
@@ -46,19 +53,21 @@ export const AuthProvider = ({ children }) => {
 
   const validateSessionData = async (sessionData) => {
     try {
-      const response = await axios.get(
-        `${process.env.REACT_APP_BASE_API_URL}/customer/user-info/get-data`, {
-        headers: { Authorization: `Bearer ${token}` }
-      }
-      );
-      const responseData = response.data.data;
-      if (responseData.role === sessionData.user?.role && responseData.first_name === sessionData.user?.first_name) {
-        login(sessionData.token, sessionData.user.role, sessionData.user.first_name, new Date(sessionData.expiration));
-        navigate(location.pathname);
-      }
-      else {
-        logout();
-      }
+      login(sessionData.token, sessionData.user?.role, sessionData.user?.first_name, new Date(sessionData.expiration));
+      navigate(location.pathname);
+      // const response = await axios.get(
+      //   `${process.env.REACT_APP_BASE_API_URL}/customer/user-info/get-data`, {
+      //   headers: { Authorization: `Bearer ${token}` }
+      // }
+      // );
+      // const responseData = response.data?.data;
+      // if (responseData.role === sessionData.user?.role && responseData.first_name === sessionData.user?.first_name) {
+      //   login(sessionData.token, new Date(sessionData.expiration));
+      //   navigate(location.pathname);
+      // }
+      // else {
+      //   logout();
+      // }
     } catch (error) {
       logout();
     }
@@ -66,12 +75,18 @@ export const AuthProvider = ({ children }) => {
   };
 
   useEffect(() => {
-    const sessionData = JSON.parse(sessionStorage.getItem('userData'));
-    if (sessionData && sessionData.user && sessionData.token && new Date(sessionData.expiration) > new Date()) {
-      validateSessionData(sessionData);
+    try {
+      const sessionData = JSON.parse(sessionStorage.getItem('userData'));
+      if (sessionData && sessionData.user && sessionData.token && new Date(sessionData.expiration) > new Date()) {
+        validateSessionData(sessionData);
+      }
+      else {
+        clearData();
+        setIsAppRendered(true);
+      }
     }
-    else {
-      clearData();
+    catch (error) {
+      logout();
       setIsAppRendered(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

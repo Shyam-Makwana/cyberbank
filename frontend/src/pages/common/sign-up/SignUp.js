@@ -3,15 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
 import { Box, Typography, TextField, Grid, Select, MenuItem, FormControl, InputLabel, Checkbox, IconButton, InputAdornment, ListItemText, Autocomplete } from '@mui/material';
+import { LoadingButton } from '@mui/lab';
+import { useTheme } from '@mui/material/styles';
 import dayjs from 'dayjs';
 import { DemoContainer } from '@mui/x-date-pickers/internals/demo';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { LoadingButton } from '@mui/lab';
 // import ReCAPTCHA from 'react-google-recaptcha';
 import { Visibility, VisibilityOff, Send, CheckCircle, Cancel } from '@mui/icons-material';
-import { useTheme } from '@mui/material/styles';
 import { notifySuccess, notifyError } from '../../../components/common/toast/ToastFunc';
 import usStatesList from '../../../assests/data/usStatesList';
 import SignUpImage from "../../../assests/images/signup.png";
@@ -133,7 +133,7 @@ const SignUp = () => {
         // captchaToken,
       });
 
-      if (response.data.success) {
+      if (response.data.user) {
         notifySuccess('Signup Successful!');
         navigate('/login');
       } else {
