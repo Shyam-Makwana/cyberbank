@@ -25,7 +25,5 @@ app.register_blueprint(auth_bp, url_prefix="/api/auth")
 app.register_blueprint(customer_bp, url_prefix="/api/customer")
 app.register_blueprint(transaction_bp, url_prefix="/api/transaction")
 
-print("app end points", app.url_map)
-
 if __name__ == "__main__":
     app.run(debug=True)
