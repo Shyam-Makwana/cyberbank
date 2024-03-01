@@ -6,6 +6,7 @@ from sqlalchemy import Integer, String, DateTime, ForeignKey, Double, Date, Uniq
 from sqlalchemy.orm import Mapped, mapped_column, DeclarativeBase
 from db import engine
 import datetime
+from dataclasses import dataclass
 
 def create_tables():
     Base.metadata.create_all(bind=engine)
@@ -23,16 +24,17 @@ class AccountType(enum.Enum):
     CHECKINGS = 1
     SAVINGS = 2
 
-class TransactionStatus(enum.Enum):
-    IN_PROGRESS = 1
-    SUCCESS = 2
-    REJECT = 3
+class TransactionStatus(str, enum.Enum):
+    IN_PROGRESS = "IN_PROGRESS"
+    SUCCESS = "SUCCESS"
+    REJECT = "REJECT"
 
-class TransactionType(enum.Enum):
-    CREDIT = 1
-    DEBIT = 2
-    INTERNAL = 3
+class TransactionType(str, enum.Enum):
+    CREDIT = "CREDIT"
+    DEBIT = "DEBIT"
+    INTERNAL = "INTERNAL"
 
+@dataclass
 class User(Base):
     __tablename__ = "users"
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
@@ -73,6 +75,7 @@ class User(Base):
             "dob": self.dob
         }
 
+@dataclass
 class Account(Base):
     __tablename__ = "accounts"
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
@@ -83,7 +86,7 @@ class Account(Base):
     __table_args__ = (UniqueConstraint('user_id', 'type', name='user_id_type_unique_index'),)
     
     def __repr__(self) -> str:
-        return f"Account (id={self.id})"
+        return f"Account (id={self.id}, balance={self.balance}, account_type={self.type})"
 
     def serialize(self):
         return {
@@ -93,6 +96,7 @@ class Account(Base):
             "balance": self.balance,
         }
 
+@dataclass
 class Transaction(Base):
     __tablename__ = "transactions"
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)

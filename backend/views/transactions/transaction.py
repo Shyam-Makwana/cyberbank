@@ -1,48 +1,105 @@
 from flask import Blueprint, jsonify
 from flask import request
-from db.models import Transaction, TransactionStatus
+from db.models import Transaction, TransactionStatus, TransactionType, Account
+from db import get_session
+from sqlalchemy import select
+import uuid
+import traceback
+
 
 transactions = Blueprint("transactions", __name__)
 
 @transactions.route("/get-all", methods=["GET"])
 def get_all():
-    data = [
-        {
-            "id": 20,
-            "name": "Donald Trump",
-            "user_id": "CB233483746",
-            "type": "Savings",
-            "email_id": "donald@usa.com",
-        },
-        {
-            "id": 35,
-            "name": "Joe Biden",
-            "user_id": "CB287483754",
-            "type": "Current",
-            "email_id": "joe@usa.com",
-        },
-        {
-            "id": 37,
-            "name": "Dhairya Shah",
-            "user_id": "CB297483787",
-            "type": "Savings",
-            "email_id": "shyam@usa.com",
-        },
-    ]
-
-    return jsonify({"data": data})
+    # TODO(ismail): add pagination, along with user_id check
+    session = get_session()
+    data = session.query(Transaction).all()
+    return jsonify(data)
 
 
 @transactions.route("/create-transaction", methods=["POST"])
 def create_transaction():
+    # TODO(ismail): add validation for transaction
     try:
-        print(request.get_json(), type(request.get_json()))
         req_data = request.get_json()
-        transaction = Transaction(**req_data)
-        transaction.status = TransactionStatus.IN_PROGRESS
-        if transaction.is_va
+        from_acc = uuid.UUID(req_data.get("from_acc"))
+        to_acc = uuid.UUID(req_data.get("to_acc"))
+        transaction_type = getattr(TransactionType, req_data.get("type"))
+        amount = float(req_data.get("amount")) 
+        status = TransactionStatus.IN_PROGRESS
+        if transaction_type in [TransactionType.CREDIT, TransactionType.DEBIT] and from_acc != to_acc:
+            print("not possible, credit & debit belongs to same account", from_acc, to_acc)
+            return jsonify({"message": "error"})
+        transaction = Transaction(from_acc=from_acc, to_acc=to_acc, type=transaction_type, amount=amount, status=status)
+        session = get_session()
+        session.add(transaction)
+        session.commit()
         return jsonify({"message": "success"})
     except Exception as e:
-        print("error occurred while creating transaction", e)
+        print("error occurred", traceback.print_exc())
 
 
+@transactions.route("/approve-transaction", methods=["POST"])
+def approve_transaction():
+    # TODO(ismail): add validation for transaction, check for user role this to be accessed
+    try:
+        req_data = request.get_json()
+        transaction_id = uuid.UUID(req_data.get("transaction_id"))
+        session = get_session()
+        res = session.execute(select(Transaction).where(Transaction.id == transaction_id)).all()
+        if len(res) == 0:
+            return jsonify({"message": "no such transaction exists"})
+        transaction = res[0]._asdict()["Transaction"]
+        if transaction.status != TransactionStatus.IN_PROGRESS:
+            return jsonify({"message": "not an in progress transaction!"})
+        if transaction.type in [TransactionType.CREDIT, TransactionType.DEBIT]:
+            # self credit or debit, just update the balance
+            res = session.execute(select(Account).where(Account.id == transaction.from_acc)).all()
+            if len(res) == 0:
+                print("not possible for transaction, acc not found", transaction)
+                return jsonify({"message": "no such account exists"})
+            account = res[0]._asdict()["Account"]
+            account.balance += transaction.amount if transaction.type == TransactionType.CREDIT else -transaction.amount
+            transaction.status = TransactionStatus.SUCCESS
+            session.commit()
+        else:
+            res = session.execute(select(Account).where(Account.id == transaction.from_acc)).all()
+            if len(res) == 0:
+                print("not possible for transaction, from_acc not found", transaction)
+                return jsonify({"message": "no such account exists"})
+            from_account = res[0]._asdict()["Account"]
+            res = session.execute(select(Account).where(Account.id == transaction.to_acc)).all()
+            if len(res) == 0:
+                print("not possible for transaction, to_acc not found", transaction)
+                return jsonify({"message": "no such account exists"})
+            to_account = res[0]._asdict()["Account"]
+            if from_account.balance < transaction.amount:
+                return jsonify({"message": "not enough balance!"})
+            from_account.balance -= transaction.amount
+            to_account.balance += transaction.amount
+            transaction.status = TransactionStatus.SUCCESS
+            session.commit()
+        return jsonify({"message": "success"})
+    except Exception as e:
+        print("error occurred", traceback.print_exc())
+        return jsonify({"message": "error"})
+
+@transactions.route("/reject-transaction", methods=["POST"])
+def reject_transaction():
+    # TODO(ismail): add validation for transaction, check for user role this to be accessed
+    try:
+        req_data = request.get_json()
+        transaction_id = uuid.UUID(req_data.get("transaction_id"))
+        session = get_session()
+        res = session.execute(select(Transaction).where(Transaction.id == transaction_id)).all()
+        if len(res) == 0:
+            return jsonify({"message": "no such transaction exists"})
+        transaction = res[0]._asdict()["Transaction"]
+        if transaction.status != TransactionStatus.IN_PROGRESS:
+            return jsonify({"message": "not an in progress transaction!"})
+        transaction.status = TransactionStatus.REJECT
+        session.commit()
+        return jsonify({"message": "success"})
+    except Exception as e:
+        print("error occurred", traceback.print_exc())
+        return jsonify({"message": "error"})
