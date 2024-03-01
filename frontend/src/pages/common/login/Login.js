@@ -73,7 +73,7 @@ const Login = () => {
     const handleSubmit = async () => {
         setLoading(true);
         // setErrorMessage("");
-        const captchaToken = captchaRef.current.getValue();
+        // const captchaToken = captchaRef.current.getValue();
         captchaRef.current.reset();
 
         try {

@@ -5,18 +5,6 @@ import dayjs from 'dayjs';
 import Table from "./Table";
 import { notifyError } from "../../../components/common/toast/ToastFunc";
 
-const DUMMY_DATA = [
-  {
-      "amount": 32.3,
-      "created_at": "Fri, 01 Mar 2024 06:10:37 GMT",
-      "from_acc": "04e11373-67a5-4ebb-b7b2-eff05e464f29",
-      "id": "8a554dd7-2c1c-4edf-a282-786251096b7e",
-      "status": "IN_REVIEW",
-      "to_acc": "04e11373-67a5-4ebb-b7b2-eff05e464f29",
-      "type": "CREDIT"
-  }
-];
-
 const Transactions = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
