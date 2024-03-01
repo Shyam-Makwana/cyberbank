@@ -3,6 +3,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from db.models import User, Role, Account, AccountType
 from db import get_session
 import requests
+from uuid import UUID, uuid4
 import MySQLdb
 import os
 from flask_jwt_extended import create_access_token
@@ -55,7 +56,7 @@ def login():
     }
     session = get_session()
     data = request.get_json()
-    user_id = data['user_id']
+    user_id = UUID(data['user_id'])
     password = data['password']
     current_user = session.query(User).get(user_id)
     if current_user is None:

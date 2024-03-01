@@ -38,7 +38,7 @@ class TransactionType(str, enum.Enum):
 @dataclass
 class User(Base):
     __tablename__ = "users"
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     email_id: Mapped[str] = mapped_column(String(100), unique=True)
     password_hash: Mapped[str] = mapped_column(String(500), unique=True)
     first_name: Mapped[str] = mapped_column(String(30))

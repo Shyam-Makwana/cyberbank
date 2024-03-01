@@ -1,5 +1,6 @@
-from flask import Blueprint, jsonify
-
+from flask import Blueprint, jsonify, g, request
+from werkzeug.security import generate_password_hash
+from uuid import UUID, uuid4
 from db.models import User
 from db import get_session
 user_info = Blueprint("user_info", __name__)
@@ -7,21 +8,46 @@ user_info = Blueprint("user_info", __name__)
 
 @user_info.route("/get-data", methods=["GET"])
 def get_data():
+    session = get_session()
+    current_user = session.query(User).get(UUID(g.user_id))
     data = {
-        "user_id": 1000,
-        "email_id": "makwanashyam6@gmail.com",
-        "first_name": "Shyam",
-        "last_name": "Makwana",
-        "role": "customer",
-        "dob": "05/27/2000",
-        "mobile_no": "6467265615",
-        "address": "2675 E 7th St, Apt I",
-        "city": "Bloomington",
-        "state": "Indiana",
-        "zip_code": "47408",
+        "user_id": current_user.id,
+        "email_id": current_user.email_id,
+        "first_name": current_user.first_name,
+        "last_name": current_user.last_name,
+        "role": current_user.role.lower(),
+        "dob": current_user.dob,
+        "mobile_no": current_user.mobile_no,
+        "address": current_user.address,
+        "city": current_user.city,
+        "state": current_user.state,
+        "zip_code": current_user.zip_code,
     }
+    return {"data": data}
 
-    return jsonify({"data": data})
+@user_info.route("/update-data", methods=["POST"])
+def update_data():
+    session = get_session()
+    data = request.get_json()
+    current_user = session.query(User).get(UUID(g.user_id))
+    if data.get('first_name') is not None:
+        current_user.first_name = data.get('first_name')
+    if data.get('last_name') is not None:
+        current_user.last_name = data.get('last_name')
+    if data.get('mobile_no') is not None:
+        current_user.mobile_no = data.get('mobile_no')
+    if data.get('address') is not None:
+        current_user.address = data.get('address')
+    if data.get('city') is not None:
+        current_user.city = data.get('city')
+    if data.get('state') is not None:
+        current_user.state = data.get('state')   
+    if data.get('zip_code') is not None:
+        current_user.zip_code = data.get('zip_code') 
+    if data.get('password') is not None:
+        current_user.password_hash = generate_password_hash(data.get('password'), method='pbkdf2:sha256') 
+    session.commit()
+    return {"message": "success"}
 
 @user_info.route("/get-all", methods=["GET"])
 def get_all():

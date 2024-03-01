@@ -2,3 +2,4 @@ __pycache__
 .env
 ca-certificates.crt
 .venv
+project
