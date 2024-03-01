@@ -13,11 +13,11 @@ ssl_ca = os.getenv("CA_CERT_PATH")
 engine = create_engine(
     f'mysql://{user}:{passwd}@{host}:3306/{db_name}',
     echo=True,
-    connect_args={
-        'ssl': {
-            'ca': ssl_ca
-        }
-    }
+    # connect_args={
+    #     'ssl': {
+    #         'ca': ssl_ca
+    #     }
+    # }
 )
 session = None
 def get_session():
