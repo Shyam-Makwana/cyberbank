@@ -24,8 +24,8 @@ def create_transaction():
         req_data = request.get_json()
         from_acc = uuid.UUID(req_data.get("from_acc"))
         to_acc = uuid.UUID(req_data.get("to_acc"))
-        transaction_type = getattr(TransactionType, req_data.get("type"))
-        amount = float(req_data.get("amount")) 
+        transaction_type = getattr(TransactionType, req_data.get("type").upper())
+        amount = float(req_data.get("amount"))
         status = TransactionStatus.IN_PROGRESS
         if transaction_type in [TransactionType.CREDIT, TransactionType.DEBIT] and from_acc != to_acc:
             print("not possible, credit & debit belongs to same account", from_acc, to_acc)

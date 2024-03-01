@@ -14,15 +14,16 @@ def create_tables():
 class Base(DeclarativeBase):
     pass
 
-class Role(enum.Enum):
-    CUSTOMER = 1
-    INTERNAL_EMPLOYEE = 2
-    MERCHANT = 3
-    ADMIN = 4
+class Role(str, enum.Enum):
+    CUSTOMER = "CUSTOMER"
+    INTERNAL_EMPLOYEE = "INTERNAL_EMPLOYEE"
+    MERCHANT = "MERCHANT"
+    ADMIN = "ADMIN"
+    MANAGER = "MANAGER"
 
-class AccountType(enum.Enum):
-    CHECKINGS = 1
-    SAVINGS = 2
+class AccountType(str, enum.Enum):
+    CHECKING = "CHECKING"
+    SAVINGS = "SAVINGS"
 
 class TransactionStatus(str, enum.Enum):
     IN_PROGRESS = "IN_PROGRESS"
