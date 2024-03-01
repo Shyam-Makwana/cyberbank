@@ -19,10 +19,9 @@ engine = create_engine(
         }
     }
 )
-session = None
+
 def get_session():
-    global session
-    if session is None:
-        with Session(engine) as s:
-            session = s
+    session = None
+    with Session(engine) as s:
+        session = s
     return session
