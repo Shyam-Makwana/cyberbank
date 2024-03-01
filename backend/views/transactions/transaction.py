@@ -13,7 +13,7 @@ transactions = Blueprint("transactions", __name__)
 def get_all():
     # TODO(ismail): add pagination, along with user_id check
     session = get_session()
-    data = session.query(Transaction).all()
+    data = session.query(Transaction).order_by(Transaction.created_at.desc()).all()
     return jsonify(data)
 
 

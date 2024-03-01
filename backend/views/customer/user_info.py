@@ -1,5 +1,7 @@
 from flask import Blueprint, jsonify
 
+from db.models import User
+from db import get_session
 user_info = Blueprint("user_info", __name__)
 
 
@@ -20,3 +22,9 @@ def get_data():
     }
 
     return jsonify({"data": data})
+
+@user_info.route("/get-all", methods=["GET"])
+def get_all():
+    session = get_session()
+    data = session.query(User).order_by(User.created_at.desc()).all()
+    return jsonify(data)
