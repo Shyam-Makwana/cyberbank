@@ -69,16 +69,16 @@ def login():
                 "success": True
             }
 
-    role, name = "customer", "Lakshay"
-    user_id = str(user_id)
-    if str(user_id) == "52176356-f549-414a-ad03-24c9ed388b34":
-        role, name = "admin", "Admin"
+    # role, name = "customer", "Lakshay"
+    # user_id = str(user_id)
+    # if str(user_id) == "52176356-f549-414a-ad03-24c9ed388b34":
+    #     role, name = "admin", "Admin"
     
     if response["success"] == True:
         access_token = create_access_token(identity=user_id)
         return (
             jsonify(
-                {"success": "Login successfully.", "access_token": access_token, "role": role, "name": name}
+                {"success": "Login successfully.", "access_token": access_token}
             ),
             201,
         )

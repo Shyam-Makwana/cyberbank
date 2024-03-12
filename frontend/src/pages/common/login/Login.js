@@ -6,7 +6,6 @@ import { Box, Typography, TextField, Grid, IconButton, InputAdornment } from '@m
 import { Visibility, VisibilityOff, Login as LoginIcon } from '@mui/icons-material';
 import LoadingButton from '@mui/lab/LoadingButton';
 import ReCAPTCHA from "react-google-recaptcha";
-import { useNavigate } from "react-router-dom";
 import { useTheme } from '@mui/material/styles';
 import { notifyError, notifySuccess } from "../../../components/common/toast/ToastFunc";
 import LoginImage from "../../../assests/images/login.png";
@@ -25,7 +24,6 @@ const Login = () => {
     });
 
     const captchaRef = useRef(null);
-    const navigate = useNavigate();
 
     const handleInputChange = (event) => {
         const { name, value } = event.target;
@@ -83,8 +81,7 @@ const Login = () => {
 
             if (response.data.success) {
                 notifySuccess("Login Successful!");
-                login(response.data?.access_token, response.data?.role, response.data?.name);
-                navigate("/banking");
+                login(response.data?.access_token);
             } else {
                 notifyError("Login failed");
             }

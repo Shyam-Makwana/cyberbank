@@ -5,8 +5,11 @@ import { Box, Card, Tab, Tabs, Typography } from '@mui/material';
 import { TabContext, TabPanel } from '@mui/lab';
 import { useTheme } from '@mui/material/styles';
 import Loading from '../../../components/common/loading/Loading';
-import Account from './Account';
+import Table from './Table';
 import { notifySuccess, notifyError } from "../../../components/common/toast/ToastFunc";
+
+const CHECKING = "Checking";
+const SAVINGS = "Savings";
 
 const AccountSummary = () => {
 
@@ -15,7 +18,7 @@ const AccountSummary = () => {
   const [data, setData] = useState(null);
   const [tabValue, setTabValue] = useState('1');
   const [loading, setLoading] = useState(false);
-  const [accLoading, setAccLoading] = useState(false);
+  const [actionLoading, setActionLoading] = useState(false);
   const [reFetch, setReFetch] = useState(false);
 
   const theme = useTheme();
@@ -28,59 +31,54 @@ const AccountSummary = () => {
     const holderName = inputData[1].holder_name;
 
     const convertedData = {
-      checking: {
-        account_holder: holderName,
-        account_no: null,
-        routing_no: null,
-        account_type: "Checking",
-        account_balance: null,
-      },
-      savings: {
-        account_holder: holderName,
-        account_no: null,
-        routing_no: null,
-        account_type: "Savings",
-        account_balance: null,
-      }
+      account_holder: holderName,
+      checking: [],
+      savings: []
     };
-
     inputData[0].forEach(account => {
       if (account.type === "CHECKING") {
-        convertedData.checking.account_balance = account.balance;
-        convertedData.checking.account_no = account.id;
-        convertedData.checking.routing_no = "87293733";
+        convertedData.checking.push({
+          account_no: account.id,
+          account_balance: account.balance,
+          routing_no: "074000010"
+        });
       } else if (account.type === "SAVINGS") {
-        convertedData.savings.account_balance = account.balance;
-        convertedData.savings.account_no = account.id;
-        convertedData.savings.routing_no = "87293733";
+        convertedData.savings.push({
+          account_no: account.id,
+          account_balance: account.balance,
+          routing_no: "074000010"
+        });
       }
     });
 
     setData(convertedData);
   }, []);
 
-  const addAccount = useCallback(async () => {
-    setAccLoading(true);
+  const addAccount = useCallback(async (account_type) => {
+    setActionLoading(true);
     try {
-      const response = await axios.get(`${process.env.REACT_APP_BASE_API_URL}/customer/account-summary/add-account`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const response = await axios.post(`${process.env.REACT_APP_BASE_API_URL}/customer/account-summary/add-account`, { account_type },
+        {
+          headers: { Authorization: `Bearer ${token}` }
+        }
+      );
       setData(response.data.data);
       notifySuccess("Account added successfully!")
       setReFetch(!reFetch);
     } catch (error) {
-      console.error(error);
       notifyError("Something went wrong!")
     }
-    setAccLoading(false);
+    setActionLoading(false);
   }, [reFetch, token]);
 
-  const deleteAccount = useCallback(async () => {
-    setAccLoading(true);
+  const deleteAccount = useCallback(async (account_no) => {
+    setActionLoading(true);
     try {
-      const response = await axios.get(`${process.env.REACT_APP_BASE_API_URL}/customer/account-summary/delete-account`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const response = await axios.post(`${process.env.REACT_APP_BASE_API_URL}/customer/account-summary/delete-account`, { account_no },
+        {
+          headers: { Authorization: `Bearer ${token}` }
+        }
+      );
       setData(response.data.data);
       notifySuccess("Account deleted successfully!")
       setReFetch(!reFetch);
@@ -88,7 +86,7 @@ const AccountSummary = () => {
       console.error(error);
       notifyError("Something went wrong!")
     }
-    setAccLoading(false);
+    setActionLoading(false);
   }, [reFetch, token]);
 
   useEffect(() => {
@@ -112,7 +110,7 @@ const AccountSummary = () => {
     <>
       {loading && <Box mt={5}><Loading /></Box>}
       {data &&
-        <Card sx={{ width: 650, mt: 5, borderRadius: "7px" }}>
+        <Card sx={{ width: 1200, mt: 5, borderRadius: "7px" }}>
           <TabContext value={tabValue} >
             <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
               <Tabs value={tabValue} onChange={handleTabChange} centered variant="fullWidth"
@@ -122,15 +120,17 @@ const AccountSummary = () => {
                   }
                 }}
               >
-                <Tab label={<Typography sx={{ fontSize: 17, fontWeight: "bold", color: theme.mainColor }}>Checking</Typography>} value="1" />
-                <Tab label={<Typography sx={{ fontSize: 17, fontWeight: "bold", color: theme.mainColor }}>Savings</Typography>} value="2" />
+                <Tab label={<Typography sx={{ fontSize: 17, fontWeight: "bold", color: theme.mainColor }}>{CHECKING}</Typography>} value="1" disabled={actionLoading} />
+                <Tab label={<Typography sx={{ fontSize: 17, fontWeight: "bold", color: theme.mainColor }}>{SAVINGS}</Typography>} value="2" disabled={actionLoading} />
               </Tabs>
             </Box>
             <TabPanel value="1">
-              <Account data={data["checking"]} setData={setData} addAccount={addAccount} deleteAccount={deleteAccount} accLoading={accLoading} type={"Checking"} />
+              <Typography sx={{ fontSize: 22, fontWeight: "bold", color: theme.mainColor, mb: 2 }}>Account Holder: {data["account_holder"]}</Typography>
+              <Table data={data[CHECKING.toLowerCase()]} addAccount={addAccount} deleteAccount={deleteAccount} actionLoading={actionLoading} type={CHECKING} />
             </TabPanel>
             <TabPanel value="2">
-              <Account data={data["savings"]} setData={setData} addAccount={addAccount} deleteAccount={deleteAccount} accLoading={accLoading} type={"Savings"} />
+              <Typography sx={{ fontSize: 22, fontWeight: "bold", color: theme.mainColor, mb: 2 }}>Account Holder: {data["account_holder"]}</Typography>
+              <Table data={data[SAVINGS.toLowerCase()]} addAccount={addAccount} deleteAccount={deleteAccount} actionLoading={actionLoading} type={SAVINGS} />
             </TabPanel>
           </TabContext>
         </Card>
