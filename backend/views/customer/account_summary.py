@@ -17,29 +17,19 @@ def get_data():
     return {"data": [accounts_list, {"holder_name": current_user.first_name + " " + current_user.last_name}]}
 
 
-@account_summary.route("/add-account", methods=["GET"])
+@account_summary.route("/add-account", methods=["POST"])
 def add_account():
-    data = {
-        "checking": {
-            "account_holder": "Shyam Makwana",
-            "account_no": 2707199912,
-            "routing_no": 87293733,
-            "account_type": "Checking",
-            "account_balance": 453,
-        },
-        "savings": {
-            "account_holder": "Shyam Makwana",
-            "account_no": 2707199924,
-            "routing_no": 87293733,
-            "account_type": "Savings",
-            "account_balance": 4330,
-        },
-    }
-    return jsonify({"data": data})
+    req_data = request.get_json()
+    account_type = req_data["account_type"]
+    print(account_type)
+    return {"message": "success"}
 
 # Figure out soft delete
 @account_summary.route("/delete-account", methods=["POST"])
 def delete_account():
+    req_data = request.get_json()
+    account_no = req_data["account_no"]
+    print(account_no)
     # session = get_session()
     # data = request.get_json()
     # account_no = data.get('account_no')

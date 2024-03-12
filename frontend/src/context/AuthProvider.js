@@ -1,6 +1,6 @@
 import { createContext, useState, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-// import axios from 'axios';
+import axios from 'axios';
 
 const AuthContext = createContext();
 
@@ -12,14 +12,18 @@ export const AuthProvider = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const login = useCallback(async (token, role, first_name, expirationDate) => {
-    // const response = await axios.get(
-    //   `${process.env.REACT_APP_BASE_API_URL}/customer/user-info/get-data`, {
-    //   headers: { Authorization: `Bearer ${token}` }
-    // }
-    // );
-    // const responseData = response.data?.data;
-    // const { role, first_name } = responseData;
+  const getUserData = useCallback(async (token) => {
+    const response = await axios.get(
+      `${process.env.REACT_APP_BASE_API_URL}/customer/user-info/get-data`, {
+      headers: { Authorization: `Bearer ${token}` }
+    }
+    );
+    const responseData = response.data?.data;
+    return responseData;
+  }, []);
+
+  const login = useCallback(async (token, expirationDate) => {
+    const { role, first_name } = await getUserData(token);
     setToken(token);
     setUser({
       "role": role,
@@ -37,42 +41,37 @@ export const AuthProvider = ({ children }) => {
         expiration: tokenExpirationTime.toISOString()
       })
     );
-  }, []);
+    navigate("/banking");
+  }, [getUserData, navigate]);
 
-  const clearData = () => {
+  const logout = useCallback(() => {
     setToken(null);
     setUser({});
     sessionStorage.removeItem('userData');
-  };
-
-  const logout = useCallback(() => {
-    clearData();
     navigate("/");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    setIsAppRendered(true);
+  }, [navigate]);
 
-  const validateSessionData = async (sessionData) => {
+  const validateSessionData = useCallback(async (sessionData) => {
+    let responseData;
     try {
-      login(sessionData.token, sessionData.user?.role, sessionData.user?.first_name, new Date(sessionData.expiration));
-      navigate(location.pathname);
-      // const response = await axios.get(
-      //   `${process.env.REACT_APP_BASE_API_URL}/customer/user-info/get-data`, {
-      //   headers: { Authorization: `Bearer ${token}` }
-      // }
-      // );
-      // const responseData = response.data?.data;
-      // if (responseData.role === sessionData.user?.role && responseData.first_name === sessionData.user?.first_name) {
-      //   login(sessionData.token, new Date(sessionData.expiration));
-      //   navigate(location.pathname);
-      // }
-      // else {
-      //   logout();
-      // }
+      responseData = await getUserData(sessionData.token);
+      if (responseData.role === sessionData.user?.role && responseData.first_name === sessionData.user?.first_name) {
+        setToken(sessionData.token);
+        setUser({
+          "role": sessionData.user?.role,
+          "first_name": sessionData.user?.first_name
+        })
+        navigate(location.pathname);
+        setIsAppRendered(true);
+      }
+      else {
+        logout();
+      }
     } catch (error) {
       logout();
     }
-    setIsAppRendered(true);
-  };
+  }, [getUserData, location.pathname, logout, navigate]);
 
   useEffect(() => {
     try {
@@ -81,13 +80,11 @@ export const AuthProvider = ({ children }) => {
         validateSessionData(sessionData);
       }
       else {
-        clearData();
-        setIsAppRendered(true);
+        logout();
       }
     }
     catch (error) {
       logout();
-      setIsAppRendered(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

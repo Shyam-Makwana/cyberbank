@@ -1,5 +1,6 @@
 import './index.css';
 import { Route, Routes } from 'react-router-dom';
+import { Box } from '@mui/material';
 import useAuth from './hooks/useAuth';
 import CustomerSidebar from './components/customer/sidebar/SideBar';
 import AdminSidebar from './components/admin/sidebar/SideBar';
@@ -10,6 +11,7 @@ import Contact from './pages/common/contact/Contact';
 import SignUp from './pages/common/sign-up/SignUp';
 import Login from './pages/common/login/Login';
 import NotFound from './components/common/not-found/NotFound';
+import Loading from './components/common/loading/Loading';
 import Toast from "./components/common/toast/Toast";
 
 const App = () => {
@@ -31,13 +33,12 @@ const App = () => {
     <>
       <Toast />
       <Navbar />
-      {isAppRendered && (
+      {isAppRendered ? (
         <Routes>
           <Route exact path="/" element={<Home />} />
           <Route exact path="/home" element={<Home />} />
           <Route exact path="/contact" element={<Contact />} />
           <Route exact path="/about" element={<About />} />
-
           {token ? (
             <>
               <Route exact path="/banking" element={renderSidebar()} />
@@ -50,7 +51,9 @@ const App = () => {
           )}
           <Route path="*" element={<NotFound />} />
         </Routes>
-      )}
+      ) :
+        <Box sx={{ display: "flex", justifyContent: "center", mt: 5 }}><Loading /></Box>
+      }
     </>
   );
 }
