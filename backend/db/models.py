@@ -24,6 +24,7 @@ class Role(str, enum.Enum):
 class AccountType(str, enum.Enum):
     CHECKING = "CHECKING"
     SAVINGS = "SAVINGS"
+    MERCHANT = "MERCHANT"
 
 class TransactionStatus(str, enum.Enum):
     IN_REVIEW = "IN_REVIEW"
@@ -119,3 +120,14 @@ class Transaction(Base):
             "amount": self.amount,
             "status": self.status,
         }
+
+@dataclass
+class Merchant(Base):
+    __tablename__ = "merchants"
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    organization: Mapped[str] = mapped_column(String(50))
+    created_at: Mapped[datetime.time] = mapped_column(DateTime, default=datetime.datetime.utcnow)
+
+    def __repr__(self) -> str:
+        return f"Merchat (id={self.id}, user_id={self.user_id}, org={self.organization})"
