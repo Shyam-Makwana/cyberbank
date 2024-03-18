@@ -10,13 +10,13 @@ from flask_jwt_extended import create_access_token
 from datetime import datetime
 import re
 
-auth_bp = Blueprint("auth", __name__)
+auth = Blueprint("auth", __name__)
 
-@auth_bp.route("/temp", methods=["POST"])
+@auth.route("/temp", methods=["POST"])
 def temp():
     return jsonify({"success": "temp called successfully.", "user_id": g.user_id}), 201
 
-@auth_bp.route("/signup", methods=["POST"])
+@auth.route("/signup", methods=["POST"])
 def signup():
     data = request.get_json()
     session = get_session()
@@ -44,7 +44,7 @@ def signup():
     #     return jsonify({"error": "Signup failed"}), 400
 
 
-@auth_bp.route("/login", methods=["POST"])
+@auth.route("/login", methods=["POST"])
 def login():
     # captchaToken = request.json.get("captchaToken")
     # r = requests.get(
@@ -84,3 +84,11 @@ def login():
         )
     else:
         return jsonify({"error": "Login failed"}), 400
+
+@auth.route("/generate-otp", methods=["POST"])
+def generate_otp():
+    pass
+
+@auth.route("/verify-otp", methods=["POST"])
+def verify_otp():
+    pass

@@ -3,13 +3,14 @@ from typing import Optional
 import enum
 from uuid import UUID, uuid4
 from sqlalchemy import Integer, String, DateTime, ForeignKey, Double, Date, UniqueConstraint
-from sqlalchemy.orm import Mapped, mapped_column, DeclarativeBase
+from sqlalchemy.orm import Mapped, mapped_column, DeclarativeBase, Query
 from db import engine
 import datetime
 from dataclasses import dataclass
 
 def create_tables():
     Base.metadata.create_all(bind=engine)
+    # pass
 
 class Base(DeclarativeBase):
     pass
@@ -131,3 +132,32 @@ class Merchant(Base):
 
     def __repr__(self) -> str:
         return f"Merchat (id={self.id}, user_id={self.user_id}, org={self.organization})"
+
+@dataclass
+class OTP(Base):
+    __tablename__ = "otps"
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    otp: Mapped[str] = mapped_column(String(50))
+    created_at: Mapped[datetime.time] = mapped_column(DateTime, default=datetime.datetime.utcnow)
+    deleted_at: Mapped[datetime.time] = mapped_column(DateTime, default=None)
+
+
+    def __repr__(self) -> str:
+        return f"OTP (id={self.id}, user_id={self.user_id}, otp={self.otp}, deleted_at={self.deleted_at})"
+
+class QueryWithSoftDelete(Query):
+    def __new__(cls, *args, **kwargs):
+        obj = super(QueryWithSoftDelete, cls).__new__(cls)
+        with_deleted = kwargs.pop('_with_deleted', False)
+        if len(args) > 0:
+            super(QueryWithSoftDelete, obj).__init__(*args, **kwargs)
+            return obj.filter_by(deleted=False) if not with_deleted else obj
+        return obj
+
+    def __init__(self, *args, **kwargs):
+        pass
+
+    def with_deleted(self):
+        return self.__class__(self._only_full_mapper_zero('get'),
+                              session=db.session(), _with_deleted=True)
