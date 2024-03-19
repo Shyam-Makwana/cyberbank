@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify, current_app, g
 from werkzeug.security import generate_password_hash, check_password_hash
-from db.models import User, Role, Account, AccountType
+from db.models import User, Role, Account, AccountType, OTP
 from db import get_session
 import requests
 from uuid import UUID, uuid4
@@ -9,6 +9,9 @@ import os
 from flask_jwt_extended import create_access_token
 from datetime import datetime
 import re
+import uuid
+from sqlalchemy import select, and_
+import random
 
 auth = Blueprint("auth", __name__)
 
@@ -87,8 +90,36 @@ def login():
 
 @auth.route("/generate-otp", methods=["POST"])
 def generate_otp():
-    pass
+    data = request.get_json()
+    user_id = uuid.UUID(data.get("user_id"))
+    session = get_session()
+    res = session.execute(select(OTP).where(and_(OTP.user_id == user_id, OTP.deleted == None))).all()
+    otp = ""
+    if len(res) == 0:
+        otp = str(random.randint(100000, 999999))
+        o = OTP(user_id=user_id, otp=otp)
+        session.add(o)
+        session.commit()
+    else:
+        otp = res[0]._asdict()["OTP"].otp
+    return jsonify({"success": "OTP generated", "otp": otp})
+
+    
 
 @auth.route("/verify-otp", methods=["POST"])
 def verify_otp():
-    pass
+    data = request.get_json()
+    user_id = uuid.UUID(data.get("user_id"))
+    req_otp = data.get("otp")
+    session = get_session()
+    res = session.execute(select(OTP).where(and_(OTP.user_id == user_id, OTP.deleted == None))).all()
+    if len(res) == 0:
+        return jsonify({"error": "OTP can't be verified"}), 404
+    otp_obj = res[0]._asdict()["OTP"]
+    print("got my otp", otp_obj)
+    if otp_obj.otp != req_otp:
+        return jsonify({"error": "OTP can't be verified"}), 404
+    # TODO(ismail) email generated OTP 
+    otp_obj.deleted = True
+    session.commit()
+    return jsonify({"success": "OTP verified"})
