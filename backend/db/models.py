@@ -10,7 +10,6 @@ from dataclasses import dataclass
 
 def create_tables():
     Base.metadata.create_all(bind=engine)
-    # pass
 
 class Base(DeclarativeBase):
     pass

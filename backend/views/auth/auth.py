@@ -12,6 +12,7 @@ import re
 import uuid
 from sqlalchemy import select, and_
 import random
+from mailersend import emails
 
 auth = Blueprint("auth", __name__)
 
@@ -93,8 +94,14 @@ def generate_otp():
     data = request.get_json()
     user_id = uuid.UUID(data.get("user_id"))
     session = get_session()
+    res = session.execute(select(User).where(User.id == user_id)).all()
+    if len(res) != 1:
+        print("user not found", res)
+        return jsonify({"error": "user not found"}), 404
+    user = res[0]._asdict()["User"]
+
     res = session.execute(select(OTP).where(and_(OTP.user_id == user_id, OTP.deleted == None))).all()
-    otp = ""
+    otp= ""
     if len(res) == 0:
         otp = str(random.randint(100000, 999999))
         o = OTP(user_id=user_id, otp=otp)
@@ -102,6 +109,7 @@ def generate_otp():
         session.commit()
     else:
         otp = res[0]._asdict()["OTP"].otp
+    send_email(user.email_id, "This is your OTP "+ otp)
     return jsonify({"success": "OTP generated", "otp": otp})
 
     
@@ -119,7 +127,46 @@ def verify_otp():
     print("got my otp", otp_obj)
     if otp_obj.otp != req_otp:
         return jsonify({"error": "OTP can't be verified"}), 404
-    # TODO(ismail) email generated OTP 
     otp_obj.deleted = True
     session.commit()
     return jsonify({"success": "OTP verified"})
+
+def send_email(email, body):
+    # mailer = mailersend.NewApiClient()
+    # subject = "OTP generated for Cyber bank login"
+    # text = "Greetings from the team,\n" + body
+    # html = "Greetings from the team,\n" + body
+
+    # my_mail = "info@trial-3z0vkloj6dpg7qrx.mlsender.net"
+    # subscriber_list = [email]
+
+    # mailer.send(my_mail, subscriber_list, subject, html, text)
+    mailer = emails.NewEmail("mlsn.a70d4a346e74a047b2347522ef0b026d88f163fce9c6c411d529063ea7ecf4e1")
+    mail_body = {}
+
+    mail_from = {
+        "name": "Cyber bank team",
+        "email": "info@trial-3z0vkloj6dpg7qrx.mlsender.net",
+    }
+
+    recipients = [
+        {
+            "name": "Random Name",
+            "email": "ismailwithblues@gmail.com",
+        }
+    ]
+
+    reply_to = {
+        "name": "Name",
+        "email": "reply@domain.com",
+    }
+
+    mailer.set_mail_from(mail_from, mail_body)
+    mailer.set_mail_to(recipients, mail_body)
+    mailer.set_subject("Hello, this is your OTP for cyber bank!", mail_body)
+    mailer.set_html_content(body, mail_body)
+    mailer.set_plaintext_content(body, mail_body)
+    mailer.set_reply_to(reply_to, mail_body)
+
+    # using print() will also return status code and data
+    print("result of emailing", mailer.send(mail_body))
