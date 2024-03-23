@@ -40,6 +40,7 @@ class TransactionType(str, enum.Enum):
 class OtpSource(str, enum.Enum):
     LOGIN = "LOGIN"
     TRANSACTION = "TRANSACTION"
+    DEBITCREDIT = "DEBITCREDIT"
 
 @dataclass
 class User(Base):

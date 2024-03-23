@@ -44,11 +44,11 @@ export const AuthProvider = ({ children }) => {
     navigate("/banking");
   }, [getUserData, navigate]);
 
-  const logout = useCallback(() => {
+  const logout = useCallback((path = '') => {
     setToken(null);
     setUser({});
     sessionStorage.removeItem('userData');
-    navigate("/");
+    navigate(path);
     setIsAppRendered(true);
   }, [navigate]);
 
@@ -80,7 +80,7 @@ export const AuthProvider = ({ children }) => {
         validateSessionData(sessionData);
       }
       else {
-        logout();
+        logout(location.pathname);
       }
     }
     catch (error) {

@@ -107,8 +107,8 @@ const Profile = () => {
         });
         const data = {
           ...response.data.data,
-          dob: dayjs(response.data.data["dob"]).format('DD/MM/YYYY'),
-          password: ''
+          dob: dayjs(response.data.data["dob"]).format('MM/DD/YYYY'),
+          password: '******'
         }
         setOriginalData(data);
         setEditData(data);

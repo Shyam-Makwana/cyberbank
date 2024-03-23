@@ -65,7 +65,7 @@ const Navbar = () => {
           </Link>
         }
         {token ?
-          <Button sx={{ ...customButton }} onClick={logout}>
+          <Button sx={{ ...customButton }} onClick={() => logout()}>
             Logout
           </Button> :
           <Link to={'/login'} style={{ ...linkTheme }}>

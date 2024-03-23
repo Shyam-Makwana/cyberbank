@@ -3,7 +3,7 @@ import { Box } from "@mui/material";
 import axios from "axios";
 import dayjs from 'dayjs';
 import Table from "./Table";
-// import { notifyError } from "../../../components/common/toast/ToastFunc";
+import { notifyError } from "../../../components/common/toast/ToastFunc";
 
 const TransactionHistory = () => {
   const [data, setData] = useState([]);
@@ -36,7 +36,7 @@ const TransactionHistory = () => {
         formatData(response.data);
       } catch (error) {
         console.error(error);
-        // notifyError("Something went wrong!");
+        notifyError("Something went wrong!");
       }
       setLoading(false);
     };
