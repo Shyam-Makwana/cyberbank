@@ -2,8 +2,8 @@ from typing import List
 from typing import Optional
 import enum
 from uuid import UUID, uuid4
-from sqlalchemy import Integer, String, DateTime, ForeignKey, Double, Date, UniqueConstraint
-from sqlalchemy.orm import Mapped, mapped_column, DeclarativeBase
+from sqlalchemy import Integer, Boolean, String, DateTime, ForeignKey, Double, Date, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column, DeclarativeBase, Query
 from db import engine
 import datetime
 from dataclasses import dataclass
@@ -24,6 +24,7 @@ class Role(str, enum.Enum):
 class AccountType(str, enum.Enum):
     CHECKING = "CHECKING"
     SAVINGS = "SAVINGS"
+    MERCHANT = "MERCHANT"
 
 class TransactionStatus(str, enum.Enum):
     IN_REVIEW = "IN_REVIEW"
@@ -34,6 +35,11 @@ class TransactionType(str, enum.Enum):
     CREDIT = "CREDIT"
     DEBIT = "DEBIT"
     INTERNAL = "INTERNAL"
+
+
+class OtpSource(str, enum.Enum):
+    LOGIN = "LOGIN"
+    TRANSACTION = "TRANSACTION"
 
 @dataclass
 class User(Base):
@@ -119,3 +125,16 @@ class Transaction(Base):
             "amount": self.amount,
             "status": self.status,
         }
+
+@dataclass
+class OTP(Base):
+    __tablename__ = "otps"
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    otp: Mapped[str] = mapped_column(String(50))
+    otp_source: Mapped[OtpSource]
+    created_at: Mapped[datetime.time] = mapped_column(DateTime, default=datetime.datetime.utcnow)
+    deleted: Mapped[bool] = mapped_column(Boolean, nullable=True)
+    
+    def __repr__(self) -> str:
+        return f"OTP (id={self.id}, user_id={self.user_id}, otp={self.otp}, deleted={self.deleted})"
