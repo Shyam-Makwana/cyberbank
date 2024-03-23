@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify, current_app, g
 from werkzeug.security import generate_password_hash, check_password_hash
-from db.models import User, Role, Account, AccountType, OTP
+from db.models import User, Role, Account, AccountType, OTP, OtpSource
 from db import get_session
 import requests
 from uuid import UUID, uuid4
@@ -92,7 +92,8 @@ def login():
 @auth.route("/generate-otp", methods=["POST"])
 def generate_otp():
     data = request.get_json()
-    user_id = uuid.UUID(data.get("user_id"))
+    user_id, otp_source = uuid.UUID(data.get("user_id")), OtpSource(data.get("otp_source"))
+
     session = get_session()
     res = session.execute(select(User).where(User.id == user_id)).all()
     if len(res) != 1:
@@ -100,16 +101,16 @@ def generate_otp():
         return jsonify({"error": "user not found"}), 404
     user = res[0]._asdict()["User"]
 
-    res = session.execute(select(OTP).where(and_(OTP.user_id == user_id, OTP.deleted == None))).all()
-    otp= ""
+    res = session.execute(select(OTP).where(and_(OTP.user_id == user_id, OTP.otp_source == otp_source, OTP.deleted == None))).all()
+    otp = ""
     if len(res) == 0:
         otp = str(random.randint(100000, 999999))
-        o = OTP(user_id=user_id, otp=otp)
+        o = OTP(user_id=user_id, otp=otp, otp_source=otp_source)
         session.add(o)
         session.commit()
     else:
         otp = res[0]._asdict()["OTP"].otp
-    send_email(user.email_id, "This is your OTP "+ otp)
+    send_email(user.email_id, user.first_name, user.last_name, "This is your OTP "+ otp)
     return jsonify({"success": "OTP generated", "otp": otp})
 
     
@@ -117,11 +118,12 @@ def generate_otp():
 @auth.route("/verify-otp", methods=["POST"])
 def verify_otp():
     data = request.get_json()
-    user_id = uuid.UUID(data.get("user_id"))
+    user_id, otp_source = uuid.UUID(data.get("user_id")), OtpSource(data.get("otp_source"))
     req_otp = data.get("otp")
     session = get_session()
-    res = session.execute(select(OTP).where(and_(OTP.user_id == user_id, OTP.deleted == None))).all()
+    res = session.execute(select(OTP).where(and_(OTP.user_id == user_id, OTP.otp_source == otp_source, OTP.deleted == None))).all()
     if len(res) == 0:
+        print("no otp exists")
         return jsonify({"error": "OTP can't be verified"}), 404
     otp_obj = res[0]._asdict()["OTP"]
     print("got my otp", otp_obj)
@@ -131,16 +133,8 @@ def verify_otp():
     session.commit()
     return jsonify({"success": "OTP verified"})
 
-def send_email(email, body):
-    # mailer = mailersend.NewApiClient()
-    # subject = "OTP generated for Cyber bank login"
-    # text = "Greetings from the team,\n" + body
-    # html = "Greetings from the team,\n" + body
-
-    # my_mail = "info@trial-3z0vkloj6dpg7qrx.mlsender.net"
-    # subscriber_list = [email]
-
-    # mailer.send(my_mail, subscriber_list, subject, html, text)
+def send_email(email, first_name, last_name, body):
+    # TODO(ismail) move the following token to .env file
     mailer = emails.NewEmail("mlsn.a70d4a346e74a047b2347522ef0b026d88f163fce9c6c411d529063ea7ecf4e1")
     mail_body = {}
 
@@ -151,8 +145,8 @@ def send_email(email, body):
 
     recipients = [
         {
-            "name": "Random Name",
-            "email": "ismailwithblues@gmail.com",
+            "name": first_name + " " + last_name,
+            "email": email,
         }
     ]
 

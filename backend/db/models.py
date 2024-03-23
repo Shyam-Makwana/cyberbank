@@ -36,6 +36,11 @@ class TransactionType(str, enum.Enum):
     DEBIT = "DEBIT"
     INTERNAL = "INTERNAL"
 
+
+class OtpSource(str, enum.Enum):
+    LOGIN = "LOGIN"
+    TRANSACTION = "TRANSACTION"
+
 @dataclass
 class User(Base):
     __tablename__ = "users"
@@ -122,22 +127,12 @@ class Transaction(Base):
         }
 
 @dataclass
-class Merchant(Base):
-    __tablename__ = "merchants"
-    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
-    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
-    organization: Mapped[str] = mapped_column(String(50))
-    created_at: Mapped[datetime.time] = mapped_column(DateTime, default=datetime.datetime.utcnow)
-
-    def __repr__(self) -> str:
-        return f"Merchat (id={self.id}, user_id={self.user_id}, org={self.organization})"
-
-@dataclass
 class OTP(Base):
     __tablename__ = "otps"
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
     otp: Mapped[str] = mapped_column(String(50))
+    otp_source: Mapped[OtpSource]
     created_at: Mapped[datetime.time] = mapped_column(DateTime, default=datetime.datetime.utcnow)
     deleted: Mapped[bool] = mapped_column(Boolean, nullable=True)
     
