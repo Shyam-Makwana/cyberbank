@@ -45,6 +45,7 @@ const App = () => {
             </>
           ) : (
             <>
+              <Route exact path="/internal-sign-up" element={<SignUp />} />
               <Route exact path="/sign-up" element={<SignUp />} />
               <Route exact path="/login" element={<Login />} />
             </>

@@ -92,7 +92,7 @@ def login():
 @auth.route("/generate-otp", methods=["POST"])
 def generate_otp():
     data = request.get_json()
-    user_id, otp_source = uuid.UUID(data.get("user_id")), OtpSource(data.get("otp_source"))
+    user_id, otp_source = uuid.UUID(data.get("user_id")), OtpSource(data.get("otp_source").upper())
 
     session = get_session()
     res = session.execute(select(User).where(User.id == user_id)).all()
@@ -111,24 +111,22 @@ def generate_otp():
     else:
         otp = res[0]._asdict()["OTP"].otp
     send_email(user.email_id, user.first_name, user.last_name, "This is your OTP "+ otp)
-    return jsonify({"success": "OTP generated", "otp": otp})
-
-    
+    return jsonify({"success": "OTP sent"})
 
 @auth.route("/verify-otp", methods=["POST"])
 def verify_otp():
     data = request.get_json()
-    user_id, otp_source = uuid.UUID(data.get("user_id")), OtpSource(data.get("otp_source"))
+    user_id, otp_source = uuid.UUID(data.get("user_id")), OtpSource(data.get("otp_source").upper())
     req_otp = data.get("otp")
     session = get_session()
     res = session.execute(select(OTP).where(and_(OTP.user_id == user_id, OTP.otp_source == otp_source, OTP.deleted == None))).all()
     if len(res) == 0:
         print("no otp exists")
-        return jsonify({"error": "OTP can't be verified"}), 404
+        return jsonify({"error": "Failed to verify OTP"}), 404
     otp_obj = res[0]._asdict()["OTP"]
     print("got my otp", otp_obj)
     if otp_obj.otp != req_otp:
-        return jsonify({"error": "OTP can't be verified"}), 404
+        return jsonify({"error": "Failed to verify OTP"}), 404
     otp_obj.deleted = True
     session.commit()
     return jsonify({"success": "OTP verified"})
@@ -139,7 +137,7 @@ def send_email(email, first_name, last_name, body):
     mail_body = {}
 
     mail_from = {
-        "name": "Cyber bank team",
+        "name": "CyberBank Team",
         "email": "info@trial-3z0vkloj6dpg7qrx.mlsender.net",
     }
 
@@ -157,7 +155,7 @@ def send_email(email, first_name, last_name, body):
 
     mailer.set_mail_from(mail_from, mail_body)
     mailer.set_mail_to(recipients, mail_body)
-    mailer.set_subject("Hello, this is your OTP for cyber bank!", mail_body)
+    mailer.set_subject("Hello, this is your OTP from CyberBank!", mail_body)
     mailer.set_html_content(body, mail_body)
     mailer.set_plaintext_content(body, mail_body)
     mailer.set_reply_to(reply_to, mail_body)

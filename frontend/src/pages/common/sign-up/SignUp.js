@@ -1,8 +1,8 @@
 import { useState, useMemo, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
-import { Box, Typography, TextField, Grid, Select, MenuItem, FormControl, InputLabel, Checkbox, IconButton, InputAdornment, ListItemText, Autocomplete } from '@mui/material';
+import { Box, Typography, TextField, Grid, Select, MenuItem, FormControl, FormHelperText, InputLabel, Checkbox, IconButton, InputAdornment, ListItemText, Autocomplete } from '@mui/material';
 import { LoadingButton } from '@mui/lab';
 import { useTheme } from '@mui/material/styles';
 import dayjs from 'dayjs';
@@ -11,6 +11,8 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 // import ReCAPTCHA from 'react-google-recaptcha';
+// import Keyboard from 'react-simple-keyboard';
+import 'react-simple-keyboard/build/css/index.css';
 import { Visibility, VisibilityOff, Send, CheckCircle, Cancel } from '@mui/icons-material';
 import { notifySuccess, notifyError } from '../../../components/common/toast/ToastFunc';
 import usStatesList from '../../../assests/data/usStatesList';
@@ -21,6 +23,11 @@ const SignUp = () => {
   const theme = useTheme();
   const navigate = useNavigate();
   // const captchaRef = useRef(null);
+  const location = useLocation();
+  const isInternalSignUp = location.pathname.includes('internal-sign-up');
+
+  // Define the role options based on the URL
+  const roles = isInternalSignUp ? ['Employee', 'Manager', 'Admin'] : ['Customer', 'Merchant'];
 
   const [formData, setFormData] = useState({
     first_name: '',
@@ -41,13 +48,30 @@ const SignUp = () => {
     show_password: false,
     show_confirm_password: false,
   });
+  const [errors, setErrors] = useState({});
   // const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleInputChange = (event) => {
-    const { name, value } = event.target;
-    setFormData({ ...formData, [name]: value });
-  };
+  // const [keyboardVisible, setKeyboardVisible] = useState(false);
+  // const [currentInput, setCurrentInput] = useState('');
+  // const keyboardRef = useRef();
+
+  // New function to handle virtual keyboard changes
+  // const onKeyboardChange = (input) => {
+  //   setFormData({ ...formData, [currentInput]: input });
+  // };
+
+  // const toggleKeyboard = () => {
+  //   setKeyboardVisible(!keyboardVisible);
+  // };
+
+  // // Focus management
+  // const handleFocus = (inputName) => {
+  //   setCurrentInput(inputName);
+  //   if (keyboardRef.current) {
+  //     keyboardRef.current.setInput(formData[inputName]);
+  //   }
+  // };
 
   const handleMouseDownPassword = (event) => {
     event.preventDefault();
@@ -118,38 +142,106 @@ const SignUp = () => {
     return lengthCheck && uppercaseCheck && lowercaseCheck && numberCheck && symbolCheck;
   }, []);
 
+  const validateField = (name, value) => {
+    switch (name) {
+      case 'first_name':
+      case 'last_name':
+      case 'city':
+      case 'address':
+      case 'state':
+      case 'id_number':
+        return value.trim().length > 0 ? '' : 'This field is required';
+      case 'email_id':
+        return /\S+@\S+\.\S+/.test(value) ? '' : 'Invalid email format';
+      case 'mobile_no':
+        return /^\d{10}$/.test(value) ? '' : 'Invalid mobile number';
+      case 'zip_code':
+        return /^\d{5}$/.test(value) ? '' : 'Invalid zip code';
+      case 'dob':
+        return dayjs().diff(dayjs(value)) <= 0 ? 'Invalid date' : '';
+      case 'id_type':
+        return ['Passport', 'License', 'SSN'].includes(value) ? '' : 'Invalid ID type';
+      case 'account_types':
+        if (formData.role === "Customer")
+          return value.length > 0 ? '' : 'At least one account type is required';
+        return '';
+      case 'role':
+        return roles.includes(value) ? '' : 'Please select role';
+      case 'password':
+        if (value.trim().length === 0) {
+          return 'This field is required';
+        }
+        return checkPasswordCriteria(value.trim()) ? '' : 'Password criteria does not match';
+      case 'confirm_password':
+        if (formData.password.length > 0) {
+          return value === formData.password ? '' : 'Password does not match';
+        }
+        if (value.trim().length === 0) {
+          return 'This field is required';
+        }
+        return '';
+      default:
+        return '';
+    }
+  };
+
+  const handleInputChange = (event) => {
+    const { name, value } = event.target;
+    setFormData({ ...formData, [name]: value });
+    // Clear error for this field
+    if (errors[name]) {
+      setErrors({ ...errors, [name]: '' });
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    // Validate all fields before submission
+    let newErrors = {};
+    Object.keys(formData).forEach((key) => {
+      const error = validateField(key, formData[key]);
+      if (error) {
+        newErrors[key] = error;
+      }
+    });
+
+    // // Check for special cases related to roles
+    // if (formData.role === 'Merchant' && (!formData.user_id || !formData.organization_name)) {
+    //   if (!formData.user_id) newErrors['user_id'] = 'User ID is required';
+    //   if (!formData.organization_name) newErrors['organization_name'] = 'Organization name is required';
+    // }
+
+    console.log(Object.keys(newErrors).length, newErrors);
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return; // Prevent form submission if errors exist
+    }
+
     setLoading(true);
-    // setErrorMessage('');
-    // const captchaToken = captchaRef.current.getValue();
-    // captchaRef.current.reset();
     setFormData(prev => ({ ...prev, dob: dayjs(prev["dob"]).format('MM/DD/YYYY') }))
 
     try {
       const response = await axios.post(`${process.env.REACT_APP_BASE_API_URL}/auth/signup`, {
         ...formData,
         dob: dayjs(formData["dob"]).format('MM/DD/YYYY')
-        // captchaToken,
       });
 
       if (response.data.user) {
         notifySuccess('Signup Successful!');
         navigate('/login');
       } else {
-        // setErrorMessage('Signup failed');
         notifyError('Signup failed');
       }
     } catch (error) {
       console.error(error);
-      // setErrorMessage('Signup failed');
       notifyError('Signup failed');
     }
     setLoading(false);
   };
 
   return (
-    <Grid container spacing={2} sx={{ alignItems: 'center', justifyContent: 'center', height: 'calc(100vh - 65px)' }}>
+    <Grid container spacing={2} sx={{ display: "flex", alignItems: 'center', justifyContent: 'center', height: 'calc(100vh - 65px)' }}>
       <Grid item xs={12} md={4} lg={4}>
         <Box
           sx={{
@@ -163,7 +255,7 @@ const SignUp = () => {
             m: 2
           }}>
           <Typography sx={{ fontSize: "30px", color: theme.mainColor, fontWeight: "500" }}>
-            Create Bank Account from anywhere
+            Create Bank Account From Anywhere
           </Typography>
           <Box
             component="img"
@@ -200,7 +292,7 @@ const SignUp = () => {
             </Typography>
           </Grid>
           <Grid container spacing={2}>
-            <Grid item xs={12} sm={6} md={4}>
+            <Grid item xs={12} sm={4}>
               <TextField
                 fullWidth
                 label="First Name"
@@ -208,10 +300,13 @@ const SignUp = () => {
                 name="first_name"
                 value={formData.first_name}
                 onChange={handleInputChange}
+                // onFocus={() => handleFocus('first_name')}
                 sx={{ ...textFieldTheme }}
+                error={!!errors.first_name}
+                helperText={errors.first_name}
               />
             </Grid>
-            <Grid item xs={12} sm={6} md={4}>
+            <Grid item xs={12} sm={4}>
               <TextField
                 fullWidth
                 label="Last Name"
@@ -219,10 +314,13 @@ const SignUp = () => {
                 name="last_name"
                 value={formData.last_name}
                 onChange={handleInputChange}
+                // onFocus={() => handleFocus('last_name')}
                 sx={{ ...textFieldTheme }}
+                error={!!errors.last_name}
+                helperText={errors.last_name}
               />
             </Grid>
-            <Grid item xs={12} md={4}>
+            <Grid item xs={12} sm={4}>
               <TextField
                 fullWidth
                 label="Email ID"
@@ -231,9 +329,11 @@ const SignUp = () => {
                 value={formData.email_id}
                 onChange={handleInputChange}
                 sx={{ ...textFieldTheme }}
+                error={!!errors.email_id}
+                helperText={errors.email_id}
               />
             </Grid>
-            <Grid item xs={12} sm={6} md={4}>
+            <Grid item xs={12} sm={4}>
               <TextField
                 fullWidth
                 label="Mobile No"
@@ -242,19 +342,24 @@ const SignUp = () => {
                 value={formData.mobile_no}
                 onChange={handleInputChange}
                 sx={{ ...textFieldTheme }}
+                error={!!errors.mobile_no}
+                helperText={errors.mobile_no}
               />
             </Grid>
-            <Grid item xs={12} sm={6} md={4} sx={{ mt: -1 }}>
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <DemoContainer components={['DatePicker']}>
-                  <DatePicker
-                    label="Date of Birth"
-                    onChange={(newDate) => setFormData(prev => ({ ...prev, dob: newDate }))}
-                  />
-                </DemoContainer>
-              </LocalizationProvider>
+            <Grid item xs={12} sm={4} sx={{ mt: -1 }}>
+              <FormControl fullWidth>
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <DemoContainer components={['DatePicker']}>
+                    <DatePicker
+                      label="Date of Birth"
+                      onChange={(newDate) => setFormData(prev => ({ ...prev, dob: newDate }))}
+                    />
+                  </DemoContainer>
+                </LocalizationProvider>
+                <FormHelperText error={!!errors.dob}>{errors.dob}</FormHelperText>
+              </FormControl>
             </Grid>
-            <Grid item xs={12} sm={6} md={4}>
+            <Grid item xs={12} sm={4}>
               <TextField
                 fullWidth
                 label="Address"
@@ -263,6 +368,8 @@ const SignUp = () => {
                 value={formData.address}
                 onChange={handleInputChange}
                 sx={{ ...textFieldTheme }}
+                error={!!errors.address}
+                helperText={errors.address}
               />
             </Grid>
             <Grid item xs={12} sm={4}>
@@ -274,30 +381,35 @@ const SignUp = () => {
                 value={formData.city}
                 onChange={handleInputChange}
                 sx={{ ...textFieldTheme }}
+                error={!!errors.city}
+                helperText={errors.city}
               />
             </Grid>
             <Grid item xs={12} sm={4}>
-              <Autocomplete
-                fullWidth
-                options={usStatesList}
-                getOptionLabel={(option) => option.name}
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    label="State"
-                    variant="outlined"
-                    name="state"
-                    sx={{
-                      ...textFieldTheme
-                    }}
-                  />
-                )}
-                value={usStatesList.find(state => state.name === formData.state) || null}
-                onChange={(event, newValue) => {
-                  setFormData({ ...formData, state: newValue ? newValue.name : '' });
-                }}
-                ListboxProps={{ style: { maxHeight: '200px', overflow: 'auto', borderRadius: '8px' } }}
-              />
+              <FormControl fullWidth>
+                <Autocomplete
+                  fullWidth
+                  options={usStatesList}
+                  getOptionLabel={(option) => option.name}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="State"
+                      variant="outlined"
+                      name="state"
+                      sx={{
+                        ...textFieldTheme
+                      }}
+                    />
+                  )}
+                  value={usStatesList.find(state => state.name === formData.state) || null}
+                  onChange={(event, newValue) => {
+                    setFormData({ ...formData, state: newValue ? newValue.name : '' });
+                  }}
+                  ListboxProps={{ style: { maxHeight: '200px', overflow: 'auto', borderRadius: '8px' } }}
+                />
+                <FormHelperText error={!!errors.state}>{errors.state}</FormHelperText>
+              </FormControl>
             </Grid>
 
             <Grid item xs={12} sm={4}>
@@ -309,6 +421,8 @@ const SignUp = () => {
                 value={formData.zip_code}
                 onChange={handleInputChange}
                 sx={{ ...textFieldTheme }}
+                error={!!errors.zip_code}
+                helperText={errors.zip_code}
               />
             </Grid>
             <Grid item xs={12} sm={4}>
@@ -324,6 +438,7 @@ const SignUp = () => {
                   <MenuItem value="License">License</MenuItem>
                   <MenuItem value="SSN">SSN</MenuItem>
                 </Select>
+                <FormHelperText error={!!errors.id_type}>{errors.id_type}</FormHelperText>
               </FormControl>
             </Grid>
             <Grid item xs={12} sm={4}>
@@ -335,43 +450,51 @@ const SignUp = () => {
                 value={formData.id_number}
                 onChange={handleInputChange}
                 sx={{ ...textFieldTheme }}
+                error={!!errors.id_number}
+                helperText={errors.id_number}
               />
             </Grid>
             <Grid item xs={12} sm={4}>
               <FormControl fullWidth sx={{ ...selectTheme }}>
-                <InputLabel>Type of Account</InputLabel>
-                <Select
-                  multiple
-                  required
-                  label="Type of Account"
-                  value={formData.account_types}
-                  renderValue={(selected) => selected.join(', ')}
-                  onChange={(event) => setFormData({ ...formData, account_types: event.target.value })}
-                >
-                  {['Checking', 'Savings'].map((type) => (
-                    <MenuItem key={type} value={type}>
-                      <Checkbox checked={formData.account_types.indexOf(type) > -1} />
-                      <ListItemText primary={type} />
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} sm={4}>
-              <FormControl fullWidth sx={{ ...selectTheme }}>
-                <InputLabel>Role</InputLabel>
+                <InputLabel error={!!errors.role}>Role</InputLabel>
                 <Select
                   label="Role"
                   name="role"
                   value={formData.role}
                   onChange={handleInputChange}
                 >
-                  <MenuItem value="Customer">Customer</MenuItem>
-                  <MenuItem value="Merchant">Merchant</MenuItem>
+                  {roles.map((role) => (
+                    <MenuItem key={role} value={role}>{role}</MenuItem>
+                  ))}
                 </Select>
+                <FormHelperText error={!!errors.role}>{errors.role}</FormHelperText>
               </FormControl>
             </Grid>
-            <Grid item xs={12} sm={4}>
+            {formData.role === 'Customer' &&
+              <Grid item xs={12} sm={4}>
+                <FormControl fullWidth sx={{ ...selectTheme }}>
+                  <InputLabel error={!!errors.account_types}>Type of Account</InputLabel>
+                  <Select
+                    multiple
+                    required
+                    label="Type of Account"
+                    value={formData.account_types}
+                    renderValue={(selected) => selected.join(', ')}
+                    onChange={(event) => setFormData({ ...formData, account_types: event.target.value })}
+                    error={!!errors.account_types}
+                  >
+                    {['Checking', 'Savings'].map((type) => (
+                      <MenuItem key={type} value={type}>
+                        <Checkbox checked={formData.account_types.indexOf(type) > -1} />
+                        <ListItemText primary={type} />
+                      </MenuItem>
+                    ))}
+                  </Select>
+                  <FormHelperText error={!!errors.account_types}>{errors.account_types}</FormHelperText>
+                </FormControl>
+              </Grid>
+            }
+            <Grid item xs={12} sm={formData.role === 'Customer' ? 4 : 6}>
               <TextField
                 fullWidth
                 type={formData.show_password ? 'text' : 'password'}
@@ -381,6 +504,8 @@ const SignUp = () => {
                 value={formData.password}
                 onChange={handleInputChange}
                 sx={{ ...textFieldTheme }}
+                error={!!errors.password}
+                helperText={errors.password}
                 InputProps={{
                   endAdornment: (
                     <InputAdornment position="end">
@@ -396,7 +521,7 @@ const SignUp = () => {
                 }}
               />
             </Grid>
-            <Grid item xs={12} sm={4}>
+            <Grid item xs={12} sm={formData.role === 'Customer' ? 4 : 6}>
               <TextField
                 fullWidth
                 type={formData.show_confirm_password ? 'text' : 'password'}
@@ -406,6 +531,8 @@ const SignUp = () => {
                 value={formData.confirm_password}
                 onChange={handleInputChange}
                 sx={{ ...textFieldTheme }}
+                error={!!errors.confirm_password}
+                helperText={errors.confirm_password}
                 InputProps={{
                   endAdornment: (
                     <InputAdornment position="end">
@@ -429,7 +556,7 @@ const SignUp = () => {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    mb: 1,
+                    mb: 2,
                     fontSize: "16px",
                     color: checkPasswordCriteria(formData.password) ? "green" : "red",
                   }}
@@ -441,6 +568,20 @@ const SignUp = () => {
                 </Typography>
               )}
             </Grid>
+            {/* <Grid item xs={12} style={{ display: 'flex', justifyContent: 'center', marginBottom: '20px' }}>
+              <Button variant="contained" onClick={toggleKeyboard} sx={{ marginBottom: '10px' }}>
+                {keyboardVisible ? 'Hide Keyboard' : 'Show Keyboard'}
+              </Button>
+            </Grid>
+            {keyboardVisible && (
+              <Grid item xs={12} style={{ marginBottom: '20px' }}>
+                <Keyboard
+                  keyboardRef={r => (keyboardRef.current = r)}
+                  onChange={onKeyboardChange}
+                  onKeyPress={button => console.log("Button pressed", button)}
+                />
+              </Grid>
+            )} */}
             {/* <Grid item xs={12} display="flex" justifyContent="center">
               <ReCAPTCHA
                 sitekey={process.env.REACT_APP_SITE_KEY}

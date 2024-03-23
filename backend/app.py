@@ -28,6 +28,7 @@ def before_every_request():
         # identity = get_jwt_identity()
         # dbe01a0d-2824-4883-ad1e-7927a25e34f1
         identity = "dbe01a0d28244883ad1e7927a25e34f1"
+        # identity = "52176356f549414aad0324c9ed388b34"
         if identity is None:
             return jsonify({'message': 'Unauthorized Request'}), 404
         else:
