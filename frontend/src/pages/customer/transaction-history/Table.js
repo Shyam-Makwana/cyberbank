@@ -34,7 +34,7 @@ const columns = [
     }),
     columnHelper.accessor("created_at", {
         header: "Time",
-        cell: (info) => dayjs(info.value).format('DD/MM/YYYY HH:mm:ss'),
+        cell: (info) => dayjs(info.value).format('MM/DD/YYYY HH:mm:ss'),
         size: 100,
     }),
     columnHelper.accessor("type", {
@@ -66,7 +66,7 @@ const Table = (props) => {
             row.original["from_acc"],
             row.original["to_acc"],
             `$${row.original["amount"]}`, // Format amount with dollar sign
-            dayjs(row.original["created_at"]).format('DD/MM/YYYY HH:mm:ss').toString(), // Format date
+            dayjs(row.original["created_at"]).format('MM/DD/YYYY HH:mm:ss').toString(), // Format date
             row.original["type"],
         ]);
 

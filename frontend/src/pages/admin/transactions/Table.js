@@ -1,14 +1,12 @@
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 import { MaterialReactTable, createMRTColumnHelper, useMaterialReactTable } from "material-react-table";
 import { useTheme } from '@mui/material/styles';
-import { Box, Button, Tooltip, IconButton } from "@mui/material";
+import { Box, Button, Tooltip, IconButton, FormControl, InputLabel, Select, MenuItem } from "@mui/material";
 import { Refresh } from "@mui/icons-material";
 import dayjs from 'dayjs';
-import axios from 'axios';
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
-import { notifyError, notifySuccess } from "../../../components/common/toast/ToastFunc";
 
 const columnHelper = createMRTColumnHelper();
 
@@ -44,18 +42,45 @@ const columns = [
 ];
 
 const Table = (props) => {
-    const { data, setData, loading, setLoading, setReFetch } = props;
+    const { data, loading, actionLoading, setReFetch, transactionType, setTransactionType, approveTransaction, rejectTransaction } = props;
 
     const theme = useTheme();
 
     const buttonTheme = useMemo(() => {
         return {
-            color: theme.mainColor, fontSize: 13, fontWeight: "bold", borderRadius: 2, borderColor: theme.mainColor,
+            color: theme.mainColor, fontSize: 13, fontWeight: "bold", borderRadius: 2, borderColor: theme.mainColor, height: "45px",
             '&:hover': {
                 backgroundColor: theme.mainColor, color: 'white', fontSize: 13, fontWeight: "bold", borderRadius: 2, borderColor: theme.mainColor
             },
         }
     }, [theme.mainColor]);
+
+    const selectTheme = useMemo(() => ({
+        '& .MuiInputLabel-root': {
+            color: 'grey',
+            '&.Mui-focused': {
+                color: theme.mainColor,
+            },
+        },
+        '& .MuiOutlinedInput-root': {
+            width: '120px',
+            height: '45px',
+            '& fieldset': {
+                borderColor: 'grey',
+                borderRadius: '8px',
+            },
+            '&:hover fieldset': {
+                borderColor: theme.mainColor,
+            },
+            '&.Mui-focused fieldset': {
+                borderColor: theme.mainColor,
+            },
+        },
+    }), [theme.mainColor]);
+
+    const types = useMemo(() => {
+        return ['Review', 'Success', 'Reject', 'All'];
+    }, []);
 
     const handleExportRows = (rows) => {
         const doc = new jsPDF();
@@ -66,7 +91,7 @@ const Table = (props) => {
             row.original["from_acc"],
             row.original["to_acc"],
             row.original["amount"],
-            dayjs(row.original["created_at"]).format('DD/MM/YYYY HH:mm:ss'), // Format date
+            dayjs(row.original["created_at"]).format('MM/DD/YYYY HH:mm:ss'),
             row.original["type"],
         ]);
 
@@ -80,44 +105,10 @@ const Table = (props) => {
         doc.save("transaction_history_list.pdf");
     };
 
-    const approveTransaction = useCallback(async (transaction_id) => {
-        setData([]);
-        setLoading(true);
-        try {
-            const response = await axios.post(
-                `${process.env.REACT_APP_BASE_API_URL}/transaction/approve-transaction`, { transaction_id }
-            );
-            setData(response.data);
-            notifySuccess("Transaction Approved successfully!");
-            setReFetch(prev => !prev);
-        } catch (error) {
-            console.error(error);
-            notifyError("Something went wrong!");
-        }
-        setLoading(false);
-    }, [setData, setLoading, setReFetch]);
-
-    const rejectTransaction = useCallback(async (transaction_id) => {
-        setData([]);
-        setLoading(true);
-        try {
-            const response = await axios.post(
-                `${process.env.REACT_APP_BASE_API_URL}/transaction/reject-transaction`, { transaction_id }
-            );
-            setData(response.data);
-            notifySuccess("Transaction Rejected successfully!");
-            setReFetch(prev => !prev);
-        } catch (error) {
-            console.error(error);
-            notifyError("Something went wrong!");
-        }
-        setLoading(false);
-    }, [setData, setLoading, setReFetch]);
-
     const table = useMaterialReactTable({
         columns,
         data,
-        state: { isSaving: loading },
+        state: { showLoadingOverlay: actionLoading, isLoading: loading },
         muiCircularProgressProps: {
             color: "primary",
             thickness: 5,
@@ -128,9 +119,9 @@ const Table = (props) => {
             height: 28,
         },
         enableFullScreenToggle: false,
-        enableRowSelection: true,
         paginationDisplayMode: "pages",
-        enableEditing: true,
+        enableEditing: transactionType === "Review",
+        enableRowSelection: true,
         muiPaginationProps: {
             rowsPerPageOptions: [5, 10, 15, 20, 30],
         },
@@ -149,7 +140,7 @@ const Table = (props) => {
         renderRowActions: ({ row, table }) => (
             <Box sx={{ display: "flex", gap: "1rem" }}>
                 <Tooltip title='Approve Transaction' placement="left">
-                    <Button onClick={() => approveTransaction(row.original.id)} sx={{ color: theme.mainColor }}>Accept</Button>
+                    <Button onClick={() => approveTransaction(row.original.id)} sx={{ color: theme.mainColor }}>Approve</Button>
                 </Tooltip>
                 <Tooltip title='Reject Transaction' placement="top">
                     <Button onClick={() => rejectTransaction(row.original.id)} sx={{ color: theme.mainColor }}>Reject</Button>
@@ -161,7 +152,8 @@ const Table = (props) => {
             <Box
                 sx={{
                     display: "flex",
-                    gap: "5px",
+                    alignItems: "center",
+                    gap: "15px",
                     padding: "5px",
                     flexWrap: "wrap",
                 }}
@@ -169,7 +161,7 @@ const Table = (props) => {
                 <Tooltip arrow title='Refresh Data'>
                     <span>
                         <IconButton
-                            disabled={loading}
+                            disabled={loading || actionLoading}
                             onClick={() => setReFetch((prev) => !prev)}
                             sx={{ color: theme.mainColor }}
                         >
@@ -177,9 +169,23 @@ const Table = (props) => {
                         </IconButton>
                     </span>
                 </Tooltip>
+                <FormControl sx={{ ...selectTheme }}>
+                    <InputLabel>Trans Type</InputLabel>
+                    <Select
+                        label="Trans Type"
+                        name="transactionType"
+                        value={transactionType}
+                        onChange={(event) => setTransactionType(event.target.value)}
+                        disabled={loading || actionLoading}
+                    >
+                        {types.map((type, index) => (
+                            <MenuItem key={index} value={type}>{type}</MenuItem>
+                        ))}
+                    </Select>
+                </FormControl>
                 <Button
                     disabled={
-                        table.getPrePaginationRowModel().rows.length === 0 || loading
+                        table.getPrePaginationRowModel().rows.length === 0 || loading || actionLoading
                     }
                     onClick={() => handleExportRows(table.getPrePaginationRowModel().rows)}
                     startIcon={<FileDownloadIcon />}
@@ -190,8 +196,7 @@ const Table = (props) => {
                 </Button>
                 <Button
                     disabled={
-                        (!table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()) ||
-                        loading
+                        (!table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()) || loading || actionLoading
                     }
                     onClick={() => handleExportRows(table.getSelectedRowModel().rows)}
                     startIcon={<FileDownloadIcon />}

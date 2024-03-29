@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router-dom';
 import { Box } from '@mui/material';
 import useAuth from './hooks/useAuth';
 import CustomerSidebar from './components/customer/sidebar/SideBar';
+import MerchantSidebar from './components/merchant/sidebar/SideBar';
 import AdminSidebar from './components/admin/sidebar/SideBar';
 import Navbar from './components/common/navbar/Navbar';
 import Home from './pages/common/home/Home';
@@ -22,6 +23,8 @@ const App = () => {
     switch (user["role"]) {
       case 'customer':
         return <CustomerSidebar />;
+      case 'merchant':
+        return <MerchantSidebar />;
       case 'admin':
         return <AdminSidebar />;
       default:

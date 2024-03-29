@@ -1,6 +1,6 @@
 import { createContext, useState, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import axios from 'axios';
+import axiosInstance from '../api/axios';
 
 const AuthContext = createContext();
 
@@ -13,11 +13,7 @@ export const AuthProvider = ({ children }) => {
   const navigate = useNavigate();
 
   const getUserData = useCallback(async (token) => {
-    const response = await axios.get(
-      `${process.env.REACT_APP_BASE_API_URL}/customer/user-info/get-data`, {
-      headers: { Authorization: `Bearer ${token}` }
-    }
-    );
+    const response = await axiosInstance.get('/customer/user-info/get-data');
     const responseData = response.data?.data;
     return responseData;
   }, []);
@@ -56,7 +52,7 @@ export const AuthProvider = ({ children }) => {
     let responseData;
     try {
       responseData = await getUserData(sessionData.token);
-      if (responseData.role === sessionData.user?.role && responseData.first_name === sessionData.user?.first_name) {
+      if (responseData && responseData?.role === sessionData.user?.role && responseData?.first_name === sessionData.user?.first_name) {
         setToken(sessionData.token);
         setUser({
           "role": sessionData.user?.role,
@@ -75,7 +71,7 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     try {
-      const sessionData = JSON.parse(sessionStorage.getItem('userData'));
+      const sessionData = JSON.parse(sessionStorage.getItem('userData'))
       if (sessionData && sessionData.user && sessionData.token && new Date(sessionData.expiration) > new Date()) {
         validateSessionData(sessionData);
       }

@@ -1,40 +1,66 @@
 import { useState, useEffect, useCallback } from "react";
 import { Box } from "@mui/material";
-import axios from "axios";
+import axiosInstance from "../../../api/axios";
 import dayjs from 'dayjs';
 import Table from "./Table";
-import { notifyError } from "../../../components/common/toast/ToastFunc";
+import { notifySuccess, notifyError } from "../../../components/common/toast/ToastFunc";
 
 const Transactions = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [reFetch, setReFetch] = useState(false);
+  const [actionLoading, setActionLoading] = useState(false);
+  const [transactionType, setTransactionType] = useState("Review");
 
   const formatData = useCallback((data) => {
-    const formattedData = data?.filter(item => item.status === "IN_REVIEW")?.map(item => {
-      const status = item.status.split("_").join(" ").toLowerCase()
+    const formattedData = data.map(item => {
       return {
+        ...item,
         amount: `$ ${item.amount}`,
-        created_at: dayjs(item.created_at).format('DD/MM/YYYY HH:mm:ss'), // Formatting date with dayjs
-        from_acc: item.from_acc,
-        id: item.id,
-        status: status.charAt(0).toUpperCase() + status.slice(1).toLowerCase(),
-        to_acc: item.to_acc,
-        type: item.type.charAt(0) + item.type.slice(1).toLowerCase() // Capitalizing the first letter
+        created_at: dayjs(item.created_at).format('MM/DD/YYYY HH:mm:ss'),
+        status: item?.status.charAt(0).toUpperCase() + item?.status.slice(1).toLowerCase(),
+        type: item?.type.charAt(0).toUpperCase() + item?.type.slice(1).toLowerCase()
       };
     });
     setData(formattedData);
   }, []);
+
+  const approveTransaction = useCallback(async (transaction_id) => {
+    setActionLoading(true);
+    try {
+      await axiosInstance.post('/transaction/approve-transaction', { transaction_id });
+      notifySuccess("Transaction approved successfully!");
+      setReFetch(!reFetch);
+    } catch (error) {
+      console.error(error);
+      notifyError("Something went wrong!");
+    }
+    setActionLoading(false);
+  }, [reFetch]);
+
+  const rejectTransaction = useCallback(async (transaction_id) => {
+    setActionLoading(true);
+    try {
+      axiosInstance.post('/transaction/reject-transaction', { transaction_id });
+      notifySuccess("Transaction Rejected successfully!");
+      setReFetch(!reFetch);
+    } catch (error) {
+      console.error(error);
+      notifyError("Something went wrong!");
+    }
+    setActionLoading(false);
+  }, [reFetch]);
 
   useEffect(() => {
     const getData = async () => {
       setData([]);
       setLoading(true);
       try {
-        const response = await axios.get(
-          `${process.env.REACT_APP_BASE_API_URL}/transaction/get-all`
-        );
-        console.log(response.data);
+        const response = await axiosInstance.get('/transaction/get-all', {
+          params: {
+            type: transactionType
+          }
+        });
         formatData(response.data);
         setLoading(false);
       } catch (error) {
@@ -44,7 +70,8 @@ const Transactions = () => {
       setLoading(false);
     };
     getData();
-  }, [formatData, reFetch]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reFetch, transactionType]);
 
   return (
     <Box my={5}>
@@ -52,8 +79,12 @@ const Transactions = () => {
         data={data}
         setData={setData}
         loading={loading}
-        setLoading={setLoading}
+        actionLoading={actionLoading}
         setReFetch={setReFetch}
+        transactionType={transactionType}
+        setTransactionType={setTransactionType}
+        approveTransaction={approveTransaction}
+        rejectTransaction={rejectTransaction}
       />
     </Box>
   );

@@ -1,8 +1,7 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { Box, Card, Typography, Button, Grid, FormControl, InputLabel, TextField, Select, MenuItem } from '@mui/material';
 import { LoadingButton } from '@mui/lab';
-import useAuth from '../../../hooks/useAuth';
-import axios from "axios";
+import axiosInstance from '../../../api/axios';
 import { Close, AttachMoney } from '@mui/icons-material';
 import { useTheme } from '@mui/material/styles';
 import { notifySuccess, notifyError } from "../../../components/common/toast/ToastFunc";
@@ -10,8 +9,6 @@ import Loading from '../../../components/common/loading/Loading';
 import OTPDialog from '../../../components/common/otp-input/OTPDialog';
 
 const DebitCredit = () => {
-
-  const { token } = useAuth();
 
   const [account, setAccount] = useState({ type: '', no: '', amount: 0 });
   const [transactionType, setTransactionType] = useState('debit');
@@ -66,39 +63,15 @@ const DebitCredit = () => {
 
   const isTransactionValid = transactionType === 'debit' ? (parseFloat(account["amount"]) <= parseFloat(currentBalance) && parseFloat(account["amount"]) > 0) : parseFloat(account["amount"]) > 0;
 
-  const generateOTP = useCallback(async (otp_source) => {
-    try {
-      const response = await axios.post(`${process.env.REACT_APP_BASE_API_URL}/auth/generate-otp`,
-        {
-          "user_id": "dbe01a0d28244883ad1e7927a25e34f1",
-          "otp_source": otp_source,
-        },
-        {
-          headers: { Authorization: `Bearer ${token}` }
-        }
-      );
-      if (response.data.success) {
-        notifySuccess(response.data.success);
-        setShowOTPDialog(true);
-      }
-    } catch (error) {
-      console.error(error);
-      notifyError(error.response.data.error);
-    }
-  }, [token]);
-
   const debitCreditFunds = useCallback(async () => {
     setTransferLoading(true);
     try {
-      await axios.post(`${process.env.REACT_APP_BASE_API_URL}/transaction/create-transaction`,
+      await axiosInstance.post('/transaction/create-transaction',
         {
           "from_acc": account["no"],
           "to_acc": account["no"],
           "amount": parseFloat(account["amount"]),
           "type": transactionType.toUpperCase()
-        },
-        {
-          headers: { Authorization: `Bearer ${token}` }
         }
       );
       notifySuccess("Transaction in review. Please wait for approval.");
@@ -109,7 +82,7 @@ const DebitCredit = () => {
       notifyError("Failed to process the transaction.");
     }
     setTransferLoading(false);
-  }, [account, transactionType, token, reFetch]);
+  }, [account, transactionType, reFetch]);
 
   const formatData = useCallback((inputData) => {
     const convertedData = {
@@ -138,9 +111,7 @@ const DebitCredit = () => {
       setLoading(true);
       setData(null);
       try {
-        const response = await axios.get(`${process.env.REACT_APP_BASE_API_URL}/customer/account-summary/get-data`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        const response = await axiosInstance.get('/customer/account-summary/get-data');
         formatData(response.data.data);
       } catch (error) {
         console.error(error);
@@ -148,11 +119,12 @@ const DebitCredit = () => {
       setLoading(false);
     }
     getData();
-  }, [formatData, reFetch, token]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reFetch]);
 
   return (
     <>
-      {showOTPDialog && <OTPDialog onVerified={debitCreditFunds} showOTPDialog={showOTPDialog} setShowOTPDialog={setShowOTPDialog} otpSource={"DebitCredit"} />}
+      {showOTPDialog && <OTPDialog onVerified={debitCreditFunds} showOTPDialog={showOTPDialog} setShowOTPDialog={setShowOTPDialog} otpSource={"Transaction"} />}
       {loading && <Box mt={5}><Loading /></Box>}
       {data &&
         <Card sx={{ p: 3, mt: 5, borderRadius: "7px", maxWidth: 350, display: "flex", flexDirection: "column", alignItems: "center" }}>
@@ -241,7 +213,7 @@ const DebitCredit = () => {
             <Button onClick={() => handleCancelClick()} startIcon={<Close />} sx={{ mr: 1, color: theme.mainColor }}>Cancel</Button>
             <LoadingButton
               variant="contained"
-              onClick={() => generateOTP("DebitCredit")}
+              onClick={() => setShowOTPDialog(true)}
               disabled={!isTransactionValid}
               loading={transferLoading}
               sx={{ ...buttonTheme }}

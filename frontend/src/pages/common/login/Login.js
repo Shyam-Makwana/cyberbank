@@ -1,14 +1,15 @@
-import { useState, useRef, useMemo } from 'react';
+import { useState, useRef, useMemo, useCallback } from 'react';
 import useAuth from '../../../hooks/useAuth';
-import axios from "axios";
+import axiosInstance from '../../../api/axios';
 import { Link } from 'react-router-dom';
 import { Box, Typography, TextField, Grid, IconButton, InputAdornment } from '@mui/material';
 import { Visibility, VisibilityOff, Login as LoginIcon } from '@mui/icons-material';
 import LoadingButton from '@mui/lab/LoadingButton';
 import ReCAPTCHA from "react-google-recaptcha";
 import { useTheme } from '@mui/material/styles';
-import { notifyError, notifySuccess } from "../../../components/common/toast/ToastFunc";
+import { notifyError } from "../../../components/common/toast/ToastFunc";
 import LoginImage from "../../../assests/images/login.png";
+import OTPDialog from '../../../components/common/otp-input/OTPDialog';
 
 const Login = () => {
 
@@ -22,6 +23,7 @@ const Login = () => {
         password: '',
         show_password: false,
     });
+    const [showOTPDialog, setShowOTPDialog] = useState(false);
 
     const captchaRef = useRef(null);
 
@@ -68,19 +70,18 @@ const Login = () => {
         },
     }), [theme.mainColor]);
 
-    const handleSubmit = async () => {
+    const handleSubmit = useCallback(async () => {
         setLoading(true);
         // setErrorMessage("");
         // const captchaToken = captchaRef.current.getValue();
         captchaRef.current.reset();
 
         try {
-            const response = await axios.post(
-                `${process.env.REACT_APP_BASE_API_URL}/auth/login`, { user_id: formData["user_id"], password: formData["password"] }
-            );
+            const response = await axiosInstance.post('/auth/login', {
+                user_id: formData["user_id"], password: formData["password"]
+            });
 
             if (response.data.success) {
-                notifySuccess("Login Successful!");
                 login(response.data?.access_token);
             } else {
                 notifyError("Login failed");
@@ -91,137 +92,141 @@ const Login = () => {
             notifyError("Login failed");
         }
         setLoading(false);
-    }
+    }, [formData, login]);
 
     return (
-        <Grid container spacing={2} sx={{ alignItems: 'center', justifyContent: 'center', height: 'calc(100vh - 65px)' }}>
-            <Grid item xs={12} md={4} lg={4}>
-                <Box
+        <>
+
+            {showOTPDialog && <OTPDialog onVerified={handleSubmit} showOTPDialog={showOTPDialog} setShowOTPDialog={setShowOTPDialog} otpSource={"Login"} />}
+            <Grid container spacing={2} sx={{ alignItems: 'center', justifyContent: 'center', height: 'calc(100vh - 65px)' }}>
+                <Grid item xs={12} md={4} lg={4}>
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: "100%",
+                            height: "100%",
+                            mt: "65px",
+                            m: 2
+                        }}>
+                        <Typography gutterBottom sx={{ fontSize: "35px", color: "#990000", fontWeight: "bold" }}>
+                            Hi, Welcome Back
+                        </Typography>
+                        <Box
+                            component="img"
+                            sx={{
+                                height: 350,
+                                width: 470,
+                                mt: 3
+                            }}
+                            alt="Login Image"
+                            src={LoginImage} // Update this path with the actual image path
+                        />
+                    </Box>
+                </Grid>
+
+                <Grid item xs={12} md={8} lg={8}
                     sx={{
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        width: "100%",
-                        height: "100%",
-                        mt: "65px",
-                        m: 2
                     }}>
-                    <Typography gutterBottom sx={{ fontSize: "35px", color: "#990000", fontWeight: "bold" }}>
-                        Hi, Welcome Back
-                    </Typography>
                     <Box
-                        component="img"
+                        component="form"
+                        noValidate
+                        autoComplete="off"
                         sx={{
-                            height: 350,
-                            width: 470,
-                            mt: 3
+                            maxWidth: 400,
+                            p: 2,
                         }}
-                        alt="Login Image"
-                        src={LoginImage} // Update this path with the actual image path
-                    />
-                </Box>
+                    >
+                        <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', mb: 3 }}>
+                            <Typography variant="h5" sx={{ color: theme.mainColor, fontWeight: "500" }}>
+                                Access your account instantly.
+                            </Typography>
+                        </Grid>
+                        <Grid container spacing={2}>
+                            <Grid item xs={12}>
+                                <TextField
+                                    fullWidth
+                                    label="User ID"
+                                    variant="outlined"
+                                    name="user_id"
+                                    value={formData.user_id}
+                                    onChange={handleInputChange}
+                                    sx={{
+                                        ...textFieldTheme
+                                    }}
+                                />
+                            </Grid>
+                            <Grid item xs={12}>
+                                <TextField
+                                    fullWidth
+                                    type={formData.show_password ? 'text' : 'password'}
+                                    label="Password"
+                                    variant="outlined"
+                                    name="password"
+                                    value={formData.password}
+                                    onChange={handleInputChange}
+                                    sx={{
+                                        ...textFieldTheme
+                                    }}
+                                    InputProps={{
+                                        endAdornment: (
+                                            <InputAdornment position="end">
+                                                <IconButton
+                                                    aria-label="toggle password visibility"
+                                                    onClick={() => setFormData(prev => ({ ...prev, show_password: !prev.show_password }))}
+                                                    onMouseDown={handleMouseDownPassword}
+                                                >
+                                                    {formData.show_password ? <VisibilityOff /> : <Visibility />}
+                                                </IconButton>
+                                            </InputAdornment>
+                                        ),
+                                    }}
+                                />
+                            </Grid>
+                            <Grid item xs={12} display="flex" justifyContent="center">
+                                <ReCAPTCHA
+                                    sitekey={process.env.REACT_APP_SITE_KEY}
+                                    ref={captchaRef}
+                                />
+                            </Grid>
+                            <Grid item xs={12}>
+                                <LoadingButton
+                                    onClick={() => setShowOTPDialog(true)}
+                                    loading={loading}
+                                    loadingPosition="start"
+                                    startIcon={<LoginIcon />}
+                                    variant="contained"
+                                    sx={{ ...buttonTheme }}
+                                    fullWidth
+                                >
+                                    Login
+                                </LoadingButton>
+                            </Grid>
+                            <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+                                <Link to="#" style={{ textDecoration: 'none', color: theme.mainColor }}>
+                                    <Typography sx={{ fontSize: "18px", fontWeight: "500" }}>
+                                        Forgot password?
+                                    </Typography>
+                                </Link>
+                            </Grid>
+                            <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', mt: -1 }}>
+                                <Link to="/sign-up" style={{ textDecoration: 'none', color: theme.mainColor }}>
+                                    <Typography sx={{ fontSize: "18px", fontWeight: "500" }}>
+                                        Not a Customer? Sign Up
+                                    </Typography>
+                                </Link>
+                            </Grid>
+                        </Grid>
+                    </Box>
+                </Grid>
             </Grid>
-
-            <Grid item xs={12} md={8} lg={8}
-                sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                }}>
-                <Box
-                    component="form"
-                    noValidate
-                    autoComplete="off"
-                    sx={{
-                        maxWidth: 400,
-                        p: 2,
-                    }}
-                >
-                    <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', mb: 3 }}>
-                        <Typography variant="h5" sx={{ color: theme.mainColor, fontWeight: "500" }}>
-                            Access your account instantly.
-                        </Typography>
-                    </Grid>
-                    <Grid container spacing={2}>
-                        <Grid item xs={12}>
-                            <TextField
-                                fullWidth
-                                label="User ID"
-                                variant="outlined"
-                                name="user_id"
-                                value={formData.user_id}
-                                onChange={handleInputChange}
-                                sx={{
-                                    ...textFieldTheme
-                                }}
-                            />
-                        </Grid>
-                        <Grid item xs={12}>
-                            <TextField
-                                fullWidth
-                                type={formData.show_password ? 'text' : 'password'}
-                                label="Password"
-                                variant="outlined"
-                                name="password"
-                                value={formData.password}
-                                onChange={handleInputChange}
-                                sx={{
-                                    ...textFieldTheme
-                                }}
-                                InputProps={{
-                                    endAdornment: (
-                                        <InputAdornment position="end">
-                                            <IconButton
-                                                aria-label="toggle password visibility"
-                                                onClick={() => setFormData(prev => ({ ...prev, show_password: !prev.show_password }))}
-                                                onMouseDown={handleMouseDownPassword}
-                                            >
-                                                {formData.show_password ? <VisibilityOff /> : <Visibility />}
-                                            </IconButton>
-                                        </InputAdornment>
-                                    ),
-                                }}
-                            />
-                        </Grid>
-                        <Grid item xs={12} display="flex" justifyContent="center">
-                            <ReCAPTCHA
-                                sitekey={process.env.REACT_APP_SITE_KEY}
-                                ref={captchaRef}
-                            />
-                        </Grid>
-                        <Grid item xs={12}>
-                            <LoadingButton
-                                onClick={handleSubmit}
-                                loading={loading}
-                                loadingPosition="start"
-                                startIcon={<LoginIcon />}
-                                variant="contained"
-                                sx={{ ...buttonTheme }}
-                                fullWidth
-                            >
-                                Login
-                            </LoadingButton>
-                        </Grid>
-                        <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-                            <Link to="#" style={{ textDecoration: 'none', color: theme.mainColor }}>
-                                <Typography sx={{ fontSize: "18px", fontWeight: "500" }}>
-                                    Forgot password?
-                                </Typography>
-                            </Link>
-                        </Grid>
-                        <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', mt: -1 }}>
-                            <Link to="/sign-up" style={{ textDecoration: 'none', color: theme.mainColor }}>
-                                <Typography sx={{ fontSize: "18px", fontWeight: "500" }}>
-                                    Not a Customer? Sign Up
-                                </Typography>
-                            </Link>
-                        </Grid>
-                    </Grid>
-                </Box>
-            </Grid>
-        </Grid>
+        </>
     );
 };
 
