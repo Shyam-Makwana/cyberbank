@@ -13,7 +13,7 @@ transactions = Blueprint("transactions", __name__)
 def get_all():
     # TODO(ismail): add pagination, along with user_id check
     session = get_session()
-    data = session.query(Transaction).filter(Transaction.status == TransactionStatus.IN_REVIEW).order_by(Transaction.created_at.desc()).all()
+    data = session.query(Transaction).filter(Transaction.status == TransactionStatus.REVIEW).order_by(Transaction.created_at.desc()).all()
     return jsonify(data)
 
 
@@ -26,7 +26,7 @@ def create_transaction():
         to_acc = uuid.UUID(req_data.get("to_acc"))
         transaction_type = getattr(TransactionType, req_data.get("type").upper())
         amount = float(req_data.get("amount"))
-        status = TransactionStatus.IN_REVIEW
+        status = TransactionStatus.REVIEW
         if transaction_type in [TransactionType.CREDIT, TransactionType.DEBIT] and from_acc != to_acc:
             print("not possible, credit & debit belongs to same account", from_acc, to_acc)
             return jsonify({"message": "error"})
@@ -50,7 +50,7 @@ def approve_transaction():
         if len(res) == 0:
             return jsonify({"message": "no such transaction exists"})
         transaction = res[0]._asdict()["Transaction"]
-        if transaction.status != TransactionStatus.IN_REVIEW:
+        if transaction.status != TransactionStatus.REVIEW:
             return jsonify({"message": "not an in progress transaction!"})
         if transaction.type in [TransactionType.CREDIT, TransactionType.DEBIT]:
             # self credit or debit, just update the balance
@@ -95,7 +95,7 @@ def reject_transaction():
         if len(res) == 0:
             return jsonify({"message": "no such transaction exists"})
         transaction = res[0]._asdict()["Transaction"]
-        if transaction.status != TransactionStatus.IN_REVIEW:
+        if transaction.status != TransactionStatus.REVIEW:
             return jsonify({"message": "not an in progress transaction!"})
         transaction.status = TransactionStatus.REJECT
         session.commit()
