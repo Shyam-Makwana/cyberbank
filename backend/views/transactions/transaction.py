@@ -30,13 +30,16 @@ def create_transaction():
         if transaction_type in [TransactionType.CREDIT, TransactionType.DEBIT] and from_acc != to_acc:
             print("not possible, credit & debit belongs to same account", from_acc, to_acc)
             return jsonify({"message": "error"})
+        if transaction_type == TransactionType.INTERNAL and from_acc == to_acc:
+            print("not possible, internal should be for different accounts", from_acc, to_acc)
+            return jsonify({"message": "error"})
         transaction = Transaction(from_acc=from_acc, to_acc=to_acc, type=transaction_type, amount=amount, status=status)
         session = get_session()
         session.add(transaction)
         session.commit()
         return jsonify({"message": "success"})
     except Exception as e:
-        print("error occurred", traceback.print_exc())
+        print("error occurred", e)
 
 
 @transactions.route("/approve-transaction", methods=["POST"])
