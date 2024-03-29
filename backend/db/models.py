@@ -7,6 +7,8 @@ from sqlalchemy.orm import Mapped, mapped_column, DeclarativeBase, Query
 from db import engine
 import datetime
 from dataclasses import dataclass
+import sqlalchemy.types as types
+import base64
 
 def create_tables():
     Base.metadata.create_all(bind=engine)
@@ -104,16 +106,25 @@ class Account(Base):
             "balance": self.balance,
         }
 
+class TransactionIDGenerator(types.TypeDecorator):
+    impl = types.Text
+
+    def process_result_value(self, value, dialect):
+            if value is not None:
+                value = "TRAN_" + str(base64.b64encode(bytes(str(value), 'utf-8')), 'utf-8')
+            return value
 @dataclass
 class Transaction(Base):
     __tablename__ = "transactions"
-    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    # id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    id: Mapped[UUID] = mapped_column(TransactionIDGenerator, primary_key=True, default=uuid4)
     from_acc: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
     to_acc: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"))
     type: Mapped[TransactionType]
     amount: Mapped[float] = mapped_column(Double)
     status: Mapped[TransactionStatus]
     created_at: Mapped[datetime.time] = mapped_column(DateTime, default=datetime.datetime.utcnow)
+
 
     def __repr__(self) -> str:
         return f"Transaction (id={self.id}, from_acc={self.from_acc}, to_acc={self.to_acc}, amount={self.amount}, status={self.status}, type={self.type})"
@@ -139,3 +150,4 @@ class OTP(Base):
     
     def __repr__(self) -> str:
         return f"OTP (id={self.id}, user_id={self.user_id}, otp={self.otp}, deleted={self.deleted})"
+    
