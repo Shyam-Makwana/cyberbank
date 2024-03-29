@@ -27,7 +27,7 @@ class AccountType(str, enum.Enum):
     MERCHANT = "MERCHANT"
 
 class TransactionStatus(str, enum.Enum):
-    IN_REVIEW = "IN_REVIEW"
+    REVIEW = "REVIEW"
     SUCCESS = "SUCCESS"
     REJECT = "REJECT"
 
@@ -40,7 +40,6 @@ class TransactionType(str, enum.Enum):
 class OtpSource(str, enum.Enum):
     LOGIN = "LOGIN"
     TRANSACTION = "TRANSACTION"
-    DEBITCREDIT = "DEBITCREDIT"
 
 @dataclass
 class User(Base):
