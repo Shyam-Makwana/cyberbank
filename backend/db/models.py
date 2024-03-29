@@ -16,7 +16,7 @@ class Base(DeclarativeBase):
 
 class Role(str, enum.Enum):
     CUSTOMER = "CUSTOMER"
-    INTERNAL_EMPLOYEE = "INTERNAL_EMPLOYEE"
+    EMPLOYEE = "EMPLOYEE"
     MERCHANT = "MERCHANT"
     ADMIN = "ADMIN"
     MANAGER = "MANAGER"
