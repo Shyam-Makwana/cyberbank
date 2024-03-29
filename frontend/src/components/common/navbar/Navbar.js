@@ -24,7 +24,9 @@ const Navbar = () => {
     }
   }, [theme.mainColor]);
 
-  const pages = ['home', 'contact', 'about'];
+  const pages = useMemo(() => {
+    return ['home', 'contact', 'about'];
+  }, []);
 
   return (
     <Stack direction="row" spacing={2} sx={{ justifyContent: "space-between", alignItems: "center", backgroundColor: "white", height: "65px", top: 0, width: "100%", borderRadius: "6px" }}>

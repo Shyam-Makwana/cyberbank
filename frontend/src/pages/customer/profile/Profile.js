@@ -1,6 +1,5 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
-import useAuth from '../../../hooks/useAuth';
-import axios from "axios";
+import axiosInstance from '../../../api/axios';
 import dayjs from 'dayjs';
 import { Box, Card, Typography, InputBase, Button, Grid, FormControl, InputLabel, Autocomplete, TextField } from '@mui/material';
 import { LoadingButton } from '@mui/lab';
@@ -24,22 +23,15 @@ const BootstrapInput = styled(InputBase)(({ theme }) => ({
     fontSize: 16,
     width: '100%',
     padding: '10px 12px',
-    // '&:focus': {
-    //   boxShadow: `#990000 0 0 0 0.1rem`,
-    //   borderColor: "#990000",
-    // },
-    // Adjusting for disabled fields to make text darker for readability
     '&.Mui-disabled': {
-      color: 'black', // Make disabled text more readable
+      color: 'black',
       fontWeight: 'bold',
-      backgroundColor: '#f2f2f2' // Slightly darker background for disabled fields
+      backgroundColor: '#f2f2f2'
     },
   },
 }));
 
 const Profile = () => {
-
-  const { token } = useAuth();
 
   const [originalData, setOriginalData] = useState(null);
   const [editData, setEditData] = useState(null);
@@ -73,22 +65,21 @@ const Profile = () => {
     setEditLoading(true);
     try {
       // Simulate API call
-      const response = await axios.post(`${process.env.REACT_APP_BASE_API_URL}/customer/user-info/update-profile`, editData, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const response = await axiosInstance.post('/customer/user-info/update-profile', editData);
       if (response.data.message) {
-        notifySuccess('Profile updated successfully!'); // Uncomment if you have toast notifications setup
+        notifySuccess('Profile updated successfully!');
         setEditMode(false);
         setReFetch(!reFetch);
       }
       else {
-        notifyError('Failed to update profile.'); // Uncomment if you have toast notifications setup
+        notifyError('Failed to update profile');
       }
     } catch (error) {
       console.error('Error updating profile:', error);
-      // notifyError('Failed to update profile.'); // Uncomment if you have toast notifications setup
+      notifyError('Failed to update profile');
+    } finally {
+      setEditLoading(false);
     }
-    setEditLoading(false);
   };
 
   const handleChange = (event) => {
@@ -102,9 +93,7 @@ const Profile = () => {
       setOriginalData(null);
       setEditData(null);
       try {
-        const response = await axios.get(`${process.env.REACT_APP_BASE_API_URL}/customer/user-info/get-data`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        const response = await axiosInstance.get('/customer/user-info/get-data');
         const data = {
           ...response.data.data,
           dob: dayjs(response.data.data["dob"]).format('MM/DD/YYYY'),
@@ -118,7 +107,6 @@ const Profile = () => {
       setLoading(false);
     }
     getData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reFetch]);
 
   const checkPasswordCriteria = useCallback((password) => {

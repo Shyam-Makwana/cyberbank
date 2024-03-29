@@ -463,8 +463,8 @@ const SignUp = () => {
                   value={formData.role}
                   onChange={handleInputChange}
                 >
-                  {roles.map((role) => (
-                    <MenuItem key={role} value={role}>{role}</MenuItem>
+                  {roles.map((role, index) => (
+                    <MenuItem key={index} value={role}>{role}</MenuItem>
                   ))}
                 </Select>
                 <FormHelperText error={!!errors.role}>{errors.role}</FormHelperText>

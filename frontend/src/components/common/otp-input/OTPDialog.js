@@ -1,28 +1,56 @@
-import { useCallback, useState } from 'react';
-import { Button, Dialog, DialogTitle, DialogContent } from '@mui/material';
-import axios from "axios";
-import useAuth from '../../../hooks/useAuth';
+import { useCallback, useState, useMemo } from 'react';
+import { Button, Dialog, DialogTitle, DialogContent, DialogActions, Typography } from '@mui/material';
+import { LoadingButton } from '@mui/lab';
+import { useTheme } from '@mui/material/styles';
+import { Send, Verified, Close } from '@mui/icons-material';
+import axiosInstance from '../../../api/axios';
 import OtpInput from 'react-otp-input';
 import { notifySuccess, notifyError } from "../../../components/common/toast/ToastFunc";
 
 const OTPDialog = (props) => {
-  const { token } = useAuth();
-
   const { onVerified, showOTPDialog, setShowOTPDialog, otpSource } = props;
   const [otp, setOtp] = useState('');
+  const [showWarning, setShowWarning] = useState(true);
+  const [loading, setLoading] = useState(false);
+
+  const theme = useTheme();
+
+  const buttonTheme = useMemo(() => {
+    return {
+      color: 'white', backgroundColor: theme.mainColor, fontSize: 15, fontWeight: "bold", borderRadius: 2,
+      '&:hover': {
+        backgroundColor: '#b30000', color: 'white', fontSize: 15, fontWeight: "bold", borderRadius: 2
+      },
+    }
+  }, [theme.mainColor]);
+
+  const generateOTP = useCallback(async () => {
+    setLoading(true);
+    try {
+      const response = await axiosInstance.post('/auth/generate-otp', {
+        "user_id": "dbe01a0d28244883ad1e7927a25e34f1",
+        "otp_source": otpSource,
+      });
+      if (response.data.success) {
+        setShowWarning(false);
+        notifySuccess(response.data.success);
+      }
+    } catch (error) {
+      console.error(error);
+      notifyError(error.response.data.error);
+    } finally {
+      setLoading(false);
+    }
+  }, [otpSource]);
 
   const verifyOTP = useCallback(async () => {
+    setLoading(true);
     try {
-      const response = await axios.post(`${process.env.REACT_APP_BASE_API_URL}/auth/verify-otp`,
-        {
-          "user_id": "dbe01a0d28244883ad1e7927a25e34f1",
-          "otp": otp,
-          "otp_source": otpSource,
-        },
-        {
-          headers: { Authorization: `Bearer ${token}` }
-        }
-      );
+      const response = await axiosInstance.post('/auth/verify-otp', {
+        "user_id": "dbe01a0d28244883ad1e7927a25e34f1",
+        "otp": otp,
+        "otp_source": otpSource,
+      });
       if (response.data.success) {
         notifySuccess(response.data.success)
         setShowOTPDialog(false);
@@ -31,52 +59,68 @@ const OTPDialog = (props) => {
     } catch (error) {
       console.error(error);
       notifyError(error.response.data.error)
+    } finally {
+      setLoading(false);
     }
-  }, [onVerified, otp, otpSource, setShowOTPDialog, token]);
-
-  // useEffect(() => {
-  //   console.log("Useeffect called");
-  //   if (isInitialMount) {
-  //     // setShowOTPDialog(false);
-  //     generateOTP();
-  //     isInitialMount.current = false;
-  //   }
-  // }, []);
+  }, [onVerified, otp, otpSource, setShowOTPDialog]);
 
   return (
     <Dialog open={showOTPDialog}>
-      <DialogTitle>Enter OTP</DialogTitle>
+      <DialogTitle sx={{ fontSize: 23, mb: 2 }}>OTP Verification</DialogTitle>
       <DialogContent>
-        <div style={{
-          display: 'flex', // Display children in a row
-          flexDirection: 'column', // Stack children vertically
-          alignItems: 'center', // Align children in the center horizontally
-          gap: '26px', // Gap between children, adjusted for dialog spacing
-        }}>
-          <OtpInput
-            value={otp}
-            onChange={setOtp}
-            numInputs={6}
-            renderInput={(props) => <input {...props} />}
-            shouldAutoFocus
-            inputStyle={{
-              width: '1em', // Width of each input field
-              height: '1.5em', // Height of the input field
-              margin: '0 0.5em', // Margin between input fields
-              fontSize: '2rem', // Font size of the input fields
-              textAlign: 'center', // Center text inside inputs
-              borderRadius: '8px', // Rounded corners for the input fields
-              border: '1px solid #990000', // Border for the input fields
-            }}
-          />
-          {/* <Button variant="contained" color="primary" onClick={() => setShowOTPDialog(false)}>
-            Close
-          </Button> */}
-          <Button variant="contained" color="primary" onClick={() => verifyOTP()}>
-            Verify OTP
-          </Button>
-        </div>
+        {showWarning ? (
+          <Typography sx={{ fontSize: 20 }}>Please verify your details before proceeding.</Typography>
+        ) : (
+          <div style={{
+            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '26px',
+          }}>
+            <OtpInput
+              value={otp}
+              onChange={setOtp}
+              numInputs={6}
+              renderInput={(props) => <input {...props} />}
+              shouldAutoFocus
+              inputStyle={{
+                width: '1em', height: '1.5em', margin: '0 0.5em', fontSize: '2rem',
+                textAlign: 'center', borderRadius: '8px', border: '1px solid #990000'
+              }}
+            />
+          </div>
+        )}
       </DialogContent>
+      <DialogActions>
+        {showWarning ? (
+          <>
+            <Button onClick={() => setShowOTPDialog(false)} startIcon={<Close />} sx={{ mr: 1, color: theme.mainColor }}>Cancel</Button>
+            <LoadingButton
+              variant="contained"
+              onClick={() => generateOTP()}
+              loadingPosition="start"
+              startIcon={<Send />}
+              disabled={loading}
+              loading={loading}
+              sx={{ ...buttonTheme }}
+            >
+              {loading ? "Sending" : "Send OTP"}
+            </LoadingButton>
+          </>
+        ) : (
+          <>
+            <Button onClick={() => setShowOTPDialog(false)} startIcon={<Close />} sx={{ mr: 1, color: theme.mainColor }}>Cancel</Button>
+            <LoadingButton
+              variant="contained"
+              onClick={() => verifyOTP()}
+              loadingPosition="start"
+              startIcon={<Verified />}
+              disabled={loading}
+              loading={loading}
+              sx={{ ...buttonTheme }}
+            >
+              {loading ? "Verifying" : "Verify OTP"}
+            </LoadingButton>
+          </>
+        )}
+      </DialogActions>
     </Dialog>
   );
 };

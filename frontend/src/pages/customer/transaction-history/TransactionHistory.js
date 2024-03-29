@@ -13,13 +13,11 @@ const TransactionHistory = () => {
   const formatData = useCallback((data) => {
     const formattedData = data?.map(item => {
       return {
+        ...item,
         amount: `$ ${item.amount}`,
-        created_at: dayjs(item.created_at).format('DD/MM/YYYY HH:mm:ss'), // Formatting date with dayjs
-        from_acc: item.from_acc,
-        id: item.id,
-        status: item.status.charAt(0) + item.status.slice(1).toLowerCase(), // Capitalizing the first letter
-        to_acc: item.to_acc,
-        type: item.type.charAt(0) + item.type.slice(1).toLowerCase() // Capitalizing the first letter
+        created_at: dayjs(item.created_at).format('MM/DD/YYYY HH:mm:ss'), // Formatting date with dayjs
+        status: item?.status.charAt(0).toUpperCase() + item?.status.slice(1).toLowerCase(),
+        type: item?.type.charAt(0) + item?.type.slice(1).toLowerCase() // Capitalizing the first letter
       };
     });
     setData(formattedData);

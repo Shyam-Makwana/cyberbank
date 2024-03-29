@@ -113,17 +113,6 @@ const Table = (props) => {
           flexWrap: "wrap",
         }}
       >
-        {/* <Tooltip arrow title='Refresh Data'>
-                    <span>
-                        <IconButton
-                            disabled={loading}
-                            onClick={() => setReFetch((prev) => !prev)}
-                            sx={{ color: theme.mainColor }}
-                        >
-                            <Refresh />
-                        </IconButton>
-                    </span>
-                </Tooltip> */}
         <Button
           disabled={
             table.getPrePaginationRowModel().rows.length === 0 || actionLoading

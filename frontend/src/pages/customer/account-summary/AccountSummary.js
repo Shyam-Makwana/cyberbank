@@ -57,12 +57,11 @@ const AccountSummary = () => {
   const addAccount = useCallback(async (account_type) => {
     setActionLoading(true);
     try {
-      const response = await axios.post(`${process.env.REACT_APP_BASE_API_URL}/customer/account-summary/add-account`, { account_type },
+      await axios.post(`${process.env.REACT_APP_BASE_API_URL}/customer/account-summary/add-account`, { account_type },
         {
           headers: { Authorization: `Bearer ${token}` }
         }
       );
-      setData(response.data.data);
       notifySuccess("Account added successfully!")
       setReFetch(!reFetch);
     } catch (error) {
@@ -74,12 +73,11 @@ const AccountSummary = () => {
   const deleteAccount = useCallback(async (account_no) => {
     setActionLoading(true);
     try {
-      const response = await axios.post(`${process.env.REACT_APP_BASE_API_URL}/customer/account-summary/delete-account`, { account_no },
+      await axios.post(`${process.env.REACT_APP_BASE_API_URL}/customer/account-summary/delete-account`, { account_no },
         {
           headers: { Authorization: `Bearer ${token}` }
         }
       );
-      setData(response.data.data);
       notifySuccess("Account deleted successfully!")
       setReFetch(!reFetch);
     } catch (error) {
@@ -104,7 +102,8 @@ const AccountSummary = () => {
       setLoading(false);
     }
     getData();
-  }, [formatData, reFetch, token])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reFetch, token])
 
   return (
     <>
