@@ -1,6 +1,6 @@
 import { createContext, useState, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import axiosInstance from '../api/axios';
+import axios from 'axios';
 
 const AuthContext = createContext();
 
@@ -13,7 +13,11 @@ export const AuthProvider = ({ children }) => {
   const navigate = useNavigate();
 
   const getUserData = useCallback(async (token) => {
-    const response = await axiosInstance.get('/customer/user-info/get-data');
+    const response = await axios.get(`${process.env.REACT_APP_BASE_API_URL}/customer/user-info/get-data`,
+      {
+        headers: { Authorization: `Bearer ${token}` }
+      }
+    );
     const responseData = response.data?.data;
     return responseData;
   }, []);
