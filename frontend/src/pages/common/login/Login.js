@@ -9,7 +9,7 @@ import ReCAPTCHA from "react-google-recaptcha";
 import { useTheme } from '@mui/material/styles';
 import { notifyError } from "../../../components/common/toast/ToastFunc";
 import LoginImage from "../../../assests/images/login.png";
-import OTPDialog from '../../../components/common/otp-input/OTPDialog';
+// import OTPDialog from '../../../components/common/otp-input/OTPDialog';
 
 const Login = () => {
 
@@ -23,7 +23,7 @@ const Login = () => {
         password: '',
         show_password: false,
     });
-    const [showOTPDialog, setShowOTPDialog] = useState(false);
+    // const [showOTPDialog, setShowOTPDialog] = useState(false);
 
     const captchaRef = useRef(null);
 
@@ -97,7 +97,7 @@ const Login = () => {
     return (
         <>
 
-            {showOTPDialog && <OTPDialog onVerified={handleSubmit} showOTPDialog={showOTPDialog} setShowOTPDialog={setShowOTPDialog} otpSource={"Login"} />}
+            {/* {showOTPDialog && <OTPDialog onVerified={handleSubmit} showOTPDialog={showOTPDialog} setShowOTPDialog={setShowOTPDialog} userId={formData.user_id} otpSource={"Login"} />} */}
             <Grid container spacing={2} sx={{ alignItems: 'center', justifyContent: 'center', height: 'calc(100vh - 65px)' }}>
                 <Grid item xs={12} md={4} lg={4}>
                     <Box
@@ -197,7 +197,7 @@ const Login = () => {
                             </Grid>
                             <Grid item xs={12}>
                                 <LoadingButton
-                                    onClick={() => setShowOTPDialog(true)}
+                                    onClick={() => handleSubmit()}
                                     loading={loading}
                                     loadingPosition="start"
                                     startIcon={<LoginIcon />}

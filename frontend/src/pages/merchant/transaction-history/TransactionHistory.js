@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Box } from "@mui/material";
-import axios from "axios";
+import axiosInstance from '../../../api/axios';
 import dayjs from 'dayjs';
 import Table from "./Table";
 import { notifyError } from "../../../components/common/toast/ToastFunc";
@@ -29,9 +29,7 @@ const TransactionHistory = () => {
       setData([]);
       setLoading(true);
       try {
-        const response = await axios.get(
-          `${process.env.REACT_APP_BASE_API_URL}/transaction/get-all`
-        );
+        const response = await axiosInstance.get('/transaction/get-all');
         formatData(response.data);
       } catch (error) {
         console.error(error);
