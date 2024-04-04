@@ -28,7 +28,6 @@ const OTPDialog = (props) => {
     setLoading(true);
     try {
       const response = await axiosInstance.post('/auth/generate-otp', {
-        "user_id": "dbe01a0d28244883ad1e7927a25e34f1",
         "otp_source": otpSource,
       });
       if (response.data.success) {
@@ -47,7 +46,6 @@ const OTPDialog = (props) => {
     setLoading(true);
     try {
       const response = await axiosInstance.post('/auth/verify-otp', {
-        "user_id": "dbe01a0d28244883ad1e7927a25e34f1",
         "otp": otp,
         "otp_source": otpSource,
       });

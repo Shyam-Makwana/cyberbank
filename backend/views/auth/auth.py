@@ -92,7 +92,7 @@ def login():
 @auth.route("/generate-otp", methods=["POST"])
 def generate_otp():
     data = request.get_json()
-    user_id, otp_source = uuid.UUID(data.get("user_id")), OtpSource(data.get("otp_source").upper())
+    user_id, otp_source = uuid.UUID(g.user_id), OtpSource(data.get("otp_source").upper())
 
     session = get_session()
     res = session.execute(select(User).where(User.id == user_id)).all()
@@ -116,7 +116,7 @@ def generate_otp():
 @auth.route("/verify-otp", methods=["POST"])
 def verify_otp():
     data = request.get_json()
-    user_id, otp_source = uuid.UUID(data.get("user_id")), OtpSource(data.get("otp_source").upper())
+    user_id, otp_source = uuid.UUID(g.user_id), OtpSource(data.get("otp_source").upper())
     req_otp = data.get("otp")
     session = get_session()
     res = session.execute(select(OTP).where(and_(OTP.user_id == user_id, OTP.otp_source == otp_source, OTP.deleted == None))).all()

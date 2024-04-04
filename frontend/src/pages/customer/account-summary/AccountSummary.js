@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import useAuth from '../../../hooks/useAuth';
-import axios from "axios";
+import axiosInstance from '../../../api/axios';
 import { Box, Card, Tab, Tabs, Typography } from '@mui/material';
 import { TabContext, TabPanel } from '@mui/lab';
 import { useTheme } from '@mui/material/styles';
@@ -57,27 +57,19 @@ const AccountSummary = () => {
   const addAccount = useCallback(async (account_type) => {
     setActionLoading(true);
     try {
-      await axios.post(`${process.env.REACT_APP_BASE_API_URL}/customer/account-summary/add-account`, { account_type },
-        {
-          headers: { Authorization: `Bearer ${token}` }
-        }
-      );
+      await axiosInstance.post('/customer/account-summary/add-account', { account_type });
       notifySuccess("Account added successfully!")
       setReFetch(!reFetch);
     } catch (error) {
       notifyError("Something went wrong!")
     }
     setActionLoading(false);
-  }, [reFetch, token]);
+  }, [reFetch]);
 
   const deleteAccount = useCallback(async (account_no) => {
     setActionLoading(true);
     try {
-      await axios.post(`${process.env.REACT_APP_BASE_API_URL}/customer/account-summary/delete-account`, { account_no },
-        {
-          headers: { Authorization: `Bearer ${token}` }
-        }
-      );
+      await axiosInstance.post('/customer/account-summary/delete-account', { account_no });
       notifySuccess("Account deleted successfully!")
       setReFetch(!reFetch);
     } catch (error) {
@@ -85,16 +77,14 @@ const AccountSummary = () => {
       notifyError("Something went wrong!")
     }
     setActionLoading(false);
-  }, [reFetch, token]);
+  }, [reFetch]);
 
   useEffect(() => {
     const getData = async () => {
       setLoading(true);
       setData(null);
       try {
-        const response = await axios.get(`${process.env.REACT_APP_BASE_API_URL}/customer/account-summary/get-data`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        const response = await axiosInstance.get('/customer/account-summary/get-data');
         formatData(response.data.data);
       } catch (error) {
         console.error(error);
@@ -102,7 +92,7 @@ const AccountSummary = () => {
       setLoading(false);
     }
     getData();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reFetch, token])
 
   return (

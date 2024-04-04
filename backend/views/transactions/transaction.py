@@ -12,9 +12,12 @@ transactions = Blueprint("transactions", __name__)
 @transactions.route("/get-all", methods=["GET"])
 def get_all():
     # TODO(ismail): add pagination, along with user_id check
-    session = get_session()
-    data = session.query(Transaction).filter(Transaction.status == TransactionStatus.REVIEW).order_by(Transaction.created_at.desc()).all()
-    return jsonify(data)
+    try:
+        session = get_session()
+        data = session.query(Transaction).filter(Transaction.status == TransactionStatus.REVIEW).order_by(Transaction.created_at.desc()).all()
+        return jsonify(data)
+    except Exception as e:
+        print("error occurred", e)
 
 
 @transactions.route("/create-transaction", methods=["POST"])
