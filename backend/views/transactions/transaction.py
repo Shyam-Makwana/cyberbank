@@ -22,6 +22,7 @@ def get_all():
         user = user_resp[0]._asdict()["User"]
         query_status = request.args.get('status')
         is_payment = request.args.get('is_payment')
+        is_payment = is_payment == "True"
         print("processing user", user, user.role)
         if user.role == Role.ADMIN:
             print("inside admin", user_id)
@@ -33,15 +34,17 @@ def get_all():
                         order_by(Transaction.created_at.desc())).all()
                     data = [row._asdict()["Transaction"] for row in data]
                 else: 
-                    data = session.query(Transaction).order_by(Transaction.created_at.desc()).all()
+                    data = session.execute(select(Transaction).where(Transaction.type != TransactionType.PAYMENT).
+                        order_by(Transaction.created_at.desc())).all()
+                    data = [row._asdict()["Transaction"] for row in data]
             else:
                 tran_status = TransactionStatus(query_status.upper())
                 if is_payment:
-                    data = session.execute(select(Transaction).where(and_(Transaction.status == tran_status, Transaction.type == TransactionType.PAYMENT).
-                                                                     order_by(Transaction.created_at.desc()))).all()
+                    data = session.execute(select(Transaction).where(and_(Transaction.status == tran_status, Transaction.type == TransactionType.PAYMENT)).
+                                                                     order_by(Transaction.created_at.desc())).all()
                 else:
-                    data = session.execute(select(Transaction).where(Transaction.status == tran_status).
-                                           order_by(Transaction.created_at.desc())).all()
+                    data = session.execute(select(Transaction).where(and_(Transaction.status == tran_status, Transaction.type != TransactionType.PAYMENT)).
+                                                                     order_by(Transaction.created_at.desc())).all()
                 data = [row._asdict()["Transaction"] for row in data]
             return jsonify(data)
         elif user.role == Role.EMPLOYEE:
