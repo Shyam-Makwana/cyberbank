@@ -60,6 +60,7 @@ class User(Base):
     mobile_no: Mapped[str] = mapped_column(String(12), unique=True)
     dob: Mapped[datetime.date] = mapped_column(Date)
     created_at: Mapped[datetime.time] = mapped_column(DateTime, default=datetime.datetime.utcnow)
+    deleted_at: Mapped[datetime.time] = mapped_column(DateTime, nullable=True)
 
     def __repr__(self) -> str:
         return f"User (id={self.id})"
@@ -91,6 +92,7 @@ class Account(Base):
     type: Mapped[AccountType]
     balance: Mapped[float] = mapped_column(Double)
     created_at: Mapped[datetime.time] = mapped_column(DateTime, default=datetime.datetime.utcnow)
+    deleted_at: Mapped[datetime.time] = mapped_column(DateTime, nullable=True)
     __table_args__ = (UniqueConstraint('user_id', 'type', name='user_id_type_unique_index'),)
     
     def __repr__(self) -> str:
@@ -114,6 +116,7 @@ class Transaction(Base):
     amount: Mapped[float] = mapped_column(Double)
     status: Mapped[TransactionStatus]
     created_at: Mapped[datetime.time] = mapped_column(DateTime, default=datetime.datetime.utcnow)
+    deleted_at: Mapped[datetime.time] = mapped_column(DateTime, nullable=True)
 
     def __repr__(self) -> str:
         return f"Transaction (id={self.id}, from_acc={self.from_acc}, to_acc={self.to_acc}, amount={self.amount}, status={self.status}, type={self.type})"

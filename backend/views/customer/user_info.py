@@ -9,21 +9,33 @@ user_info = Blueprint("user_info", __name__)
 @user_info.route("/get-data", methods=["GET"])
 def get_data():
     session = get_session()
-    current_user = session.query(User).get(UUID(g.user_id))
-    data = {
-        "user_id": current_user.id,
-        "email_id": current_user.email_id,
-        "first_name": current_user.first_name,
-        "last_name": current_user.last_name,
-        "role": current_user.role.lower(),
-        "dob": current_user.dob,
-        "mobile_no": current_user.mobile_no,
-        "address": current_user.address,
-        "city": current_user.city,
-        "state": current_user.state,
-        "zip_code": current_user.zip_code,
-    }
-    return {"data": data}
+    try:
+        current_user = session.query(User).filter(
+        User.id == UUID(g.user_id),
+        User.deleted_at.is_(None)).first()
+        if current_user is None:
+            return {"data": "No Such User Exists"}
+
+        data = {
+            "user_id": current_user.id,
+            "email_id": current_user.email_id,
+            "first_name": current_user.first_name,
+            "last_name": current_user.last_name,
+            "role": current_user.role.lower(),
+            "dob": current_user.dob,
+            "mobile_no": current_user.mobile_no,
+            "address": current_user.address,
+            "city": current_user.city,
+            "state": current_user.state,
+            "zip_code": current_user.zip_code,
+        }
+        return {"data": data}
+    except Exception as e:
+        session.rollback()
+        raise e
+    finally:
+        session.close()    
+        
 
 @user_info.route("/update-profile", methods=["POST"])
 def update_data():
