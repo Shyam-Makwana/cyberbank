@@ -85,7 +85,7 @@ def create_transaction():
             print("not possible, credit & debit belongs to same account", from_acc, to_acc)
             return jsonify({"message": "error"})
         if transaction_type == TransactionType.TRANSFER and from_acc == to_acc:
-            print("not possible, internal should be for different accounts", from_acc, to_acc)
+            print("not possible, transfer should be for different accounts", from_acc, to_acc)
             return jsonify({"message": "error"})
         transaction = Transaction(from_acc=from_acc, to_acc=to_acc, type=transaction_type, amount=amount, status=status)
         session = get_session()
