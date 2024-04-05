@@ -44,6 +44,14 @@ def get_all():
                                            order_by(Transaction.created_at.desc())).all()
                 data = [row._asdict()["Transaction"] for row in data]
             return jsonify(data)
+        elif user.role == Role.EMPLOYEE:
+            data = session.execute(select(Transaction).where(and_(Transaction.status == TransactionStatus.REVIEW, Transaction.amount <= float(10000)))).all()
+            data = [row._asdict()["Transaction"] for row in data]
+            return jsonify(data), 200
+        elif user.role == Role.MANAGER:
+            data = session.execute(select(Transaction).where(and_(Transaction.status == TransactionStatus.REVIEW, Transaction.amount > float(10000)))).all()
+            data = [row._asdict()["Transaction"] for row in data]
+            return jsonify(data), 200
         data = {}
         acc_resp = session.execute(select(Account).where(Account.user_id == user_id)).all()
         if len(acc_resp) == 0:
@@ -56,12 +64,6 @@ def get_all():
                                    order_by(Transaction.created_at.desc())).all()
             data = [row._asdict()["Transaction"] for row in data]
             return jsonify(data)
-        elif user.role == Role.EMPLOYEE:
-            data = session.execute(select(Transaction).where(and_(Transaction.status == TransactionStatus.REVIEW, Transaction.amount <= float(10000)))).all()
-            data = [row._asdict()["Transaction"] for row in data]
-        elif user.role == Role.MANAGER:
-            data = session.execute(select(Transaction).where(and_(Transaction.status == TransactionStatus.REVIEW, Transaction.amount > float(10000)))).all()
-            data = [row._asdict()["Transaction"] for row in data]
 
         return jsonify(data), 200
     except Exception as e:
@@ -82,8 +84,8 @@ def create_transaction():
         if transaction_type in [TransactionType.CREDIT, TransactionType.DEBIT] and from_acc != to_acc:
             print("not possible, credit & debit belongs to same account", from_acc, to_acc)
             return jsonify({"message": "error"})
-        if transaction_type == TransactionType.INTERNAL and from_acc == to_acc:
-            print("not possible, internal should be for different accounts", from_acc, to_acc)
+        if transaction_type == TransactionType.TRANSFER and from_acc == to_acc:
+            print("not possible, transfer should be for different accounts", from_acc, to_acc)
             return jsonify({"message": "error"})
         transaction = Transaction(from_acc=from_acc, to_acc=to_acc, type=transaction_type, amount=amount, status=status)
         session = get_session()
