@@ -1,0 +1,27 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap");
+
+.container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+  color: #333; /* Dark text color for readability */
+  background-color: #f8f6fd; /* Light background for contrast */
+  min-height: 100vh;
+  font-family: "Inter", sans-serif;
+}
+
+.heading {
+  color: #990000; /* Main theme color */
+  margin-bottom: 1rem;
+}
+
+.paragraph {
+  color: #333; /* Dark text color for readability */
+  margin-bottom: 1rem;
+  max-width: 600px; /* Optimal reading width */
+  text-align: justify;
+}
+
+/* You can add more styling as needed */
