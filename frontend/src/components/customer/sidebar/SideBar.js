@@ -7,7 +7,7 @@ import { Sidebar, Menu, MenuItem } from 'react-pro-sidebar';
 import AccountSummary from '../../../pages/customer/account-summary/AccountSummary';
 import Profile from '../../../pages/customer/profile/Profile';
 import DebitCredit from '../../../pages/customer/debit-credit/DebitCredit';
-import FundTransfer from '../../../pages/customer/fund-transfer/FundTransfer';
+import FundTransfer from '../../../pages/customer/transfer-payment/TransferPayment';
 import TransactionHistory from '../../../pages/customer/transaction-history/TransactionHistory';
 import AccountAccess from '../../../pages/customer/account-access/AccountAccess';
 
@@ -18,7 +18,7 @@ const SideBar = () => {
     const [collapsed, setCollapsed] = useState(false);
     const [activeComponent, setActiveComponent] = useState('Account Summary');
 
-    const menus = ['Account Summary', 'Profile', 'Debit Credit', 'Fund Transfer', 'Transaction History', 'Account Access'];
+    const menus = ['Account Summary', 'Profile', 'Debit/Credit', 'Transfer/Payment', 'Transaction History', 'Account Access'];
     const theme = useTheme();
 
     const renderActiveComponent = () => {
@@ -27,9 +27,9 @@ const SideBar = () => {
                 return <AccountSummary />;
             case 'Profile':
                 return <Profile />;
-            case 'Debit Credit':
+            case 'Debit/Credit':
                 return <DebitCredit />;
-            case 'Fund Transfer':
+            case 'Transfer/Payment':
                 return <FundTransfer />;
             case 'Transaction History':
                 return <TransactionHistory />;
@@ -47,9 +47,9 @@ const SideBar = () => {
                     return <AccountBalanceWallet />;
                 case 'Profile':
                     return <AccountCircle />;
-                case 'Debit Credit':
+                case 'Debit/Credit':
                     return <Compress />;
-                case 'Fund Transfer':
+                case 'Transfer/Payment':
                     return <CurrencyExchange />;
                 case 'Transaction History':
                     return <RequestQuote />;

@@ -13,15 +13,15 @@ const columnHelper = createMRTColumnHelper();
 const columns = [
     columnHelper.accessor("id", {
         header: "Transaction ID",
-        size: 250,
+        size: 150,
     }),
     columnHelper.accessor("from_acc", {
         header: "From Acc",
-        size: 250,
+        size: 150,
     }),
     columnHelper.accessor("to_acc", {
         header: "To Acc",
-        size: 250,
+        size: 150,
     }),
     columnHelper.accessor("status", {
         header: "Status",
@@ -42,7 +42,7 @@ const columns = [
 ];
 
 const Table = (props) => {
-    const { data, loading, actionLoading, setReFetch, transactionType, setTransactionType, approveTransaction, rejectTransaction } = props;
+    const { data, loading, setReFetch, transactionType, setTransactionType } = props;
 
     const theme = useTheme();
 
@@ -79,7 +79,7 @@ const Table = (props) => {
     }), [theme.mainColor]);
 
     const types = useMemo(() => {
-        return ['Review', 'Success', 'Reject', 'All'];
+        return ['All', 'Review', 'Success', 'Reject'];
     }, []);
 
     const handleExportRows = (rows) => {
@@ -108,7 +108,7 @@ const Table = (props) => {
     const table = useMaterialReactTable({
         columns,
         data,
-        state: { showLoadingOverlay: actionLoading, isLoading: loading },
+        state: { isLoading: loading },
         muiCircularProgressProps: {
             color: "primary",
             thickness: 5,
@@ -120,7 +120,6 @@ const Table = (props) => {
         },
         enableFullScreenToggle: false,
         paginationDisplayMode: "pages",
-        enableEditing: transactionType === "Review",
         enableRowSelection: true,
         muiPaginationProps: {
             rowsPerPageOptions: [5, 10, 15, 20, 30],
@@ -137,16 +136,6 @@ const Table = (props) => {
                 fontWeight: row.getIsSelected() ? "bold" : "normal",
             },
         }),
-        renderRowActions: ({ row, table }) => (
-            <Box sx={{ display: "flex", gap: "1rem" }}>
-                <Tooltip title='Approve Transaction' placement="left">
-                    <Button onClick={() => approveTransaction(row.original.id)} sx={{ color: theme.mainColor }}>Approve</Button>
-                </Tooltip>
-                <Tooltip title='Reject Transaction' placement="top">
-                    <Button onClick={() => rejectTransaction(row.original.id)} sx={{ color: theme.mainColor }}>Reject</Button>
-                </Tooltip>
-            </Box>
-        ),
 
         renderTopToolbarCustomActions: ({ table }) => (
             <Box
@@ -161,7 +150,7 @@ const Table = (props) => {
                 <Tooltip arrow title='Refresh Data'>
                     <span>
                         <IconButton
-                            disabled={loading || actionLoading}
+                            disabled={loading}
                             onClick={() => setReFetch((prev) => !prev)}
                             sx={{ color: theme.mainColor }}
                         >
@@ -176,7 +165,7 @@ const Table = (props) => {
                         name="transactionType"
                         value={transactionType}
                         onChange={(event) => setTransactionType(event.target.value)}
-                        disabled={loading || actionLoading}
+                        disabled={loading}
                     >
                         {types.map((type, index) => (
                             <MenuItem key={index} value={type}>{type}</MenuItem>
@@ -184,9 +173,7 @@ const Table = (props) => {
                     </Select>
                 </FormControl>
                 <Button
-                    disabled={
-                        table.getPrePaginationRowModel().rows.length === 0 || loading || actionLoading
-                    }
+                    disabled={table.getPrePaginationRowModel().rows.length === 0 || loading}
                     onClick={() => handleExportRows(table.getPrePaginationRowModel().rows)}
                     startIcon={<FileDownloadIcon />}
                     variant='outlined'
@@ -195,9 +182,7 @@ const Table = (props) => {
                     Export All
                 </Button>
                 <Button
-                    disabled={
-                        (!table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()) || loading || actionLoading
-                    }
+                    disabled={(!table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()) || loading}
                     onClick={() => handleExportRows(table.getSelectedRowModel().rows)}
                     startIcon={<FileDownloadIcon />}
                     variant='outlined'

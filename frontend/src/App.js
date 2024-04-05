@@ -3,7 +3,9 @@ import { Route, Routes } from 'react-router-dom';
 import { Box } from '@mui/material';
 import useAuth from './hooks/useAuth';
 import CustomerSidebar from './components/customer/sidebar/SideBar';
-import MerchantSidebar from './components/merchant/sidebar/SideBar';
+import MerchantSidebar from './components/customer/sidebar/SideBar';
+import EmployeeSidebar from './components/employee/sidebar/SideBar';
+import ManagerSidebar from './components/manager/sidebar/SideBar';
 import AdminSidebar from './components/admin/sidebar/SideBar';
 import Navbar from './components/common/navbar/Navbar';
 import Home from './pages/common/home/Home';
@@ -25,6 +27,10 @@ const App = () => {
         return <CustomerSidebar />;
       case 'merchant':
         return <MerchantSidebar />;
+      case 'employee':
+        return <EmployeeSidebar />;
+      case 'manager':
+        return <ManagerSidebar />;
       case 'admin':
         return <AdminSidebar />;
       default:

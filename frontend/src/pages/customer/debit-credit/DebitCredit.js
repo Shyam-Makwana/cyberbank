@@ -63,7 +63,7 @@ const DebitCredit = () => {
 
   const isTransactionValid = transactionType === 'debit' ? (parseFloat(account["amount"]) <= parseFloat(currentBalance) && parseFloat(account["amount"]) > 0) : parseFloat(account["amount"]) > 0;
 
-  const debitCreditFunds = useCallback(async () => {
+  const submitTransaction = useCallback(async () => {
     setTransferLoading(true);
     try {
       await axiosInstance.post('/transaction/create-transaction',
@@ -124,7 +124,7 @@ const DebitCredit = () => {
 
   return (
     <>
-      {showOTPDialog && <OTPDialog onVerified={debitCreditFunds} showOTPDialog={showOTPDialog} setShowOTPDialog={setShowOTPDialog} otpSource={"Transaction"} />}
+      {showOTPDialog && <OTPDialog onVerified={submitTransaction} showOTPDialog={showOTPDialog} setShowOTPDialog={setShowOTPDialog} otpSource={"Transaction"} />}
       {loading && <Box mt={5}><Loading /></Box>}
       {data &&
         <Card sx={{ p: 3, mt: 5, borderRadius: "7px", maxWidth: 350, display: "flex", flexDirection: "column", alignItems: "center" }}>
