@@ -66,13 +66,11 @@ def get_all():
     try:
         user_id = UUID(g.user_id)
         role_type = request.args.get('type')
-        print("processing user", user_id)
         if role_type is None or role_type == "":
             return jsonify({"message": "no role type"}), 400
 
         session = get_session()
         current_user = session.query(User).filter(User.id == user_id, User.deleted_at.is_(None)).first()
-        print("current user found", current_user)
         if current_user is None:
             return jsonify({"message", "no user found"}), 404
         if current_user.role != Role.ADMIN:
