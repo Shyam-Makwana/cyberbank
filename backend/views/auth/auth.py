@@ -62,7 +62,9 @@ def login():
     data = request.get_json()
     user_id = UUID(data['user_id'])
     password = data['password']
-    current_user = session.query(User).get(user_id)
+    current_user = session.query(User).filter(
+    User.id == user_id,
+    User.deleted_at.is_(None)).first()
     if current_user is None:
         response = {
             "success": False
