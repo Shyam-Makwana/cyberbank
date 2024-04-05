@@ -1,0 +1,87 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap");
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: rgb(248, 246, 253);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  font-family: "Inter", sans-serif;
+}
+
+/* Contact.js */
+.form {
+  width: 100%;
+  max-width: 500px; /* Increased width of the form */
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2rem; /* Add padding inside the form */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 15px; /* Rounded corners for the form container */
+  background: #fff; /* Optional: for a white form background */
+}
+
+.form > h1 {
+  text-align: center;
+  color: #990000; /* Main theme color for heading */
+  margin-bottom: 1rem;
+}
+
+.form > label {
+  color: #990000; /* Main theme color for labels */
+  font-weight: bold;
+  margin-bottom: .5rem;
+}
+
+.form > input,
+.form > textarea {
+  padding: 15px; /* Slightly more padding for a larger form field */
+  border-radius: 15px; /* Rounder edges for input and textarea */
+  margin-bottom: 1rem;
+  border: 2px solid #990000; /* Main theme color for border */
+  font-size: 1rem;
+}
+
+.form > input:focus,
+.form > textarea:focus {
+  border-color: #cc0000;
+  outline: none;
+}
+
+.form > textarea {
+  height: 150px; /* Adjust the height of the textarea if needed */
+}
+
+.form > button {
+  padding: 15px 20px; /* Slightly more padding for a bigger button */
+  border-radius: 15px; /* Rounder edges for the button */
+  border: none;
+  background-color: #990000;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  font-weight: 500;
+  font-size: 1rem;
+  margin-top: 1rem;
+}
+
+.form > button:hover {
+  background-color: #cc0000;
+}
+
+.submissionStatus {
+  padding: 1rem;
+  margin-top: 1rem;
+  text-align: center;
+  color: #990000; /* Or any color you prefer */
+  background-color: #e7e7e7; /* Light grey background for visibility */
+  border-radius: 5px;
+}
