@@ -8,9 +8,10 @@ import { notifySuccess, notifyError } from "../../../components/common/toast/Toa
 import Loading from '../../../components/common/loading/Loading';
 import OTPDialog from '../../../components/common/otp-input/OTPDialog';
 
-const FundTransfer = () => {
+const TransferPayment = () => {
 
   const [account, setAccount] = useState({ type: '', no: '', amount: 0 });
+  const [transactionType, setTransactionType] = useState('transfer');
   const [toAcc, setToAcc] = useState('');
   const [memo, setMemo] = useState('');
   const [data, setData] = useState(null);
@@ -59,7 +60,7 @@ const FundTransfer = () => {
 
   const isTransactionValid = parseFloat(account["amount"]) <= parseFloat(currentBalance) && parseFloat(account["amount"]) > 0;
 
-  const transferFunds = useCallback(async () => {
+  const submitTransaction = useCallback(async () => {
     setTransferLoading(true);
     try {
       await axiosInstance.post('/transaction/create-transaction',
@@ -67,7 +68,7 @@ const FundTransfer = () => {
           "from_acc": account["no"],
           "to_acc": toAcc,
           "amount": parseFloat(account["amount"]),
-          "type": "Internal"
+          "type": transactionType
         }
       );
       notifySuccess("Transaction in review. Please wait for approval.");
@@ -78,7 +79,7 @@ const FundTransfer = () => {
       notifyError("Failed to process the transaction.");
     }
     setTransferLoading(false);
-  }, [account, reFetch, toAcc]);
+  }, [account, reFetch, toAcc, transactionType]);
 
   const formatData = useCallback((inputData) => {
     const convertedData = {
@@ -120,11 +121,11 @@ const FundTransfer = () => {
 
   return (
     <>
-      {showOTPDialog && <OTPDialog onVerified={transferFunds} showOTPDialog={showOTPDialog} setShowOTPDialog={setShowOTPDialog} otpSource={"Transaction"} />}
+      {showOTPDialog && <OTPDialog onVerified={submitTransaction} showOTPDialog={showOTPDialog} setShowOTPDialog={setShowOTPDialog} otpSource={"Transaction"} />}
       {loading && <Box mt={5}><Loading /></Box>}
       {data &&
         <Card sx={{ p: 3, mt: 5, borderRadius: "7px", maxWidth: 350, display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <Typography align="center" variant="h5" sx={{ mb: 3 }}>Fund Transfer</Typography>
+          <Typography align="center" variant="h5" sx={{ mb: 3 }}>Fund Transfer or Payment</Typography>
           <Grid container spacing={2}>
             <Grid item xs={12}>
               <FormControl fullWidth>
@@ -164,7 +165,19 @@ const FundTransfer = () => {
             <Grid item xs={12} my={1}>
               <Typography>Current Balance: $ {parseFloat(currentBalance).toFixed(2)}</Typography>
             </Grid>
-            {/* Transaction Type Selection */}
+            <Grid item xs={12}>
+              <FormControl fullWidth>
+                <InputLabel>Transaction Type</InputLabel>
+                <Select
+                  value={transactionType}
+                  onChange={(e) => setTransactionType(e.target.value)}
+                  label="Transaction Type"
+                >
+                  <MenuItem value="transfer">Transfer</MenuItem>
+                  <MenuItem value="payment">Payment</MenuItem>
+                </Select>
+              </FormControl>
+            </Grid>
             <Grid item xs={12}>
               <TextField
                 fullWidth
@@ -211,7 +224,7 @@ const FundTransfer = () => {
               loading={transferLoading}
               sx={{ ...buttonTheme }}
             >
-              Transfer
+              {transactionType.charAt(0).toUpperCase() + transactionType.slice(1)}
             </LoadingButton>
           </Box>
         </Card >
@@ -220,4 +233,4 @@ const FundTransfer = () => {
   );
 };
 
-export default FundTransfer;
+export default TransferPayment;

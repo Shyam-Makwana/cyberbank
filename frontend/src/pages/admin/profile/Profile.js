@@ -1,9 +1,3 @@
-import React from 'react'
-
-const Profile = () => {
-  return (
-    <div>Profile</div>
-  )
-}
+import Profile from "../../employee/profile/Profile";
 
 export default Profile;

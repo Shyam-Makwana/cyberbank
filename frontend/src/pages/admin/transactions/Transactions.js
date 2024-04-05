@@ -3,14 +3,13 @@ import { Box } from "@mui/material";
 import axiosInstance from "../../../api/axios";
 import dayjs from 'dayjs';
 import Table from "./Table";
-import { notifySuccess, notifyError } from "../../../components/common/toast/ToastFunc";
+import { notifyError } from "../../../components/common/toast/ToastFunc";
 
 const Transactions = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [reFetch, setReFetch] = useState(false);
-  const [actionLoading, setActionLoading] = useState(false);
-  const [transactionType, setTransactionType] = useState("Review");
+  const [transactionType, setTransactionType] = useState("All");
 
   const formatData = useCallback((data) => {
     const formattedData = data.map(item => {
@@ -25,32 +24,6 @@ const Transactions = () => {
     setData(formattedData);
   }, []);
 
-  const approveTransaction = useCallback(async (transaction_id) => {
-    setActionLoading(true);
-    try {
-      await axiosInstance.post('/transaction/approve-transaction', { transaction_id });
-      notifySuccess("Transaction approved successfully!");
-      setReFetch(!reFetch);
-    } catch (error) {
-      console.error(error);
-      notifyError("Something went wrong!");
-    }
-    setActionLoading(false);
-  }, [reFetch]);
-
-  const rejectTransaction = useCallback(async (transaction_id) => {
-    setActionLoading(true);
-    try {
-      axiosInstance.post('/transaction/reject-transaction', { transaction_id });
-      notifySuccess("Transaction Rejected successfully!");
-      setReFetch(!reFetch);
-    } catch (error) {
-      console.error(error);
-      notifyError("Something went wrong!");
-    }
-    setActionLoading(false);
-  }, [reFetch]);
-
   useEffect(() => {
     const getData = async () => {
       setData([]);
@@ -58,7 +31,8 @@ const Transactions = () => {
       try {
         const response = await axiosInstance.get('/transaction/get-all', {
           params: {
-            type: transactionType
+            status: transactionType,
+            is_payment: false
           }
         });
         formatData(response.data);
@@ -79,12 +53,9 @@ const Transactions = () => {
         data={data}
         setData={setData}
         loading={loading}
-        actionLoading={actionLoading}
         setReFetch={setReFetch}
         transactionType={transactionType}
         setTransactionType={setTransactionType}
-        approveTransaction={approveTransaction}
-        rejectTransaction={rejectTransaction}
       />
     </Box>
   );

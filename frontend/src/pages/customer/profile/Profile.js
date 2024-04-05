@@ -5,7 +5,7 @@ import { Box, Card, Typography, InputBase, Button, Grid, FormControl, InputLabel
 import { LoadingButton } from '@mui/lab';
 import { styled } from '@mui/material/styles';
 import { useTheme } from '@mui/material/styles';
-import { Save, Edit, Close, CheckCircle, Cancel } from '@mui/icons-material';
+import { Save, Edit, Close, CheckCircle, Cancel, Delete } from '@mui/icons-material';
 import Loading from '../../../components/common/loading/Loading';
 import { notifySuccess, notifyError } from "../../../components/common/toast/ToastFunc";
 import usStatesList from '../../../assests/data/usStatesList';
@@ -31,13 +31,15 @@ const BootstrapInput = styled(InputBase)(({ theme }) => ({
   },
 }));
 
-const Profile = () => {
+const Profile = (props) => {
+
+  const { externalUser } = props;
 
   const [originalData, setOriginalData] = useState(null);
   const [editData, setEditData] = useState(null);
   const [editMode, setEditMode] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [editLoading, setEditLoading] = useState(false);
+  const [crudLoading, setCrudLoading] = useState(false);
   const [reFetch, setReFetch] = useState(false);
 
   const theme = useTheme();
@@ -51,18 +53,18 @@ const Profile = () => {
     }
   }, [theme.mainColor]);
 
-  const handleEditClick = () => {
+  const handleEdit = () => {
     setEditData(prev => ({ ...prev, password: '' }))
     setEditMode(true);
   };
 
-  const handleCancelClick = () => {
+  const handleCancel = () => {
     setEditMode(false);
     setEditData(originalData); // Reset changes
   };
 
-  const handleSaveClick = async () => {
-    setEditLoading(true);
+  const handleSave = async () => {
+    setCrudLoading(true);
     try {
       // Simulate API call
       const response = await axiosInstance.post('/customer/user-info/update-profile', editData);
@@ -78,7 +80,27 @@ const Profile = () => {
       console.error('Error updating profile:', error);
       notifyError('Failed to update profile');
     } finally {
-      setEditLoading(false);
+      setCrudLoading(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    setCrudLoading(true);
+    try {
+      // Simulate API call
+      // const response = await axiosInstance.post('/customer/user-info/update-profile', editData);
+      const response = await new Promise(resolve => setTimeout(resolve, 3000));
+      if (response.data.message) {
+        notifySuccess('Request in process');
+      }
+      else {
+        notifyError('Failed to delete account');
+      }
+    } catch (error) {
+      console.error('Error deleting account:', error);
+      notifyError('Failed to delete account');
+    } finally {
+      setCrudLoading(false);
     }
   };
 
@@ -220,11 +242,11 @@ const Profile = () => {
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
             {editMode ? (
               <>
-                <Button onClick={handleCancelClick} startIcon={<Close />} sx={{ mr: 1, color: theme.mainColor }}>Cancel</Button>
+                <Button onClick={handleCancel} startIcon={<Close />} sx={{ mr: 1, color: theme.mainColor }}>Cancel</Button>
                 <LoadingButton
-                  onClick={handleSaveClick}
-                  loading={editLoading}
-                  disabled={editLoading}
+                  onClick={handleSave}
+                  loading={crudLoading}
+                  disabled={crudLoading}
                   loadingPosition="start"
                   startIcon={<Save />}
                   variant="contained"
@@ -234,7 +256,22 @@ const Profile = () => {
                 </LoadingButton>
               </>
             ) : (
-              <Button variant="contained" onClick={handleEditClick} startIcon={<Edit />} sx={{ ...buttonTheme }}>Edit Profile</Button>
+              <>
+                <Button variant="contained" onClick={() => handleEdit()} startIcon={<Edit />} disabled={crudLoading} sx={{ ...buttonTheme }}>Edit Profile</Button>
+                {!externalUser &&
+                  <LoadingButton
+                    onClick={() => handleDelete()}
+                    loading={crudLoading}
+                    disabled={crudLoading}
+                    loadingPosition="start"
+                    startIcon={<Delete />}
+                    variant="contained"
+                    sx={{ ...buttonTheme, ml: 2 }}
+                  >
+                    Delete Account
+                  </LoadingButton>
+                }
+              </>
             )}
           </Box>
         </Card>
