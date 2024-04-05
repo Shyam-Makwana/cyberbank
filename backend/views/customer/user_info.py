@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, g, request
 from werkzeug.security import generate_password_hash
 from uuid import UUID, uuid4
-from db.models import User
+from db.models import User, Role
 from db import get_session
 user_info = Blueprint("user_info", __name__)
 
@@ -63,6 +63,27 @@ def update_data():
 
 @user_info.route("/get-all", methods=["GET"])
 def get_all():
-    session = get_session()
-    data = session.query(User).order_by(User.created_at.desc()).all()
-    return jsonify(data)
+    try:
+        user_id = UUID(g.user_id)
+        role_type = request.args.get('type')
+        print("processing user", user_id)
+        if role_type is None or role_type == "":
+            return jsonify({"message": "no role type"}), 400
+
+        session = get_session()
+        current_user = session.query(User).filter(User.id == user_id, User.deleted_at.is_(None)).first()
+        print("current user found", current_user)
+        if current_user is None:
+            return jsonify({"message", "no user found"}), 404
+        if current_user.role != Role.ADMIN:
+            return jsonify({"message": "role type mismatched"}), 401
+        if role_type == "All":
+            all_users = session.query(User).filter(User.deleted_at.is_(None)).order_by(User.created_at.desc()).all()
+            return jsonify(all_users), 200
+        else:
+            role_type = Role(role_type.upper())
+            all_users = session.query(User).filter(User.role == role_type, User.deleted_at.is_(None)).order_by(User.created_at.desc()).all()
+            return jsonify(all_users), 200
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
