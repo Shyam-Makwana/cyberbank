@@ -76,7 +76,7 @@ def get_all():
         if current_user.role != Role.ADMIN:
             return jsonify({"message": "role type mismatched"}), 401
         if role_type == "All":
-            all_users = session.query(User).filter(User.deleted_at.is_(None)).order_by(User.created_at.desc()).all()
+            all_users = session.query(User).filter(User.deleted_at.is_(None), User.role != Role.ADMIN).order_by(User.created_at.desc()).all()
             return jsonify(all_users), 200
         else:
             role_type = Role(role_type.upper())
