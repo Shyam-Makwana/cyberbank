@@ -95,7 +95,7 @@ const Table = (props) => {
     }), [theme.mainColor]);
 
     const types = useMemo(() => {
-        return ['All', 'Customer', 'Merchant', 'Employee', 'Manager', 'Admin'];
+        return ['All', 'Customer', 'Merchant', 'Employee', 'Manager'];
     }, []);
 
     const handleExportRows = (rows) => {

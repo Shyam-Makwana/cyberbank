@@ -59,7 +59,7 @@ const Payments = () => {
         const response = await axiosInstance.get('/transaction/get-all', {
           params: {
             status: "Review",
-            is_payment: true
+            is_payment: "True"
           }
         });
         formatData(response.data);

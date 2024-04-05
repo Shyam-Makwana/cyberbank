@@ -69,7 +69,7 @@ const AccountSummary = () => {
   const deleteAccount = useCallback(async (account_no) => {
     setActionLoading(true);
     try {
-      await axiosInstance.post('/customer/account-summary/delete-account', { account_no });
+      await axiosInstance.post('/customer/account-summary/delete-account', { account_id: account_no });
       notifySuccess("Account deleted successfully!")
       setReFetch(!reFetch);
     } catch (error) {
