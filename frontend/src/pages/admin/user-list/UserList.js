@@ -27,7 +27,7 @@ const UserList = () => {
     setActionLoading(true);
     try {
       console.log(id);
-      // await axiosInstance.post('/customer/user-info/delete-user', { id });
+      await axiosInstance.post('/customer/account-summary/delete-user', { user_id: id });
       notifySuccess("User deleted successfully!");
       setReFetch(!reFetch);
     } catch (error) {

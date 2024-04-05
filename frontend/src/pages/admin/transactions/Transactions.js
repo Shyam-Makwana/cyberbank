@@ -32,7 +32,7 @@ const Transactions = () => {
         const response = await axiosInstance.get('/transaction/get-all', {
           params: {
             status: transactionType,
-            is_payment: false
+            is_payment: "False"
           }
         });
         formatData(response.data);
