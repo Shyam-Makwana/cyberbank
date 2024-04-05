@@ -1,8 +1,8 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, g
 from flask import request
-from db.models import Transaction, TransactionStatus, TransactionType, Account
+from db.models import Transaction, TransactionStatus, TransactionType, Account, User, Role
 from db import get_session
-from sqlalchemy import select
+from sqlalchemy import select, or_, and_
 import uuid
 import traceback
 
@@ -12,12 +12,61 @@ transactions = Blueprint("transactions", __name__)
 @transactions.route("/get-all", methods=["GET"])
 def get_all():
     # TODO(ismail): add pagination, along with user_id check
+    user_id = uuid.UUID(g.user_id)
+    print("this was user_id", g.user_id)
     try:
         session = get_session()
-        data = session.query(Transaction).filter(Transaction.status == TransactionStatus.REVIEW).order_by(Transaction.created_at.desc()).all()
-        return jsonify(data)
+        user_resp = session.execute(select(User).where(User.id == user_id)).all()
+        if len(user_resp) != 1:
+            return jsonify({"message": "no user found!"}), 404
+        user = user_resp[0]._asdict()["User"]
+        query_status = request.args.get('status')
+        is_payment = request.args.get('is_payment')
+        print("processing user", user, user.role)
+        if user.role == Role.ADMIN:
+            print("inside admin", user_id)
+            if query_status is None or query_status == "":
+                return jsonify({"message": "query params invalid"}), 400
+            if query_status == "All":
+                if is_payment:
+                    data = session.execute(select(Transaction).where(Transaction.type == TransactionType.PAYMENT).
+                        order_by(Transaction.created_at.desc())).all()
+                    data = [row._asdict()["Transaction"] for row in data]
+                else: 
+                    data = session.query(Transaction).order_by(Transaction.created_at.desc()).all()
+            else:
+                tran_status = TransactionStatus(query_status.upper())
+                if is_payment:
+                    data = session.execute(select(Transaction).where(and_(Transaction.status == tran_status, Transaction.type == TransactionType.PAYMENT).
+                                                                     order_by(Transaction.created_at.desc()))).all()
+                else:
+                    data = session.execute(select(Transaction).where(Transaction.status == tran_status).
+                                           order_by(Transaction.created_at.desc())).all()
+                data = [row._asdict()["Transaction"] for row in data]
+            return jsonify(data)
+        data = {}
+        acc_resp = session.execute(select(Account).where(Account.user_id == user_id)).all()
+        if len(acc_resp) == 0:
+            return jsonify({"message": "no account found!"}), 404
+        acc_ids = []
+        for acc in acc_resp:
+            acc_ids.append(acc._asdict()["Account"].id)
+        if user.role == Role.CUSTOMER or user.role == Role.MERCHANT:
+            data = session.execute(select(Transaction).where(or_(Transaction.from_acc.in_(acc_ids), Transaction.to_acc.in_(acc_ids))).
+                                   order_by(Transaction.created_at.desc())).all()
+            data = [row._asdict()["Transaction"] for row in data]
+            return jsonify(data)
+        elif user.role == Role.EMPLOYEE:
+            data = session.execute(select(Transaction).where(and_(Transaction.status == TransactionStatus.REVIEW, Transaction.amount <= float(10000)))).all()
+            data = [row._asdict()["Transaction"] for row in data]
+        elif user.role == Role.MANAGER:
+            data = session.execute(select(Transaction).where(and_(Transaction.status == TransactionStatus.REVIEW, Transaction.amount > float(10000)))).all()
+            data = [row._asdict()["Transaction"] for row in data]
+
+        return jsonify(data), 200
     except Exception as e:
-        print("error occurred", e)
+        print("error occurred", e, type(e), str(e))
+        return jsonify({"message": str(e)}), 500
 
 
 @transactions.route("/create-transaction", methods=["POST"])
