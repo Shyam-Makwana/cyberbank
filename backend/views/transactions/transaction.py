@@ -36,7 +36,8 @@ def get_all():
         for acc in acc_resp:
             acc_ids.append(acc._asdict()["Account"].id)
         if user.role == Role.CUSTOMER or user.role == Role.MERCHANT:
-            data = session.execute(select(Transaction).where(or_(Transaction.from_acc.in_(acc_ids), Transaction.to_acc.in_(acc_ids))).order_by(Transaction.created_at.desc())).all()
+            data = session.execute(select(Transaction).where(or_(Transaction.from_acc.in_(acc_ids), Transaction.to_acc.in_(acc_ids))).
+                                   order_by(Transaction.created_at.desc())).all()
             data = [row._asdict()["Transaction"] for row in data]
             return jsonify(data)
         elif user.role == Role.EMPLOYEE:
