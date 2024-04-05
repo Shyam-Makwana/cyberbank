@@ -20,13 +20,29 @@ def get_all():
         if len(user_resp) != 1:
             return jsonify({"message": "no user found!"}), 404
         user = user_resp[0]._asdict()["User"]
-        query_status = request.args.get('type')
+        query_status = request.args.get('status')
+        is_payment = request.args.get('is_payment')
+        print("processing user", user, user.role)
         if user.role == Role.ADMIN:
+            print("inside admin", user_id)
             if query_status is None or query_status == "":
                 return jsonify({"message": "query params invalid"}), 400
-            tran_status = TransactionStatus(query_status.upper())
-            data = session.execute(select(Transaction).where(Transaction.status == tran_status)).all()
-            data = [row._asdict()["Transaction"] for row in data]
+            if query_status == "All":
+                if is_payment:
+                    data = session.execute(select(Transaction).where(Transaction.type == TransactionType.PAYMENT).
+                        order_by(Transaction.created_at.desc())).all()
+                    data = [row._asdict()["Transaction"] for row in data]
+                else: 
+                    data = session.query(Transaction).order_by(Transaction.created_at.desc()).all()
+            else:
+                tran_status = TransactionStatus(query_status.upper())
+                if is_payment:
+                    data = session.execute(select(Transaction).where(and_(Transaction.status == tran_status, Transaction.type == TransactionType.PAYMENT).
+                                                                     order_by(Transaction.created_at.desc()))).all()
+                else:
+                    data = session.execute(select(Transaction).where(Transaction.status == tran_status).
+                                           order_by(Transaction.created_at.desc())).all()
+                data = [row._asdict()["Transaction"] for row in data]
             return jsonify(data)
         data = {}
         acc_resp = session.execute(select(Account).where(Account.user_id == user_id)).all()
