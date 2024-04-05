@@ -34,7 +34,8 @@ class TransactionStatus(str, enum.Enum):
 class TransactionType(str, enum.Enum):
     CREDIT = "CREDIT"
     DEBIT = "DEBIT"
-    INTERNAL = "INTERNAL"
+    TRANSFER = "TRANSFER"
+    PAYMENT = "PAYMENT"
 
 
 class OtpSource(str, enum.Enum):
