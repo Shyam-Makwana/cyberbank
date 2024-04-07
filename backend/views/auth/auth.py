@@ -33,6 +33,7 @@ def signup():
         new_account = Account(user_id=new_user.id, type=AccountType[account_type.upper()], balance=0.0)
         session.add(new_account)
         session.commit()
+    send_email(new_user.email_id, new_user.first_name, new_user.last_name, "Hello, this is your User ID from CyberBank!", "This is your User ID: "+str(new_user.id)+"\nYou can log in to your account using the user_id provided along with the password you set.")
     return {"user": new_user.id}
     # captchaToken = request.json.get("captchaToken")
     # r = requests.get(
@@ -112,7 +113,7 @@ def generate_otp():
         session.commit()
     else:
         otp = res[0]._asdict()["OTP"].otp
-    send_email(user.email_id, user.first_name, user.last_name, "This is your OTP "+ otp)
+    send_email(user.email_id, user.first_name, user.last_name, "Hello, this is your OTP from CyberBank!", "This is your OTP "+ otp)
     return jsonify({"success": "OTP sent"})
 
 @auth.route("/verify-otp", methods=["POST"])
@@ -133,9 +134,9 @@ def verify_otp():
     session.commit()
     return jsonify({"success": "OTP verified"})
 
-def send_email(email, first_name, last_name, body):
+def send_email(email, first_name, last_name, subject, body):
     # TODO(ismail) move the following token to .env file
-    mailer = emails.NewEmail("mlsn.a70d4a346e74a047b2347522ef0b026d88f163fce9c6c411d529063ea7ecf4e1")
+    mailer = emails.NewEmail(os.getenv('EMAIL_TOKEN'))
     mail_body = {}
 
     mail_from = {
@@ -157,7 +158,7 @@ def send_email(email, first_name, last_name, body):
 
     mailer.set_mail_from(mail_from, mail_body)
     mailer.set_mail_to(recipients, mail_body)
-    mailer.set_subject("Hello, this is your OTP from CyberBank!", mail_body)
+    mailer.set_subject(subject, mail_body)
     mailer.set_html_content(body, mail_body)
     mailer.set_plaintext_content(body, mail_body)
     mailer.set_reply_to(reply_to, mail_body)
