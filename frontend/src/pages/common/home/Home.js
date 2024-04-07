@@ -2,14 +2,14 @@ import React, { useEffect, useState } from "react";
 import SliderContent from "./Imagecontent";
 import Dots from "./SliderDot";
 import Arrows from "./sliderarrow";
-import sliderImage from "./Homeimage";
+import {bankData} from "./Homeimage";
 import "./home.css";
 
 
 import { RiLineChartLine, RiMoneyDollarCircleLine, RiBankCardLine, RiStoreLine, RiCustomerService2Line } from 'react-icons/ri'
 import { FaCcVisa } from 'react-icons/fa';
 
-const len = sliderImage.length - 1;
+const len = bankData.length - 1;
 function Home(props) {
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -22,13 +22,13 @@ function Home(props) {
 
   return (
     <div>    <div className="slider-container">
-      <SliderContent activeIndex={activeIndex} sliderImage={sliderImage} />
+      <SliderContent activeIndex={activeIndex} sliderImage={bankData} />
       <Arrows
         prevSlide={() => setActiveIndex(activeIndex < 1 ? len : activeIndex - 1)}
         nextSlide={() => setActiveIndex(activeIndex === len ? 0 : activeIndex + 1)} />
       <Dots
         activeIndex={activeIndex}
-        sliderImage={sliderImage}
+        sliderImage={bankData}
         onclick={(activeIndex) => setActiveIndex(activeIndex)} />
     </div> <div className="row">
         <div align='center'> <h2 style={{ color: 'red', fontWeight: 'bold' }}>Services we Offer</h2> </div>
