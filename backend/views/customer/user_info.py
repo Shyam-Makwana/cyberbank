@@ -17,7 +17,7 @@ def get_data():
             return {"data": "No Such User Exists"}
 
         data = {
-            "user_id": current_user.id,
+            "user_id": str(current_user.id).replace("-", ""),
             "email_id": current_user.email_id,
             "first_name": current_user.first_name,
             "last_name": current_user.last_name,
@@ -38,7 +38,7 @@ def get_data():
         
 
 @user_info.route("/update-profile", methods=["POST"])
-def update_data():
+def update_profile():
     session = get_session()
     data = request.get_json()
     current_user = session.query(User).get(UUID(g.user_id))
@@ -59,6 +59,16 @@ def update_data():
     if data.get('password') is not None:
         current_user.password_hash = generate_password_hash(data.get('password'), method='pbkdf2:sha256') 
     session.commit()
+    return {"message": "success"}
+
+@user_info.route("/update-password", methods=["POST"])
+def update_password():
+    session = get_session()
+    data = request.get_json()
+    current_user = session.query(User).get(UUID(g.user_id))
+    curr_password = data['curr_password']
+    new_password = data['new_password']
+    confirm_new_password = data['confirm_new_password']
     return {"message": "success"}
 
 @user_info.route("/get-all", methods=["GET"])
