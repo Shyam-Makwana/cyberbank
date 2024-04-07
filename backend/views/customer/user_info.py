@@ -1,5 +1,5 @@
 from flask import Blueprint, jsonify, g, request
-from werkzeug.security import generate_password_hash
+from werkzeug.security import generate_password_hash, check_password_hash
 from uuid import UUID, uuid4
 from db.models import User, Role
 from db import get_session
@@ -61,15 +61,25 @@ def update_profile():
     session.commit()
     return {"message": "success"}
 
+# Do Password Validation - not-empty/follows standards
 @user_info.route("/update-password", methods=["POST"])
 def update_password():
     session = get_session()
     data = request.get_json()
+    
     current_user = session.query(User).get(UUID(g.user_id))
     curr_password = data['curr_password']
     new_password = data['new_password']
     confirm_new_password = data['confirm_new_password']
-    return {"message": "success"}
+
+    if new_password != confirm_new_password:
+        return {"message": "The new password and the confirmed new password do not match."}
+    if not check_password_hash(current_user.password_hash, curr_password):
+        return {"message": "The current password you entered is incorrect."}
+    current_user.password_hash = generate_password_hash(new_password, method='pbkdf2:sha256') 
+    session.commit()
+    session.close()
+    return {"message": "Password Updated"}
 
 @user_info.route("/get-all", methods=["GET"])
 def get_all():

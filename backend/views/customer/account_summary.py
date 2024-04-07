@@ -27,13 +27,23 @@ def get_data():
         session.close()
     return {"data": [accounts_list, {"holder_name": current_user.first_name + " " + current_user.last_name}]}
 
-# To Do 
+# Will Still add account for deleted user - Will be fixed
 @account_summary.route("/add-account", methods=["POST"])
 def add_account():
     req_data = request.get_json()
     account_type = req_data["account_type"]
-    print(account_type)
-    return {"message": "success"}
+    session = get_session()
+    try:
+        current_user = session.query(User).get(UUID(g.user_id))
+        new_account = Account(user_id=current_user.id, type=account_type.upper(), balance=0.0)
+        session.add(new_account)
+        session.commit()
+    except Exception as e:
+        session.rollback()
+        raise e
+    finally:
+        session.close()
+    return {"message": "Account Created Successfully"}
 
 @account_summary.route("/delete-user", methods=["POST"])
 def delete_user(user_id=None):

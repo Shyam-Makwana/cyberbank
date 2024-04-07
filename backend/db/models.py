@@ -93,7 +93,7 @@ class Account(Base):
     balance: Mapped[float] = mapped_column(Double)
     created_at: Mapped[datetime.time] = mapped_column(DateTime, default=datetime.datetime.utcnow)
     deleted_at: Mapped[datetime.time] = mapped_column(DateTime, nullable=True)
-    __table_args__ = (UniqueConstraint('user_id', 'type', name='user_id_type_unique_index'),)
+    #__table_args__ = (UniqueConstraint('user_id', 'type', name='user_id_type_unique_index'),)
     
     def __repr__(self) -> str:
         return f"Account (id={self.id}, balance={self.balance}, account_type={self.type})"
