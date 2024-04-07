@@ -5,7 +5,7 @@ import Arrows from "./sliderarrow";
 import sliderImage from "./Homeimage";
 import "./home.css";
 
-import { Container, Row, Col } from "reactstrap";
+
 import { RiLineChartLine, RiMoneyDollarCircleLine, RiBankCardLine, RiStoreLine, RiCustomerService2Line } from 'react-icons/ri'
 import { FaCcVisa } from 'react-icons/fa';
 
@@ -32,36 +32,36 @@ function Home(props) {
         onclick={(activeIndex) => setActiveIndex(activeIndex)} />
     </div> <div className="row">
         <div align='center'> <h2 style={{ color: 'red', fontWeight: 'bold' }}>Services we Offer</h2> </div>
-        <div class="services-container">
-  <div class="service-item">
+        <div className="services-container">
+  <div className="service-item">
     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '70px' }}>
       <RiMoneyDollarCircleLine size={48} style={{ color: '#cc3333' }} />
     </div>
     <h2 className="ServiceTitle" align='center'>Savings Account</h2>
     
   </div>
-  <div class="service-item">
+  <div className="service-item">
     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '70px' }}>
       <RiBankCardLine size={48} style={{ color: '#cc3333' }} />
     </div>
     <h2 align='center'>Checking Account</h2>
     
   </div>
-  <div class="service-item">
+  <div className="service-item">
     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '70px' }}>
       <FaCcVisa size={48} style={{ color: '#cc3333' }} />
     </div>
     <h2 align='center' >Credit Cards</h2>
     
           </div>
-          <div class="service-item">
+          <div className="service-item">
     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '70px' }}>
       <RiStoreLine size={48} style={{ color: '#cc3333' }} />
     </div>
     <h2 align='center'>Merchant Account</h2>
     
           </div>
-          <div class="service-item">
+          <div className="service-item">
     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '70px' }}>
               
               <RiCustomerService2Line size={48} style={{ color: '#cc3333' }} />
@@ -69,7 +69,7 @@ function Home(props) {
     <h2 align='center'>Customer Service</h2>
    
           </div>
-          <div class="service-item">
+          <div className="service-item">
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '70px' }}>
               <RiLineChartLine size={48} style={{ color: '#cc3333' }} />
       

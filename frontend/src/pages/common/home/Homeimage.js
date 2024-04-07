@@ -1,6 +1,6 @@
-import Bank1 from '../../../assests/images/Bank1.jpeg';
-import Bank2 from '../../../assests/images/Bank2.jpeg';
-import Bank3 from '../../../assests/images/Bank3.jpg';
+import Bank1 from '../../../assests/images/cyber.jpg';
+import Bank2 from '../../../assests/images/custsup.png';
+import Bank3 from '../../../assests/images/Data.jpg';
 
 export default [
   {
@@ -9,9 +9,13 @@ export default [
     urls: Bank1,
   },
   {
-    title: "Limited Time Offer",
-    description: "Get $300 on opening a checking account.",
+    title: " ",
+    description: " ",
     urls: Bank2,
   },
-  
+  {
+    title: "Data Protection",
+    description: "Ensuring the security and confidentiality of your sensitive information.",
+    urls: Bank3,
+  },
 ];
