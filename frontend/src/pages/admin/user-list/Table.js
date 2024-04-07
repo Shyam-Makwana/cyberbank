@@ -160,14 +160,14 @@ const Table = (props) => {
             },
         }),
 
-        renderRowActions: ({ row, table }) => (
+        renderRowActions: ({ row }) => (
             <Box sx={{ display: "flex", gap: "1rem" }}>
                 <Tooltip title='Delete Record' placement="left">
                     <IconButton
                         color='error'
                         onClick={() => deleteUser(row.original.id)}
                         sx={{ color: theme.mainColor }}
-                        disabled={actionLoading}
+                        disabled={actionLoading || row.id % 2 === 0}
                     >
                         <Delete />
                     </IconButton>

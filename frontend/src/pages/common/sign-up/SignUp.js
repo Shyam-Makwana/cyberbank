@@ -470,31 +470,29 @@ const SignUp = () => {
                 <FormHelperText error={!!errors.role}>{errors.role}</FormHelperText>
               </FormControl>
             </Grid>
-            {formData.role === 'Customer' &&
-              <Grid item xs={12} sm={4}>
-                <FormControl fullWidth sx={{ ...selectTheme }}>
-                  <InputLabel error={!!errors.account_types}>Type of Account</InputLabel>
-                  <Select
-                    multiple
-                    required
-                    label="Type of Account"
-                    value={formData.account_types}
-                    renderValue={(selected) => selected.join(', ')}
-                    onChange={(event) => setFormData({ ...formData, account_types: event.target.value })}
-                    error={!!errors.account_types}
-                  >
-                    {['Checking', 'Savings'].map((type) => (
-                      <MenuItem key={type} value={type}>
-                        <Checkbox checked={formData.account_types.indexOf(type) > -1} />
-                        <ListItemText primary={type} />
-                      </MenuItem>
-                    ))}
-                  </Select>
-                  <FormHelperText error={!!errors.account_types}>{errors.account_types}</FormHelperText>
-                </FormControl>
-              </Grid>
-            }
-            <Grid item xs={12} sm={formData.role === 'Customer' ? 4 : 6}>
+            <Grid item xs={12} sm={4}>
+              <FormControl fullWidth sx={{ ...selectTheme }}>
+                <InputLabel error={!!errors.account_types}>Type of Account</InputLabel>
+                <Select
+                  multiple
+                  required
+                  label="Type of Account"
+                  value={formData.account_types}
+                  renderValue={(selected) => selected.join(', ')}
+                  onChange={(event) => setFormData({ ...formData, account_types: event.target.value })}
+                  error={!!errors.account_types}
+                >
+                  {['Checking', 'Savings'].map((type) => (
+                    <MenuItem key={type} value={type}>
+                      <Checkbox checked={formData.account_types.indexOf(type) > -1} />
+                      <ListItemText primary={type} />
+                    </MenuItem>
+                  ))}
+                </Select>
+                <FormHelperText error={!!errors.account_types}>{errors.account_types}</FormHelperText>
+              </FormControl>
+            </Grid>
+            <Grid item xs={12} sm={4}>
               <TextField
                 fullWidth
                 type={formData.show_password ? 'text' : 'password'}
@@ -521,7 +519,7 @@ const SignUp = () => {
                 }}
               />
             </Grid>
-            <Grid item xs={12} sm={formData.role === 'Customer' ? 4 : 6}>
+            <Grid item xs={12} sm={4}>
               <TextField
                 fullWidth
                 type={formData.show_confirm_password ? 'text' : 'password'}

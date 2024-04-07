@@ -115,11 +115,11 @@ const SideBar = () => {
       </Sidebar>
       <Box sx={{
         display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        overflowY: "auto",
+        justifyContent: "center",
+        alignItems: "flex-start",
         flexGrow: 1,
         backgroundColor: "#EFEFEF",
+        overflow: 'auto',
       }}>
         {renderActiveComponent()}
       </Box>
