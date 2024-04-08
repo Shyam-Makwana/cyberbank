@@ -3,12 +3,15 @@ import os
 class Config(object):
     DEBUG = False
     TESTING = False
-    SECRET_KEY = 'your_secret_key_here'
     SOME_OTHER_CONFIG = 'some_value'
-    JWT_SECRET_KEY = os.getenv('JWT_SECRET_KEY')
 
 class ProductionConfig(Config):
-    DATABASE_URI = 'mysql://user@localhost/foo'
+    JWT_SECRET_KEY = os.getenv('JWT_SECRET_KEY')
+    MAIL_SERVER = os.getenv('MAIL_SERVER')
+    MAIL_PORT = os.getenv('MAIL_PORT')
+    MAIL_USE_TLS = os.getenv('MAIL_USE_TLS')
+    MAIL_USERNAME = os.getenv('MAIL_USERNAME')
+    MAIL_PASSWORD = os.getenv('MAIL_PASSWORD')
 
 class DevelopmentConfig(Config):
     DEBUG = True

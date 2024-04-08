@@ -1,18 +1,15 @@
-from flask import Blueprint, request, jsonify, current_app, g
+from flask import Blueprint, request, jsonify, current_app, g, render_template
 from werkzeug.security import generate_password_hash, check_password_hash
 from db.models import User, Role, Account, AccountType, OTP, OtpSource
 from db import get_session
-import requests
 from uuid import UUID, uuid4
-import MySQLdb
 import os
 from flask_jwt_extended import create_access_token
 from datetime import datetime
-import re
 import uuid
 from sqlalchemy import select, and_
 import random
-from mailersend import emails
+from flask_mail import Mail, Message
 
 auth = Blueprint("auth", __name__)
 
@@ -113,7 +110,7 @@ def generate_otp():
         session.commit()
     else:
         otp = res[0]._asdict()["OTP"].otp
-    send_email(user.email_id, user.first_name, user.last_name, "Hello, this is your OTP from CyberBank!", "This is your OTP "+ otp)
+    send_email(user.email_id, "Transaction OTP", "Please use the OTP code provided below to verify your transaction.", otp)
     return jsonify({"success": "OTP sent"})
 
 @auth.route("/verify-otp", methods=["POST"])
@@ -134,34 +131,18 @@ def verify_otp():
     session.commit()
     return jsonify({"success": "OTP verified"})
 
-def send_email(email, first_name, last_name, subject, body):
-    # TODO(ismail) move the following token to .env file
-    mailer = emails.NewEmail(os.getenv('EMAIL_TOKEN'))
-    mail_body = {}
+def send_email(recipient, title, body, content):
+    mail = Mail(current_app)
+    msg = Message(
+        title, sender=current_app.config["MAIL_USERNAME"], recipients=[recipient]
+    )
+    data = {"title": title, "body": body, "content": content}
 
-    mail_from = {
-        "name": "CyberBank Team",
-        "email": "info@trial-3z0vkloj6dpg7qrx.mlsender.net",
-    }
+    msg.html = render_template("email.html", data=data)
 
-    recipients = [
-        {
-            "name": first_name + " " + last_name,
-            "email": email,
-        }
-    ]
-
-    reply_to = {
-        "name": "Name",
-        "email": "reply@domain.com",
-    }
-
-    mailer.set_mail_from(mail_from, mail_body)
-    mailer.set_mail_to(recipients, mail_body)
-    mailer.set_subject(subject, mail_body)
-    mailer.set_html_content(body, mail_body)
-    mailer.set_plaintext_content(body, mail_body)
-    mailer.set_reply_to(reply_to, mail_body)
-
-    # using print() will also return status code and data
-    print("result of emailing", mailer.send(mail_body))
+    try:
+        mail.send(msg)
+        return jsonify({"message": "OTP sent"})
+    except Exception as e:
+        print("This is the error: ", e)
+        return jsonify({"message": "The email was not sent"})

@@ -22,7 +22,7 @@ jwt = JWTManager(app)
 def before_every_request():
     if request.method == 'OPTIONS':
         return handle_preflight_request()
-    if request.path in ['/api/auth/login', '/api/auth/signup']:
+    if request.path in ['/', '/api/auth/login', '/api/auth/signup']:
         return 
     else:
         verify_jwt_in_request()
