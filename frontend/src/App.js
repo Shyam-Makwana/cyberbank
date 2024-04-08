@@ -3,7 +3,7 @@ import { Route, Routes } from 'react-router-dom';
 import { Box } from '@mui/material';
 import useAuth from './hooks/useAuth';
 import CustomerSidebar from './components/customer/sidebar/SideBar';
-import MerchantSidebar from './components/customer/sidebar/SideBar';
+import MerchantSidebar from './components/merchant/sidebar/SideBar';
 import EmployeeSidebar from './components/employee/sidebar/SideBar';
 import ManagerSidebar from './components/manager/sidebar/SideBar';
 import AdminSidebar from './components/admin/sidebar/SideBar';

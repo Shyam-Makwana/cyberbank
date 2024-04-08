@@ -1,15 +1,18 @@
 import { useState, useEffect, useCallback } from "react";
-import { Box } from "@mui/material";
+import { Box, Typography } from "@mui/material";
+import { useTheme } from '@mui/material/styles';
 import axiosInstance from "../../../api/axios";
 import dayjs from 'dayjs';
 import Table from "./Table";
 import { notifySuccess, notifyError } from "../../../components/common/toast/ToastFunc";
 
-const Transactions = () => {
+const ReviewTXN = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [reFetch, setReFetch] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
+
+  const theme = useTheme();
 
   const formatData = useCallback((data) => {
     const formattedData = data.map(item => {
@@ -74,7 +77,8 @@ const Transactions = () => {
   }, [reFetch]);
 
   return (
-    <Box my={5}>
+    <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", mt: 3 }}>
+      <Typography variant="h5" sx={{ mb: 2, color: theme.mainColor }}>Review Transaction</Typography>
       <Table
         data={data}
         setData={setData}
@@ -88,4 +92,4 @@ const Transactions = () => {
   );
 };
 
-export default Transactions;
+export default ReviewTXN;

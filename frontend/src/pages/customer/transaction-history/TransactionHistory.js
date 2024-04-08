@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
-import { Box } from "@mui/material";
+import { Box, Typography } from "@mui/material";
+import { useTheme } from '@mui/material/styles';
 import axiosInstance from '../../../api/axios';
 import dayjs from 'dayjs';
 import Table from "./Table";
@@ -10,10 +11,15 @@ const TransactionHistory = () => {
   const [loading, setLoading] = useState(true);
   const [reFetch, setReFetch] = useState(false);
 
+  const theme = useTheme();
+
   const formatData = useCallback((data) => {
     const formattedData = data?.map(item => {
       return {
         ...item,
+        id: item.id.replace(/-/g, ''),
+        from_acc: item.from_acc.replace(/-/g, ''),
+        to_acc: item.to_acc.replace(/-/g, ''),
         amount: `$ ${item.amount}`,
         created_at: dayjs(item.created_at).format('MM/DD/YYYY HH:mm:ss'), // Formatting date with dayjs
         status: item?.status.charAt(0).toUpperCase() + item?.status.slice(1).toLowerCase(),
@@ -40,7 +46,8 @@ const TransactionHistory = () => {
   }, [formatData, reFetch]);
 
   return (
-    <Box my={5}>
+    <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", mt: 3 }}>
+      <Typography variant="h5" sx={{ mb: 2, color: theme.mainColor }}>Transaction History</Typography>
       <Table
         data={data}
         setData={setData}

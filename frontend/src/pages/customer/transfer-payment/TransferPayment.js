@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { Box, Card, Typography, Button, Grid, FormControl, InputLabel, TextField, Select, MenuItem } from '@mui/material';
+import useAuth from '../../../hooks/useAuth';
 import { LoadingButton } from '@mui/lab';
 import axiosInstance from '../../../api/axios';
 import { Close, AttachMoney } from '@mui/icons-material';
@@ -9,6 +10,10 @@ import Loading from '../../../components/common/loading/Loading';
 import OTPDialog from '../../../components/common/otp-input/OTPDialog';
 
 const TransferPayment = () => {
+
+  const { user } = useAuth();
+
+  const isMerchant = user.role === 'merchant';
 
   const [account, setAccount] = useState({ type: '', no: '', amount: 0 });
   const [transactionType, setTransactionType] = useState('transfer');
@@ -30,6 +35,11 @@ const TransferPayment = () => {
       },
     }
   }, [theme.mainColor]);
+
+  const isMerchantPayment = useMemo(() => {
+    console.log(transactionType === 'payment' && isMerchant);
+    return transactionType === 'payment' && isMerchant;
+  }, [isMerchant, transactionType]);
 
   const handleCancelClick = () => {
     setAccount({ type: '', no: '', amount: 0 });
@@ -55,18 +65,22 @@ const TransferPayment = () => {
 
   const updatedBalance = useMemo(() => {
     if (!data) return 0;
-    return currentBalance - parseFloat(account["amount"]);
-  }, [account, currentBalance, data]);
+    if (isMerchantPayment) {
+      return currentBalance + parseFloat(account["amount"]);
+    } else {
+      return currentBalance - parseFloat(account["amount"]);
+    }
+  }, [account, currentBalance, data, isMerchantPayment]);
 
-  const isTransactionValid = parseFloat(account["amount"]) <= parseFloat(currentBalance) && parseFloat(account["amount"]) > 0;
+  const isTransactionValid = transactionType === 'transfer' ? (parseFloat(account["amount"]) <= parseFloat(currentBalance) && parseFloat(account["amount"]) > 0) : parseFloat(account["amount"]) > 0;
 
   const submitTransaction = useCallback(async () => {
     setTransferLoading(true);
     try {
       await axiosInstance.post('/transaction/create-transaction',
         {
-          "from_acc": account["no"],
-          "to_acc": toAcc,
+          "from_acc": isMerchantPayment ? toAcc : account["no"],
+          "to_acc": isMerchantPayment ? account["no"] : toAcc,
           "amount": parseFloat(account["amount"]),
           "type": transactionType
         }
@@ -79,7 +93,7 @@ const TransferPayment = () => {
       notifyError("Failed to process the transaction.");
     }
     setTransferLoading(false);
-  }, [account, reFetch, toAcc, transactionType]);
+  }, [account, isMerchantPayment, reFetch, toAcc, transactionType]);
 
   const formatData = useCallback((inputData) => {
     const convertedData = {
@@ -89,12 +103,12 @@ const TransferPayment = () => {
     inputData[0].forEach(account => {
       if (account.type === "CHECKING") {
         convertedData.Checking.push({
-          account_no: account.id,
+          account_no: account.id.replace(/-/g, ''),
           account_balance: account.balance,
         });
       } else if (account.type === "SAVINGS") {
         convertedData.Savings.push({
-          account_no: account.id,
+          account_no: account.id.replace(/-/g, ''),
           account_balance: account.balance,
         });
       }
@@ -125,7 +139,7 @@ const TransferPayment = () => {
       {loading && <Box mt={5}><Loading /></Box>}
       {data &&
         <Card sx={{ p: 3, mt: 5, borderRadius: "7px", maxWidth: 350, display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <Typography align="center" variant="h5" sx={{ mb: 3 }}>Fund Transfer or Payment</Typography>
+          <Typography align="center" variant="h5" sx={{ mb: 3, color: theme.mainColor }}>Fund Transfer or Payment</Typography>
           <Grid container spacing={2}>
             <Grid item xs={12}>
               <FormControl fullWidth>
@@ -146,7 +160,7 @@ const TransferPayment = () => {
             </Grid>
             <Grid item xs={12}>
               <FormControl fullWidth>
-                <InputLabel>From Account</InputLabel>
+                <InputLabel>{isMerchantPayment ? "To Account" : "From Account"}</InputLabel>
                 <Select
                   value={account.no}
                   onChange={(e) => setAccount((prev) => ({
@@ -154,7 +168,7 @@ const TransferPayment = () => {
                     "no": e.target.value,
                     "amount": 0
                   }))}
-                  label="From Account"
+                  label={isMerchantPayment ? "To Account" : "From Account"}
                 >
                   {account["type"] && data[account["type"]].map((account) => (
                     <MenuItem key={account["account_no"]} value={account["account_no"]}>{account["account_no"]}</MenuItem>
@@ -181,7 +195,7 @@ const TransferPayment = () => {
             <Grid item xs={12}>
               <TextField
                 fullWidth
-                label="To Account"
+                label={isMerchantPayment ? "From Account" : "To Account"}
                 variant="outlined"
                 name="to_acc"
                 value={toAcc}

@@ -38,13 +38,13 @@ const AccountSummary = () => {
     inputData[0].forEach(account => {
       if (account.type === "CHECKING") {
         convertedData.checking.push({
-          account_no: account.id,
+          account_no: account.id.replace(/-/g, ''),
           account_balance: account.balance,
           routing_no: "074000010"
         });
       } else if (account.type === "SAVINGS") {
         convertedData.savings.push({
-          account_no: account.id,
+          account_no: account.id.replace(/-/g, ''),
           account_balance: account.balance,
           routing_no: "074000010"
         });
@@ -97,33 +97,36 @@ const AccountSummary = () => {
 
   return (
     <>
-      {loading && <Box mt={5}><Loading /></Box>}
-      {data &&
-        <Card sx={{ width: 1200, mt: 5, borderRadius: "7px" }}>
-          <TabContext value={tabValue} >
-            <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-              <Tabs value={tabValue} onChange={handleTabChange} centered variant="fullWidth"
-                TabIndicatorProps={{
-                  style: {
-                    backgroundColor: theme.mainColor
-                  }
-                }}
-              >
-                <Tab label={<Typography sx={{ fontSize: 17, fontWeight: "bold", color: theme.mainColor }}>{CHECKING}</Typography>} value="1" disabled={actionLoading} />
-                <Tab label={<Typography sx={{ fontSize: 17, fontWeight: "bold", color: theme.mainColor }}>{SAVINGS}</Typography>} value="2" disabled={actionLoading} />
-              </Tabs>
-            </Box>
-            <TabPanel value="1">
-              <Typography sx={{ fontSize: 22, fontWeight: "bold", color: theme.mainColor, mb: 2 }}>Account Holder: {data["account_holder"]}</Typography>
-              <Table data={data[CHECKING.toLowerCase()]} addAccount={addAccount} deleteAccount={deleteAccount} actionLoading={actionLoading} type={CHECKING} />
-            </TabPanel>
-            <TabPanel value="2">
-              <Typography sx={{ fontSize: 22, fontWeight: "bold", color: theme.mainColor, mb: 2 }}>Account Holder: {data["account_holder"]}</Typography>
-              <Table data={data[SAVINGS.toLowerCase()]} addAccount={addAccount} deleteAccount={deleteAccount} actionLoading={actionLoading} type={SAVINGS} />
-            </TabPanel>
-          </TabContext>
-        </Card>
-      }
+      <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", mt: 3 }}>
+        <Typography variant="h5" sx={{ mb: 2, color: theme.mainColor }}>Account Summary</Typography>
+        {loading && <Box mt={5}><Loading /></Box>}
+        {data &&
+          <Card sx={{ width: 1200, borderRadius: "7px" }}>
+            <TabContext value={tabValue} >
+              <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+                <Tabs value={tabValue} onChange={handleTabChange} centered variant="fullWidth"
+                  TabIndicatorProps={{
+                    style: {
+                      backgroundColor: theme.mainColor
+                    }
+                  }}
+                >
+                  <Tab label={<Typography sx={{ fontSize: 17, fontWeight: "bold", color: theme.mainColor }}>{CHECKING}</Typography>} value="1" disabled={actionLoading} />
+                  <Tab label={<Typography sx={{ fontSize: 17, fontWeight: "bold", color: theme.mainColor }}>{SAVINGS}</Typography>} value="2" disabled={actionLoading} />
+                </Tabs>
+              </Box>
+              <TabPanel value="1">
+                <Typography sx={{ fontSize: 22, fontWeight: "bold", color: theme.mainColor, mb: 2 }}>Account Holder: {data["account_holder"]}</Typography>
+                <Table data={data[CHECKING.toLowerCase()]} addAccount={addAccount} deleteAccount={deleteAccount} actionLoading={actionLoading} type={CHECKING} />
+              </TabPanel>
+              <TabPanel value="2">
+                <Typography sx={{ fontSize: 22, fontWeight: "bold", color: theme.mainColor, mb: 2 }}>Account Holder: {data["account_holder"]}</Typography>
+                <Table data={data[SAVINGS.toLowerCase()]} addAccount={addAccount} deleteAccount={deleteAccount} actionLoading={actionLoading} type={SAVINGS} />
+              </TabPanel>
+            </TabContext>
+          </Card>
+        }
+      </Box>
     </>
   );
 }

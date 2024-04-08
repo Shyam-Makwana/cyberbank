@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { MaterialReactTable, createMRTColumnHelper, useMaterialReactTable } from "material-react-table";
 import { useTheme } from '@mui/material/styles';
 import { Box, Button, Tooltip, IconButton, FormControl, InputLabel, Select, MenuItem } from "@mui/material";
-import { Refresh } from "@mui/icons-material";
+import { Refresh, GppGood } from "@mui/icons-material";
 import dayjs from 'dayjs';
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import { jsPDF } from "jspdf";
@@ -121,6 +121,7 @@ const Table = (props) => {
         enableFullScreenToggle: false,
         paginationDisplayMode: "pages",
         enableRowSelection: true,
+        enableRowActions: true,
         muiPaginationProps: {
             rowsPerPageOptions: [5, 10, 15, 20, 30],
         },
@@ -136,6 +137,13 @@ const Table = (props) => {
                 fontWeight: row.getIsSelected() ? "bold" : "normal",
             },
         }),
+
+        renderRowActionMenuItems: ({ row }) => [
+            <MenuItem key="authorize" onClick={() => console.info('Authorize')}>
+                <GppGood sx={{ color: "grey", mr: 2 }} />
+                Authorize
+            </MenuItem>
+        ],
 
         renderTopToolbarCustomActions: ({ table }) => (
             <Box
