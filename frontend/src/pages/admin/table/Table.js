@@ -1,22 +1,26 @@
-import { useMemo } from "react";
-import { MaterialReactTable, createMRTColumnHelper, useMaterialReactTable } from "material-react-table";
-import { useTheme } from '@mui/material/styles';
+import { useCallback, useMemo } from "react";
 import { Box, Button, Tooltip, Select, MenuItem, FormControl, InputLabel, IconButton } from '@mui/material';
-import { Refresh, Delete } from "@mui/icons-material";
+import { MaterialReactTable, createMRTColumnHelper, useMaterialReactTable } from "material-react-table";
+import axiosInstance from "../../../api/axios";
+import { useTheme } from '@mui/material/styles';
+import { Refresh, Delete, GppGood } from "@mui/icons-material";
 import dayjs from 'dayjs';
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
+import { notifySuccess, notifyError } from "../../../components/common/toast/ToastFunc";
 
 const columnHelper = createMRTColumnHelper();
 
 const columns = [
     columnHelper.accessor("id", {
         header: "User ID",
+        enableEditing: false,
         size: 50,
     }),
     columnHelper.accessor("role", {
         header: "Role",
+        enableEditing: false,
         size: 50,
     }),
     columnHelper.accessor("first_name", {
@@ -33,6 +37,7 @@ const columns = [
     }),
     columnHelper.accessor("dob", {
         header: "DOB",
+        enableEditing: false,
         size: 100,
     }),
     columnHelper.accessor("mobile_no", {
@@ -58,7 +63,7 @@ const columns = [
 ];
 
 const Table = (props) => {
-    const { data, loading, actionLoading, setReFetch, deleteUser, userType, setUserType } = props;
+    const { data, loading, actionLoading, setActionLoading, reFetch, setReFetch, userType, setUserType, isRequestList } = props;
 
     const theme = useTheme();
 
@@ -126,6 +131,40 @@ const Table = (props) => {
         doc.save("users_list.pdf");
     };
 
+    const openDeleteConfirmModal = (row) => {
+        if (window.confirm('Are you sure you want to delete this user?')) {
+            deleteUser(row.original.id);
+        }
+    };
+
+    const deleteUser = useCallback(async (id) => {
+        setActionLoading(true);
+        try {
+            await axiosInstance.post('/customer/account-summary/delete-user', { user_id: id });
+            notifySuccess("User deleted successfully!");
+            setReFetch(!reFetch);
+        } catch (error) {
+            console.error(error);
+            notifyError("Something went wrong!")
+        }
+        setActionLoading(false);
+    }, [reFetch, setActionLoading, setReFetch]);
+
+    const updateUser = useCallback(async ({ values, table }) => {
+        setActionLoading(true);
+        try {
+            await new Promise(resolve => setTimeout(resolve, 3000));
+            // await axiosInstance.post('/customer/user-info/update-profile', { user_id: id });
+            notifySuccess("User updated successfully!");
+            table.setEditingRow(null);
+            setReFetch(!reFetch);
+        } catch (error) {
+            console.error(error);
+            notifyError("Something went wrong!")
+        }
+        setActionLoading(false);
+    }, [reFetch, setActionLoading, setReFetch]);
+
     const table = useMaterialReactTable({
         columns,
         data,
@@ -141,6 +180,7 @@ const Table = (props) => {
             height: 28,
         },
         enableEditing: true,
+        enableRowActions: true,
         enableFullScreenToggle: false,
         enableRowSelection: true,
         paginationDisplayMode: "pages",
@@ -160,20 +200,55 @@ const Table = (props) => {
             },
         }),
 
-        renderRowActions: ({ row }) => (
-            <Box sx={{ display: "flex", gap: "1rem" }}>
-                <Tooltip title='Delete Record' placement="left">
-                    <IconButton
-                        color='error'
-                        onClick={() => deleteUser(row.original.id)}
-                        sx={{ color: theme.mainColor }}
-                        disabled={actionLoading || row.id % 2 === 0}
-                    >
-                        <Delete />
-                    </IconButton>
+        onEditingRowSave: updateUser,
+        // renderEditRowDialogContent: ({ table, row, internalEditComponents }) => {
+        //     console.log(table, row);
+        //     return (
+        //         <>
+        //             <DialogTitle variant="h6">Update User Info</DialogTitle>
+        //             <DialogContent
+        //                 sx={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}
+        //             >
+        //                 {internalEditComponents}
+        //             </DialogContent>
+        //             <DialogActions>
+        //                 <MRT_EditActionButtons variant="text" table={table} row={row} />
+        //             </DialogActions>
+        //         </>
+        //     )
+        // },
+
+        // renderRowActions: ({ row }) => (
+        //     <Box sx={{ display: "flex", gap: "1rem" }}>
+        //         <Tooltip title='Delete Record' placement="left">
+        //             <IconButton
+        //                 color='error'
+        //                 onClick={() => deleteUser(row.original.id)}
+        //                 sx={{ color: theme.mainColor }}
+        //                 disabled={actionLoading || row.id % 2 === 0}
+        //             >
+        //                 <Delete />
+        //             </IconButton>
+        //         </Tooltip>
+        //     </Box>
+        // ),
+
+        renderRowActionMenuItems: ({ row }) => [
+            <Tooltip key="delete" title='Delete User Acc' placement="left">
+                <MenuItem onClick={() => openDeleteConfirmModal(row)}>
+                    <Delete sx={{ color: "grey", mr: 1.5 }} />
+                    Delete
+                </MenuItem>
+            </Tooltip>,
+            !isRequestList && (
+                <Tooltip key="authorize" title='Authorize User Acc' placement="left">
+                    <MenuItem onClick={() => console.info('Authorize')}>
+                        <GppGood sx={{ color: "grey", mr: 1.5 }} />
+                        Authorize
+                    </MenuItem>
                 </Tooltip>
-            </Box>
-        ),
+            )
+        ].filter(Boolean),
 
         renderTopToolbarCustomActions: ({ table }) => (
             <Box
@@ -196,7 +271,7 @@ const Table = (props) => {
                         </IconButton>
                     </span>
                 </Tooltip>
-                <FormControl sx={{ ...selectTheme }}>
+                {!isRequestList && <FormControl sx={{ ...selectTheme }}>
                     <InputLabel>User Type</InputLabel>
                     <Select
                         label="User Type"
@@ -210,6 +285,7 @@ const Table = (props) => {
                         ))}
                     </Select>
                 </FormControl>
+                }
                 <Button
                     disabled={
                         table.getPrePaginationRowModel().rows.length === 0 || loading || actionLoading

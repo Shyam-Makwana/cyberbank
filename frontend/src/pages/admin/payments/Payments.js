@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
-import { Box } from "@mui/material";
+import { Box, Typography } from "@mui/material";
+import { useTheme } from '@mui/material/styles';
 import axiosInstance from "../../../api/axios";
 import dayjs from 'dayjs';
 import Table from "./Table";
@@ -10,6 +11,8 @@ const Payments = () => {
   const [loading, setLoading] = useState(true);
   const [reFetch, setReFetch] = useState(false);
   const [transactionType, setTransactionType] = useState("All");
+
+  const theme = useTheme();
 
   const formatData = useCallback((data) => {
     const formattedData = data.map(item => {
@@ -49,7 +52,8 @@ const Payments = () => {
   }, [reFetch, transactionType]);
 
   return (
-    <Box my={5}>
+    <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", mt: 3 }}>
+      <Typography variant="h5" sx={{ mb: 2, color: theme.mainColor }}>Payments</Typography>
       <Table
         data={data}
         setData={setData}

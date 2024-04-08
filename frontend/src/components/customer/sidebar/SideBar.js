@@ -2,14 +2,14 @@ import { useState, useCallback } from 'react';
 import useAuth from '../../../hooks/useAuth';
 import { Box, Stack, Typography, Divider, IconButton } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
-import { Menu as MenuClose, Home, AccountBalanceWallet, AccountCircle, Compress, CurrencyExchange, RequestQuote, FormatListNumbered, MenuOpen } from '@mui/icons-material';
+import { Menu as MenuClose, Home, AccountBalanceWallet, AccountCircle, Compress, CurrencyExchange, RequestQuote, MenuOpen, FactCheck } from '@mui/icons-material';
 import { Sidebar, Menu, MenuItem } from 'react-pro-sidebar';
 import AccountSummary from '../../../pages/customer/account-summary/AccountSummary';
 import Profile from '../../../pages/customer/profile/Profile';
 import DebitCredit from '../../../pages/customer/debit-credit/DebitCredit';
 import FundTransfer from '../../../pages/customer/transfer-payment/TransferPayment';
 import TransactionHistory from '../../../pages/customer/transaction-history/TransactionHistory';
-import AccountAccess from '../../../pages/customer/account-access/AccountAccess';
+import Requests from '../../../pages/customer/requests/Requests';
 
 const SideBar = () => {
 
@@ -18,7 +18,7 @@ const SideBar = () => {
     const [collapsed, setCollapsed] = useState(false);
     const [activeComponent, setActiveComponent] = useState('Account Summary');
 
-    const menus = ['Account Summary', 'Profile', 'Debit/Credit', 'Transfer/Payment', 'Transaction History', 'Account Access'];
+    const menus = ['Account Summary', 'Profile', 'Debit/Credit', 'Transfer/Payment', 'Transaction History', 'Requests'];
     const theme = useTheme();
 
     const renderActiveComponent = () => {
@@ -33,8 +33,8 @@ const SideBar = () => {
                 return <FundTransfer />;
             case 'Transaction History':
                 return <TransactionHistory />;
-            case 'Account Access':
-                return <AccountAccess />;
+            case 'Requests':
+                return <Requests />;
             default:
                 return <Typography variant="body1">Select a Menu</Typography>;
         }
@@ -53,8 +53,8 @@ const SideBar = () => {
                     return <CurrencyExchange />;
                 case 'Transaction History':
                     return <RequestQuote />;
-                case 'Account Access':
-                    return <FormatListNumbered />;
+                case 'Requests':
+                    return <FactCheck />;
                 default:
                     return <Home />;
             }

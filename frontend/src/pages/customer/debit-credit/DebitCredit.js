@@ -92,12 +92,12 @@ const DebitCredit = () => {
     inputData[0].forEach(account => {
       if (account.type === "CHECKING") {
         convertedData.Checking.push({
-          account_no: account.id,
+          account_no: account.id.replace(/-/g, ''),
           account_balance: account.balance,
         });
       } else if (account.type === "SAVINGS") {
         convertedData.Savings.push({
-          account_no: account.id,
+          account_no: account.id.replace(/-/g, ''),
           account_balance: account.balance,
         });
       }
@@ -128,7 +128,7 @@ const DebitCredit = () => {
       {loading && <Box mt={5}><Loading /></Box>}
       {data &&
         <Card sx={{ p: 3, mt: 5, borderRadius: "7px", maxWidth: 350, display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <Typography align="center" variant="h5" sx={{ mb: 3 }}>Debit or Credit Funds</Typography>
+          <Typography align="center" variant="h5" sx={{ mb: 3, color: theme.mainColor }}>Debit or Credit Funds</Typography>
           <Grid container spacing={2}>
             <Grid item xs={12}>
               <FormControl fullWidth>

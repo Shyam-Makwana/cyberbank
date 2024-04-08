@@ -211,8 +211,6 @@ const SignUp = () => {
     //   if (!formData.organization_name) newErrors['organization_name'] = 'Organization name is required';
     // }
 
-    console.log(Object.keys(newErrors).length, newErrors);
-
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return; // Prevent form submission if errors exist
@@ -470,7 +468,7 @@ const SignUp = () => {
                 <FormHelperText error={!!errors.role}>{errors.role}</FormHelperText>
               </FormControl>
             </Grid>
-            <Grid item xs={12} sm={4}>
+            {!isInternalSignUp && <Grid item xs={12} sm={4}>
               <FormControl fullWidth sx={{ ...selectTheme }}>
                 <InputLabel error={!!errors.account_types}>Type of Account</InputLabel>
                 <Select
@@ -492,7 +490,8 @@ const SignUp = () => {
                 <FormHelperText error={!!errors.account_types}>{errors.account_types}</FormHelperText>
               </FormControl>
             </Grid>
-            <Grid item xs={12} sm={4}>
+            }
+            <Grid item xs={12} sm={isInternalSignUp ? 6 : 4}>
               <TextField
                 fullWidth
                 type={formData.show_password ? 'text' : 'password'}
@@ -519,7 +518,7 @@ const SignUp = () => {
                 }}
               />
             </Grid>
-            <Grid item xs={12} sm={4}>
+            <Grid item xs={12} sm={isInternalSignUp ? 6 : 4}>
               <TextField
                 fullWidth
                 type={formData.show_confirm_password ? 'text' : 'password'}

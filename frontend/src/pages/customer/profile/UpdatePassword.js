@@ -54,7 +54,7 @@ const UpdatePassword = (props) => {
     setUserPassword(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleCancelPassword = () => {
+  const handleClearPassword = () => {
     setUserPassword(prev => (
       Object.keys(prev).reduce((acc, key) => {
         acc[key] = typeof prev[key] === 'boolean' ? false : '';
@@ -67,9 +67,10 @@ const UpdatePassword = (props) => {
     setUpdPwdLoading(true);
     try {
       const response = await axiosInstance.post('/customer/user-info/update-password', userPassword);
+      console.log(response);
       if (response.data.message) {
         notifySuccess(response.data.message);
-        handleCancelPassword();
+        handleClearPassword();
       }
       else {
         notifyError('Failed to update password');
@@ -192,7 +193,7 @@ const UpdatePassword = (props) => {
           )}
         </Grid>
         <Box sx={{ display: "flex", justifyContent: "center", width: '100%' }}>
-          <Button onClick={() => handleCancelPassword()} startIcon={<Cancel />} disabled={updPwdLoading} sx={{ mr: 1, color: theme.mainColor }}>Cancel</Button>
+          <Button onClick={() => handleClearPassword()} startIcon={<Cancel />} disabled={updPwdLoading} sx={{ mr: 1, color: theme.mainColor }}>Cancel</Button>
           <LoadingButton
             onClick={handleUpdatePassword}
             loading={updPwdLoading}

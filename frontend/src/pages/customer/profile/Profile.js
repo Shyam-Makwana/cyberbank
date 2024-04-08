@@ -149,8 +149,8 @@ const Profile = (props) => {
           <Card sx={{ p: 3, borderRadius: "7px", maxWidth: 800, display: "flex", flexDirection: "column", justifyItems: "center", alignItems: "center" }}>
             <Typography align="center" sx={{ fontSize: "28px", mt: -2, mb: 2, color: theme.mainColor }}>{editMode ? 'Edit Profile Information' : 'Profile Information'}</Typography>
             <Grid container spacing={2}>
-              <Grid item xs={12} sm={3}>{renderTextField('Email', 'email_id', true)}</Grid>
-              <Grid item xs={12} sm={6}>{renderTextField('User ID', 'user_id', true)}</Grid>
+              <Grid item xs={12} sm={4}>{renderTextField('Email', 'email_id', true)}</Grid>
+              <Grid item xs={12} sm={5}>{renderTextField('User ID', 'user_id', true)}</Grid>
               <Grid item xs={12} sm={3}>{renderTextField('Role', 'role', true)}</Grid>
 
               <Grid item xs={12} sm={3}>{renderTextField('First Name', 'first_name', !editMode)}</Grid>
