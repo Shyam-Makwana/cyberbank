@@ -191,7 +191,7 @@ def review_transaction():
             transaction.reviewed_status = ReviewStatus.PENDING
             session.commit()
             return jsonify({"message": "success"}), 200
-        elif user.role == Role.MANAGER:
+        elif user.role == Role.MANAGER or user.role == Role.EMPLOYEE:
             print("inside for manager")
             transaction = session.query(Transaction).filter(Transaction.id == transaction_id, Transaction.deleted_at.is_(None)).first()
             if transaction is None:
