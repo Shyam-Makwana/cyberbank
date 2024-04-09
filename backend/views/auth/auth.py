@@ -13,10 +13,6 @@ from flask_mail import Mail, Message
 
 auth = Blueprint("auth", __name__)
 
-@auth.route("/temp", methods=["POST"])
-def temp():
-    return jsonify({"success": "temp called successfully.", "user_id": g.user_id}), 201
-
 @auth.route("/signup", methods=["POST"])
 def signup():
     data = request.get_json()
