@@ -42,6 +42,16 @@ class OtpSource(str, enum.Enum):
     LOGIN = "LOGIN"
     TRANSACTION = "TRANSACTION"
 
+class ReviewStatus(str, enum.Enum):
+    NOT_INITIATED = "NOT_INITIATED"
+    PENDING = "PENDING"
+    COMPLETED = "COMPLETED"
+
+class AuthorizedType(str, enum.Enum):
+    PROFILE = "PROFILE"
+    TRANSACTION = "TRANSACTION"
+
+
 @dataclass
 class User(Base):
     __tablename__ = "users"
@@ -115,6 +125,7 @@ class Transaction(Base):
     type: Mapped[TransactionType]
     amount: Mapped[float] = mapped_column(Double)
     status: Mapped[TransactionStatus]
+    reviewed_status: Mapped[ReviewStatus] = mapped_column(default=ReviewStatus.NOT_INITIATED)
     created_at: Mapped[datetime.time] = mapped_column(DateTime, default=datetime.datetime.utcnow)
     deleted_at: Mapped[datetime.time] = mapped_column(DateTime, nullable=True)
 
@@ -142,3 +153,17 @@ class OTP(Base):
     
     def __repr__(self) -> str:
         return f"OTP (id={self.id}, user_id={self.user_id}, otp={self.otp}, deleted={self.deleted})"
+
+
+# @dataclass
+# class Authorized(Base):
+#     __tablename__ = "authorized"
+#     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+#     review_id: Mapped[UUID]
+#     authorized_by: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+#     auth_type: Mapped[AuthorizedType]
+#     created_at: Mapped[datetime.time] = mapped_column(DateTime, default=datetime.datetime.utcnow)
+#     deleted_at: Mapped[datetime.time] = mapped_column(DateTime, nullable=True)
+    
+#     def __repr__(self) -> str:
+#         return f"Review (id={self.id}, review_id={self.review_id}, review_type={self.review_type}, deleted={self.deleted})"

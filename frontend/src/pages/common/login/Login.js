@@ -7,7 +7,7 @@ import { Visibility, VisibilityOff, Login as LoginIcon } from '@mui/icons-materi
 import LoadingButton from '@mui/lab/LoadingButton';
 import ReCAPTCHA from "react-google-recaptcha";
 import { useTheme } from '@mui/material/styles';
-import { notifyError } from "../../../components/common/toast/ToastFunc";
+import { notifyError, notifySuccess } from "../../../components/common/toast/ToastFunc";
 import LoginImage from "../../../assests/images/login.png";
 // import OTPDialog from '../../../components/common/otp-input/OTPDialog';
 
@@ -72,7 +72,6 @@ const Login = () => {
 
     const handleSubmit = useCallback(async () => {
         setLoading(true);
-        // setErrorMessage("");
         // const captchaToken = captchaRef.current.getValue();
         captchaRef.current.reset();
 
@@ -81,17 +80,16 @@ const Login = () => {
                 user_id: formData["user_id"], password: formData["password"]
             });
 
-            if (response.data.success) {
-                login(response.data?.access_token);
-            } else {
-                notifyError("Login failed");
-            }
-        } catch (error) {
-            // console.error(error);
-            // setErrorMessage("Login failed");
-            notifyError("Login failed");
+            login(response.data?.access_token);
+            notifySuccess(response.data?.message);
         }
-        setLoading(false);
+        catch (error) {
+            // Specific error handling logic for this request
+            notifyError(error.message);
+        }
+        finally {
+            setLoading(false);
+        }
     }, [formData, login]);
 
     return (
