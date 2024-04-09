@@ -29,7 +29,7 @@ export const AuthProvider = ({ children }) => {
       "role": role,
       "first_name": first_name
     })
-    const tokenExpirationTime = expirationDate || new Date(new Date().getTime() + 1000 * 60 * 10);
+    const tokenExpirationTime = expirationDate || new Date(new Date().getTime() + 1000 * 60 * 15);
     sessionStorage.setItem(
       'userData',
       JSON.stringify({
