@@ -168,30 +168,41 @@ def reject_transaction():
 def review_transaction():
     try:
         user_id = uuid.UUID(g.user_id)
+        session = get_session()
+        user = session.query(User).filter(User.id == user_id, User.deleted_at.is_(None)).first()
         req_data = request.get_json()
         transaction_id = uuid.UUID(req_data.get("transaction_id"))
-        session = get_session()
-        transaction = session.query(Transaction).filter(Transaction.id == transaction_id, Transaction.deleted_at.is_(None)).first()
-        if transaction is None:
-            return jsonify({"message": "no transaction found!"}), 404
-        
-        if transaction.reviewed_status != ReviewStatus.NOT_INITIATED:
-            return jsonify({"message": "transaction already initiated!"}), 400
+        if user.role == Role.CUSTOMER:
+            transaction = session.query(Transaction).filter(Transaction.id == transaction_id, Transaction.deleted_at.is_(None)).first()
+            if transaction is None:
+                return jsonify({"message": "no transaction found!"}), 404
+         
+            if transaction.reviewed_status != ReviewStatus.NOT_INITIATED:
+                return jsonify({"message": "transaction already initiated!"}), 400
 
-        account = session.query(Account).filter(Account.id.in_([transaction.from_acc, transaction.to_acc]), Account.deleted_at.is_(None)).first()
-        if account is None:
-            return jsonify({"message": "no account found!"}), 404
-        user = session.query(User).filter(User.id == user_id, User.deleted_at.is_(None)).first()
-        if user.role not in [Role.CUSTOMER]:
-            return jsonify({"message": "customers only!"}), 400
-        print("found user", user)
-        if account.user_id != user.id:
-            print("account ", account, user)
-            return jsonify({"message": "account info doesn't match"}), 400
+            account = session.query(Account).filter(Account.id.in_([transaction.from_acc, transaction.to_acc]), Account.deleted_at.is_(None)).first()
+            if account is None:
+                return jsonify({"message": "no account found!"}), 404
+            print("found user", user)
+            if account.user_id != user.id:
+                print("account ", account, user)
+                return jsonify({"message": "account info doesn't match"}), 400
 
-        transaction.reviewed_status = ReviewStatus.PENDING
-        session.commit()
-        return jsonify({"message": "success"}), 200
+            transaction.reviewed_status = ReviewStatus.PENDING
+            session.commit()
+            return jsonify({"message": "success"}), 200
+        elif user.role == Role.MANAGER:
+            print("inside for manager")
+            transaction = session.query(Transaction).filter(Transaction.id == transaction_id, Transaction.deleted_at.is_(None)).first()
+            if transaction is None:
+                return jsonify({"message": "no transaction found!"}), 404
+         
+            if transaction.reviewed_status != ReviewStatus.PENDING:
+                return jsonify({"message": "transaction not in pending!"}), 400
+            transaction.reviewed_status = ReviewStatus.COMPLETED
+            session.add(transaction)
+            session.commit()
+            return jsonify({"message": "success"}), 200
     except Exception as e:
         print("error occurred", e)
         return jsonify({"message": "internal server error"}), 500
