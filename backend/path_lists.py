@@ -13,7 +13,8 @@ customer_paths = [
     '/api/customer/account-summary/delete-account',
     '/api/transaction/create-transaction',
     '/api/transaction/approve-transaction',
-    '/api/transaction/reject-transaction'
+    '/api/transaction/reject-transaction',
+    '/api/transaction/review-transaction'
 ]
 
 employee_paths = [
@@ -39,5 +40,6 @@ admin_paths = [
 manager_paths = [
     '/api/customer/user-info/get-all',
     '/api/transaction/approve-transaction',
+    '/api/transaction/get-pending',
     '/api/transaction/reject-transaction'
 ]
