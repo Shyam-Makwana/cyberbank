@@ -3,9 +3,13 @@ from flask_cors import CORS
 from views.auth import auth_bp
 from views.customer import customer_bp
 from views.transactions import transaction_bp
-from db import models
+from uuid import UUID, uuid4
+from db.models import User
+from db import models, get_session
 from dotenv import load_dotenv
+from sqlalchemy.exc import SQLAlchemyError
 from flask_jwt_extended import JWTManager, get_jwt_identity, verify_jwt_in_request
+from path_lists import common_paths, customer_paths, employee_paths, merchant_paths, admin_paths, manager_paths
 
 load_dotenv()
 
@@ -27,10 +31,23 @@ def before_every_request():
     else:
         verify_jwt_in_request()
         identity = get_jwt_identity()
-        if identity is None:
-            return jsonify({'message': 'Unauthorized Request'}), 404
-        else:
-            g.user_id = identity 
+        session = get_session()
+        try:
+            current_user = session.query(User).get(UUID(identity))
+        except SQLAlchemyError as e:
+            return jsonify({'message': 'Database error occurred'}), 500
+        except Exception as e:
+            return jsonify({'message': 'Something went wrong'}), 500
+        if ((identity is None) 
+        or (current_user.role == "CUSTOMER" and request.path not in (customer_paths+common_paths))
+        or (current_user.role == "EMPLOYEE" and request.path not in (customer_paths+employee_paths))
+        or (current_user.role == "MERCHANT" and request.path not in (customer_paths+merchant_paths))
+        or (current_user.role == "ADMIN" and request.path not in (customer_paths+admin_paths))
+        or (current_user.role == "MANAGER" and request.path not in (customer_paths+manager_paths))):
+            return jsonify({'message': 'Unauthorized Request'}), 401
+        
+        g.user_id = identity 
+        return
 
 @app.route("/", methods=["GET"])
 def index():
