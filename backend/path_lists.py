@@ -20,7 +20,8 @@ customer_paths = [
 employee_paths = [
     '/api/customer/user-info/get-all',
     '/api/transaction/approve-transaction',
-    '/api/transaction/reject-transaction'
+    '/api/transaction/reject-transaction',
+    '/api/transaction/get-authorized'
 ]
 
 merchant_paths = [
@@ -41,5 +42,6 @@ manager_paths = [
     '/api/customer/user-info/get-all',
     '/api/transaction/approve-transaction',
     '/api/transaction/get-pending',
-    '/api/transaction/reject-transaction'
+    '/api/transaction/reject-transaction',
+    '/api/transaction/get-authorized'
 ]
