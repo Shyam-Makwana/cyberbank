@@ -26,7 +26,7 @@ def signup():
         new_account = Account(user_id=new_user.id, type=AccountType[account_type.upper()], balance=0.0)
         session.add(new_account)
         session.commit()
-    send_email(new_user.email_id, new_user.first_name, new_user.last_name, "Hello, this is your User ID from CyberBank!", "This is your User ID: "+str(new_user.id)+"\nYou can log in to your account using the user_id provided along with the password you set.")
+    send_email(new_user.email_id, "User ID", "Hello, this is your User ID from CyberBank.\n You can log in to your account using the user_id provided along with the password you set.", str(new_user.id))
     return {"user": new_user.id}
     # captchaToken = request.json.get("captchaToken")
     # r = requests.get(
