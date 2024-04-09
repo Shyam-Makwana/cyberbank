@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify, current_app, g, render_template
 from werkzeug.security import generate_password_hash, check_password_hash
-from db.models import User, Role, Account, AccountType, OTP, OtpSource
+from db.models import User, Role, Account, AccountType, OTP, OtpSource, Authorized, AuthorizedType
 from db import get_session
 from uuid import UUID, uuid4
 import os
@@ -142,3 +142,40 @@ def send_email(recipient, title, body, content):
     except Exception as e:
         print("This is the error: ", e)
         return jsonify({"message": "The email was not sent"})
+
+@auth.route("/authorize-profile-transaction", methods=["POST"])
+def authorize_profile_transaction():
+    try:
+        user_id = UUID(g.user_id)
+        session = get_session()
+        data = request.get_json()
+        auth_type = str(data.get("auth_type"))
+        if auth_type not in ["TRANSACTION", "PROFILE"]:
+            return jsonify({"message": "not supported auth_type"}), 400
+        id = UUID(data.get("id"))
+        if auth_type == "TRANSACTION":
+            auth_obj = session.query(Authorized).filter(Authorized.review_id == id, Authorized.auth_type == AuthorizedType.TRANSACTION).first()
+            if auth_obj is not None:
+                print("auth obj exists", auth_obj)
+                return jsonify({"message": "already authorized"}), 400
+            else:
+                auth_obj = Authorized(review_id=id, auth_type=AuthorizedType.TRANSACTION, authorized_by=user_id)
+                print("adding new auth obj", auth_obj)
+                session.add(auth_obj)
+                session.commit()
+                return jsonify({"message": "success"}), 200
+
+        else:
+            auth_obj = session.query(Authorized).filter(Authorized.review_id == id, Authorized.auth_type == AuthorizedType.PROFILE).first()
+            if auth_obj is not None:
+                print("auth obj exists", auth_obj)
+                return jsonify({"message": "already authorized"}), 400
+            else:
+                auth_obj = Authorized(review_id=id, auth_type=AuthorizedType.PROFILE, authorized_by=user_id)
+                print("adding new auth obj", auth_obj)
+                session.add(auth_obj)
+                session.commit()
+                return jsonify({"message": "success"}), 200
+    except Exception as e:
+        print("This is the error: ", e)
+        return jsonify({"message": "internal server error"}), 500
