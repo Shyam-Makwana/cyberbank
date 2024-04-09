@@ -39,9 +39,18 @@ def get_data():
 
 @user_info.route("/update-profile", methods=["POST"])
 def update_profile():
+    message = ""
     session = get_session()
     data = request.get_json()
-    current_user = session.query(User).get(UUID(g.user_id))
+    if "user_id" in data:
+        user_id = data.get('user_id')
+        user = session.query(User).get(UUID(user_id))
+        if user.role == "CUSTOMER" or user.role == "MERCHANT":
+            message = "Unauthorized Request: User is not authorized to delete this account"
+            return jsonify({'message': message}), 401
+    else:
+        user_id = g.user_id
+    current_user = session.query(User).get(UUID(user_id))
     if data.get('first_name') is not None:
         current_user.first_name = data.get('first_name')
     if data.get('last_name') is not None:
@@ -56,8 +65,6 @@ def update_profile():
         current_user.state = data.get('state')   
     if data.get('zip_code') is not None:
         current_user.zip_code = data.get('zip_code') 
-    if data.get('password') is not None:
-        current_user.password_hash = generate_password_hash(data.get('password'), method='pbkdf2:sha256') 
     session.commit()
     return {"message": "success"}
 

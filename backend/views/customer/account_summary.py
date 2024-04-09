@@ -73,14 +73,23 @@ def delete_user(user_id=None):
 
 @account_summary.route("/delete-account", methods=["POST"])
 def delete_account(account_id=None):
-    if account_id is None:
-        req_data = request.get_json()
-        account_id = UUID(req_data["account_id"])
-    else:
-        account_id = account_id
-    print(account_id)
+    message = ""
     session = get_session()
     try:
+        if account_id is None:
+            req_data = request.get_json()
+            if "account_id" not in req_data:
+                message = "Account ID is required in the request"
+                return jsonify({'message': message}), 400
+            account_id = UUID(req_data["account_id"])
+        else:
+            account_id = account_id
+            curr_user = session.query(User).get(UUID(g.user_id))
+            curr_account = session.query(Account).filter_by(id=account_id).one()
+            if curr_user.id != curr_account.user_id:
+                message = "Unauthorized Request: User is not authorized to delete this account"
+                return jsonify({'message': message}), 401
+
         delete_transactions(account_id)
         account_to_delete = session.query(Account).filter_by(id=account_id).one()
         account_to_delete.deleted_at = datetime.datetime.utcnow()
@@ -88,10 +97,12 @@ def delete_account(account_id=None):
         session.commit()
     except Exception as e:
         session.rollback()
-        raise e
+        message = "An error occurred while processing the request"
+        return jsonify({'message': message}), 500
     finally:
         session.close()
-    return {"message": "Account Deleted"}
+    return jsonify({'message': 'Account Deleted Successfully'}), 200
+
 
 def delete_transactions(account_id):
     session = get_session()
