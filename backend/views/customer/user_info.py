@@ -2,7 +2,7 @@ from flask import Blueprint, jsonify, g, request
 from werkzeug.security import generate_password_hash, check_password_hash
 from uuid import UUID, uuid4
 import secrets
-from auth.auth import send_email
+from ..auth.auth import send_email
 from datetime import datetime, timedelta
 from db.models import User, Role, Authorized, AuthorizedType
 from validators import validate_name, validate_address, validate_city, validate_state, validate_zip_code, validate_password
@@ -123,9 +123,10 @@ def update_profile():
         session.close()
 @user_info.route("/forgot-password", methods=["POST"])
 def forgot_password():
+    session = get_session()
     try:
         data = request.get_json()
-        if not data or "user_id" not in data:
+        if not data or "user_id" not in data or not data['user_id']:
             return jsonify({"message": "Incomplete user data provided"}), 400
         user_id = UUID(data['user_id'])
         session = get_session()
@@ -134,18 +135,24 @@ def forgot_password():
         User.deleted_at.is_(None)).first()
         if current_user is None:
             return jsonify({"message": "User not found"}), 404
-        email = curr_user.email
+        email = current_user.email_id
         reset_token = secrets.token_urlsafe(16)
-        expire_token = datetime.utcnow() + timedelta(minutes=15)
+        expiration_time = datetime.utcnow() + timedelta(minutes=15)
+        current_user.reset_token = reset_token
+        current_user.expiration_time = expiration_time
+        session.commit()
         reset_url = f"http://localhost:3000/forgot-password/{reset_token}"
         send_email(email, "Password Reset Link", "Hello, this is your password reset link from CyberBank.\n Click on the link below to reset your password.", reset_url)
         return jsonify({'message': 'Password reset instructions sent to your email.'}), 200
     except Exception as e:
         session.rollback()
-        return jsonify({"message": "An error occurred while processing the request"}), 500   
+        return jsonify({"message": str(e)}), 500   
     finally:
         session.close()
 
+@user_info.route("/reset-password", methods=["POST"])
+def reset_password():
+    return
 
 
 @user_info.route("/update-password", methods=["POST"])

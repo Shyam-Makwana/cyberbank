@@ -75,6 +75,8 @@ class User(Base):
     pii_type: Mapped[str] = mapped_column(String(30))
     mobile_no: Mapped[str] = mapped_column(String(12), unique=True)
     dob: Mapped[datetime.date] = mapped_column(Date)
+    reset_token: Mapped[str] = mapped_column(String(30), nullable=True)
+    expiration_time: Mapped[datetime.time] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime.time] = mapped_column(DateTime, default=datetime.datetime.utcnow)
     deleted_at: Mapped[datetime.time] = mapped_column(DateTime, nullable=True)
 

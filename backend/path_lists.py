@@ -4,6 +4,7 @@ common_paths = [
     '/api/customer/user-info/update-password',
     '/api/transaction/get-all',
     '/api/customer/user-info/forgot-password',
+    '/api/customer/user-info/reset-password',
 ]
 
 customer_paths = [
