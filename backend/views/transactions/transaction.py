@@ -64,7 +64,7 @@ def get_all():
 
 
 @transactions.route("/create-transaction", methods=["POST"])
-def create_transaction(from_acc, to_acc, amount):
+def create_transaction(from_acc = None, to_acc = None, amount = None):
     # TODO(ismail): add validation for transaction
     try:
         if from_acc:

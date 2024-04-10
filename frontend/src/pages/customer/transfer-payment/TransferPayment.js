@@ -76,15 +76,28 @@ const TransferPayment = () => {
   const submitTransaction = useCallback(async () => {
     setTransferLoading(true);
     try {
-      await axiosInstance.post('/transaction/create-transaction',
-        {
-          "from_acc": isMerchantPayment ? toAcc : account["no"],
-          "to_acc": isMerchantPayment ? account["no"] : toAcc,
-          "amount": parseFloat(account["amount"]),
-          "type": transactionType
-        }
-      );
-      notifySuccess("Transaction in review. Please wait for approval.");
+      let response;
+      if (isMerchantPayment) {
+        response = await axiosInstance.post('/transaction/collect-request',
+          {
+            "merchant_account": account["no"],
+            "customer_account": toAcc,
+            "customer_id": "10eefc2bc8c14b90b6e1d21def6201ef",
+            "amount": parseFloat(account["amount"])
+          }
+        );
+      }
+      else {
+        response = await axiosInstance.post('/transaction/create-transaction',
+          {
+            "from_acc": account["no"],
+            "to_acc": toAcc,
+            "amount": parseFloat(account["amount"]),
+            "type": transactionType
+          }
+        );
+      }
+      notifySuccess(response.data.message || "Transaction in review. Please wait for approval.");
       handleCancelClick();
       setReFetch(!reFetch);
     } catch (error) {

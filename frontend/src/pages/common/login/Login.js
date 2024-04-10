@@ -7,7 +7,7 @@ import { Visibility, VisibilityOff, Login as LoginIcon } from '@mui/icons-materi
 import LoadingButton from '@mui/lab/LoadingButton';
 import ReCAPTCHA from "react-google-recaptcha";
 import { useTheme } from '@mui/material/styles';
-import { notifyError, notifySuccess } from "../../../components/common/toast/ToastFunc";
+import { notifyError } from "../../../components/common/toast/ToastFunc";
 import LoginImage from "../../../assests/images/login.jpg";
 // import OTPDialog from '../../../components/common/otp-input/OTPDialog';
 
@@ -80,8 +80,7 @@ const Login = () => {
                 user_id: formData["user_id"], password: formData["password"]
             });
 
-            login(response.data?.access_token);
-            notifySuccess(response.data?.message);
+            login(response.data?.data?.access_token);
         }
         catch (error) {
             // Specific error handling logic for this request

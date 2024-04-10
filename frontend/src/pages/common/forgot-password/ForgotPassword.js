@@ -62,7 +62,7 @@ const ForgotPassword = () => {
     try {
       const response = await axiosInstance.post('/auth/forgot-password', { user_id: userID });
       notifySuccess(response.data?.message);
-      navigate("/login");
+      navigate("/login", { replace: true });
     }
     catch (error) {
       // Specific error handling logic for this request
