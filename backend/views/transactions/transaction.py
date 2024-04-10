@@ -1,6 +1,6 @@
 from flask import Blueprint, jsonify, g
 from flask import request
-from db.models import Transaction, TransactionStatus, TransactionType, Account, User, Role, ReviewStatus, Authorized, AuthorizedType
+from db.models import Transaction, TransactionStatus, TransactionType, Account, User, Role, ReviewStatus, Authorized, AuthorizedType, CollectRequest
 from db import get_session
 from sqlalchemy import select, or_, and_
 import uuid
@@ -64,9 +64,17 @@ def get_all():
 
 
 @transactions.route("/create-transaction", methods=["POST"])
-def create_transaction():
+def create_transaction(from_acc, to_acc, amount):
     # TODO(ismail): add validation for transaction
     try:
+        if from_acc:
+            transaction = Transaction(from_acc=from_acc, to_acc=to_acc, type=TransactionType.TRANSFER, amount=amount, status=TransactionStatus.REVIEW)
+            session = get_session()
+            session.add(transaction)
+            session.commit()
+            # print("completed transaction addition", transaction)
+            return transaction.id
+
         req_data = request.get_json()
         from_acc = uuid.UUID(req_data.get("from_acc"))
         to_acc = uuid.UUID(req_data.get("to_acc"))
@@ -89,11 +97,15 @@ def create_transaction():
 
 
 @transactions.route("/approve-transaction", methods=["POST"])
-def approve_transaction():
+def approve_transaction(tran_id=None):
     # TODO(ismail): add validation for transaction, check for user role this to be accessed
     try:
         req_data = request.get_json()
-        transaction_id = uuid.UUID(req_data.get("transaction_id"))
+        transaction_id = None
+        if tran_id:
+            transaction_id = tran_id
+        else:
+            transaction_id = uuid.UUID(req_data.get("transaction_id"))
         session = get_session()
         res = session.execute(select(Transaction).where(Transaction.id == transaction_id)).all()
         if len(res) == 0:
@@ -219,6 +231,71 @@ def get_authorized_transactions():
         print("error occurred", e)
         return jsonify({"message": "internal server error"}), 500
     
+
+@transactions.route("/collect-request", methods=["POST"])
+def initiate_collect_request():
+    try:
+        merchant_id = uuid.UUID(g.user_id)
+        req_data = request.get_json()
+        customer_acc = uuid.UUID(req_data.get("customer_account"))
+        merchant_acc = uuid.UUID(req_data.get("merchant_account"))
+        customer_id = uuid.UUID(req_data.get("customer_id"))
+        amt = float(req_data.get("amount"))
+        transaction_id = create_transaction(customer_acc, merchant_acc, amt)
+        collect = CollectRequest(merchant_id=merchant_id, customer_id=customer_id, transaction_id=transaction_id)
+        session = get_session()
+        session.add(collect)
+        session.commit()
+        return jsonify({"message": "success"}), 200
+
+    except Exception as e:
+        print("error occurred", e)
+        return jsonify({"message": "error occurred while initiating collect request"}), 500
+
+@transactions.route("/collect-request", methods=["GET"])
+def get_collect_requests():
+    try:
+        user_id = uuid.UUID(g.user_id)
+        session = get_session()
+        current_user = session.query(User).get(user_id)
+        collect_requests = []
+        if current_user.role == Role.MERCHANT:
+            collect_requests = session.query(CollectRequest).filter(CollectRequest.merchant_id == user_id).all()
+        else:
+            collect_requests = session.query(CollectRequest).filter(CollectRequest.customer_id == user_id).all()
+        res = []
+        for cq in collect_requests:
+            print("tran_id", cq.transaction_id)
+            tran_res = session.query(Transaction).get(cq.transaction_id)
+            res.append({
+                "id": cq.id,
+                "merchant_id": cq.merchant_id,
+                "customer_id": cq.customer_id,
+                "transaction": tran_res
+            })
+        session.commit()
+        return jsonify({"message": "success", "data": res}), 200
+
+    except Exception as e:
+        print("error occurred", e)
+        return jsonify({"message": "error occurred while initiating collect request"}), 500
+
+@transactions.route("/approve-collect-request", methods=["POST"])
+def approve_collect_request():
+    try:
+        user_id = uuid.UUID(g.user_id)
+        session = get_session()
+        req_data = request.get_json()
+        collect_id = uuid.UUID(req_data.get("id"))
+        collect_res = session.query(CollectRequest).get(collect_id)
+        if collect_res.customer_id != user_id:
+            print("invalid customer", collect_res, user_id)
+        return approve_transaction(collect_res.transaction_id)
+
+    except Exception as e:
+        print("error occurred", e)
+        return jsonify({"message": "error occurred while initiating collect request"}), 500
+
 def add_is_authorized(data, auth_type):
     try:
         session = get_session()

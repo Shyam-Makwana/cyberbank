@@ -167,3 +167,16 @@ class Authorized(Base):
     
     def __repr__(self) -> str:
         return f"Review (id={self.id}, authorized_by={self.authorized_by}, review_id={self.review_id}, auth_typ={self.auth_type}, deleted={self.deleted_at})"
+
+@dataclass
+class CollectRequest(Base):
+    __tablename__ = "collect_requests"
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    merchant_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    customer_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    transaction_id: Mapped[UUID] = mapped_column(ForeignKey("transactions.id"))
+    created_at: Mapped[datetime.time] = mapped_column(DateTime, default=datetime.datetime.utcnow)
+    deleted_at: Mapped[datetime.time] = mapped_column(DateTime, nullable=True)
+    
+    def __repr__(self) -> str:
+        return f"Review (id={self.id}, authorized_by={self.authorized_by}, review_id={self.review_id}, auth_typ={self.auth_type}, deleted={self.deleted_at})"
