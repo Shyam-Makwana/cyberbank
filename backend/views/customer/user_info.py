@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, g, request
 from werkzeug.security import generate_password_hash, check_password_hash
 from uuid import UUID, uuid4
 from db.models import User, Role, Authorized, AuthorizedType
+from validators import validate_name, validate_address, validate_city, validate_state, validate_zip_code, validate_password
 from db import get_session
 from views.transactions.transaction import add_is_authorized
 user_info = Blueprint("user_info", __name__)
@@ -9,13 +10,13 @@ user_info = Blueprint("user_info", __name__)
 
 @user_info.route("/get-data", methods=["GET"])
 def get_data():
-    session = get_session()
     try:
+        session = get_session()
         current_user = session.query(User).filter(
         User.id == UUID(g.user_id),
         User.deleted_at.is_(None)).first()
         if current_user is None:
-            return {"data": "No Such User Exists"}
+            return jsonify({"message": "User not found"}), 404
 
         data = {
             "user_id": str(current_user.id).replace("-", ""),
@@ -30,57 +31,131 @@ def get_data():
             "state": current_user.state,
             "zip_code": current_user.zip_code,
         }
-        return {"data": data}
+        return jsonify({"message": "success", "data": data}), 200
     except Exception as e:
         session.rollback()
-        raise e
+        return jsonify({"message": "An error occurred while processing the request"}), 500   
     finally:
-        session.close()    
-        
+        session.close()     
 
 @user_info.route("/update-profile", methods=["POST"])
 def update_profile():
-    session = get_session()
-    data = request.get_json()
-    current_user = session.query(User).get(UUID(g.user_id))
-    if data.get('first_name') is not None:
-        current_user.first_name = data.get('first_name')
-    if data.get('last_name') is not None:
-        current_user.last_name = data.get('last_name')
-    if data.get('mobile_no') is not None:
-        current_user.mobile_no = data.get('mobile_no')
-    if data.get('address') is not None:
-        current_user.address = data.get('address')
-    if data.get('city') is not None:
-        current_user.city = data.get('city')
-    if data.get('state') is not None:
-        current_user.state = data.get('state')   
-    if data.get('zip_code') is not None:
-        current_user.zip_code = data.get('zip_code') 
-    if data.get('password') is not None:
-        current_user.password_hash = generate_password_hash(data.get('password'), method='pbkdf2:sha256') 
-    session.commit()
-    return {"message": "success"}
+    try:
+        session = get_session()
+        data = request.get_json()
+        if "user_id" in data:
+            user_id = UUID(data.get('user_id'))
+            incoming_user = session.query(User).filter(
+            User.id == user_id,
+            User.deleted_at.is_(None)).first()
+            if incoming_user is None:
+                return jsonify({"message": "User not found"}), 404
 
-# Do Password Validation - not-empty/follows standards
+            user = session.query(User).filter(
+            User.id == UUID(g.user_id),
+            User.deleted_at.is_(None)).first()
+            if user is None:
+                return jsonify({"message": "User not found"}), 404
+
+            if (user.role == "CUSTOMER" or user.role == "MERCHANT"):
+                return jsonify({'message': "Unauthorized Request: User is not authorized to update this account"}), 401
+            if (user.role == "EMPLOYEE" or user.role == "MANAGER"):
+                authorized = session.query(Authorized).filter(
+                Authorized.review_id == user_id,
+                Authorized.auth_type == "PROFILE",
+                Authorized.deleted_at.is_(None)).first()
+                if authorized is None:
+                    return jsonify({'message': "Unauthorized Request: User is not authorized to update this account"}), 401
+        else:
+            user_id = UUID(g.user_id)
+        
+        current_user = session.query(User).filter(
+            User.id == user_id,
+            User.deleted_at.is_(None)).first()
+
+        if current_user is None:
+            return jsonify({"message": "User not found"}), 404
+
+        if 'first_name' in data:
+            valid, message = validate_name(data['first_name'])
+            if not valid:
+                return jsonify({'message': message}), 400
+            current_user.first_name = data['first_name']
+
+        if 'last_name' in data:
+            valid, message = validate_name(data['last_name'])
+            if not valid:
+                return jsonify({'message': message}), 400
+            current_user.last_name = data['last_name']
+
+        if 'address' in data:
+            valid, message = validate_address(data['address'])
+            if not valid:
+                return jsonify({'message': message}), 400
+            current_user.address = data['address']
+
+        if 'city' in data:
+            valid, message = validate_city(data['city'])
+            if not valid:
+                return jsonify({'message': message}), 400
+            current_user.city = data['city']
+
+        if 'state' in data:
+            valid, message = validate_state(data['state'])
+            if not valid:
+                return jsonify({'message': message}), 400
+            current_user.state = data['state']
+
+        if 'zip_code' in data:
+            valid, message = validate_zip_code(data['zip_code'])
+            if not valid:
+                return jsonify({'message': message}), 400
+            current_user.zip_code = data['zip_code'] 
+        session.commit()
+        return {"message": "Profile updated successfully"}, 200
+    except Exception as e:
+        session.rollback()
+        return jsonify({"message": "An error occurred while processing the request"}), 500
+    finally:
+        session.close()
+
 @user_info.route("/update-password", methods=["POST"])
 def update_password():
-    session = get_session()
-    data = request.get_json()
-    
-    current_user = session.query(User).get(UUID(g.user_id))
-    curr_password = data['curr_password']
-    new_password = data['new_password']
-    confirm_new_password = data['confirm_new_password']
+    try:
+        session = get_session()
+        data = request.get_json()
+        if "curr_password" not in data or "new_password" not in data or "confirm_new_password" not in data:
+                return {"message": "Required fields missing in the request data"}, 400
 
-    if new_password != confirm_new_password:
-        return {"message": "The new password and the confirmed new password do not match."}
-    if not check_password_hash(current_user.password_hash, curr_password):
-        return {"message": "The current password you entered is incorrect."}
-    current_user.password_hash = generate_password_hash(new_password, method='pbkdf2:sha256') 
-    session.commit()
-    session.close()
-    return {"message": "Password Updated"}
+        current_user = session.query(User).filter(
+        User.id == UUID(g.user_id),
+        User.deleted_at.is_(None)).first()
+        if current_user is None:
+            return jsonify({"message": "User not found"}), 404
+
+        curr_password = data['curr_password']
+        new_password = data['new_password']
+        confirm_new_password = data['confirm_new_password']
+
+        if new_password != confirm_new_password:
+            return {"message": "The new password and the confirmed new password do not match."}, 400
+        if not check_password_hash(current_user.password_hash, curr_password):
+            return {"message": "The current password you entered is incorrect."}, 400
+        if new_password == curr_password:
+            return {"message": "The new password must be different from the current password."}, 400
+
+        valid, message = validate_password(new_password)
+        if not valid:
+            return jsonify({'message': message}), 400
+
+        current_user.password_hash = generate_password_hash(new_password, method='pbkdf2:sha256') 
+        session.commit()
+        return {"message": "Password Updated"}, 200
+    except Exception as e:
+        session.rollback()
+        return jsonify({"message": "An error occurred while processing the request"}), 500   
+    finally:
+        session.close()
 
 @user_info.route("/get-all", methods=["GET"])
 def get_all():
