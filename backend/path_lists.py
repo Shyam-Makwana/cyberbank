@@ -17,7 +17,7 @@ customer_paths = [
     '/api/transaction/reject-transaction',
     '/api/transaction/review-transaction',
     '/api/transaction/collect-request',
-    '/api/transaction/approve-collect-request'
+    '/api/transaction/update-collect-request'
 ]
 
 merchant_paths = [
