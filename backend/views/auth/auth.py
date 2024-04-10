@@ -170,8 +170,8 @@ def login():
             return jsonify({"message": "Incorrect password"}), 401
 
         # If user and password are valid, generate access token
-        access_token = create_access_token(identity=str(user_id))
-        return jsonify({"message": "Login successful", "data": {"access_token": access_token}}), 200
+        generate_otp(user_id, OtpSource.LOGIN)
+        return jsonify({"message": "OTP sent to email!"}), 200
     except Exception as e:
         session.rollback()
         return jsonify({"message": "An error occurred while processing the request"}), 500
@@ -179,9 +179,11 @@ def login():
         session.close()
         
 @auth.route("/generate-otp", methods=["POST"])
-def generate_otp():
+def generate_otp(user_id=None, otp_source=None):
     data = request.get_json()
-    user_id, otp_source = uuid.UUID(g.user_id), OtpSource(data.get("otp_source").upper())
+    if user_id is None:
+        user_id = uuid.UUID(g.user_id)
+        otp_source = OtpSource(data.get("otp_source").upper())
 
     session = get_session()
     res = session.execute(select(User).where(User.id == user_id)).all()
@@ -219,6 +221,25 @@ def verify_otp():
     otp_obj.deleted = True
     session.commit()
     return jsonify({"success": "OTP verified"})
+
+@auth.route("/verify-login-otp", methods=["POST"])
+def verify_login_otp():
+    data = request.get_json()
+    user_id, otp_source = UUID(data.get("user_id")), OtpSource(data.get("otp_source").upper())
+    req_otp = data.get("otp")
+    session = get_session()
+    res = session.execute(select(OTP).where(and_(OTP.user_id == user_id, OTP.otp_source == otp_source, OTP.deleted == None))).all()
+    if len(res) == 0:
+        print("no otp exists")
+        return jsonify({"error": "Failed to verify OTP"}), 404
+    otp_obj = res[0]._asdict()["OTP"]
+    print("got my otp", otp_obj)
+    if otp_obj.otp != req_otp:
+        return jsonify({"error": "Failed to verify OTP"}), 404
+    otp_obj.deleted = True
+    session.commit()
+    access_token = create_access_token(identity=str(user_id))
+    return jsonify({"message": "OTP verified", "data": {"access_token": access_token}}), 200
 
 def send_email(recipient, title, body, content):
     mail = Mail(current_app)
