@@ -15,7 +15,9 @@ customer_paths = [
     '/api/transaction/create-transaction',
     '/api/transaction/approve-transaction',
     '/api/transaction/reject-transaction',
-    '/api/transaction/review-transaction'
+    '/api/transaction/review-transaction',
+    '/api/transaction/collect-request',
+    '/api/transaction/approve-collect-request'
 ]
 
 merchant_paths = [
@@ -26,7 +28,8 @@ merchant_paths = [
     '/api/customer/account-summary/add-account',
     '/api/customer/account-summary/delete-account',
     '/api/transaction/create-transaction',
-    '/api/transaction/review-transaction'
+    '/api/transaction/review-transaction',
+    '/api/transaction/collect-request'
 ]
 
 employee_paths = [
