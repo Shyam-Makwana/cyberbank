@@ -37,7 +37,6 @@ const TransferPayment = () => {
   }, [theme.mainColor]);
 
   const isMerchantPayment = useMemo(() => {
-    console.log(transactionType === 'payment' && isMerchant);
     return transactionType === 'payment' && isMerchant;
   }, [isMerchant, transactionType]);
 
@@ -89,8 +88,7 @@ const TransferPayment = () => {
       handleCancelClick();
       setReFetch(!reFetch);
     } catch (error) {
-      console.error(error);
-      notifyError("Failed to process the transaction.");
+      notifyError(error.message || "Something went wrong");;
     }
     setTransferLoading(false);
   }, [account, isMerchantPayment, reFetch, toAcc, transactionType]);
@@ -125,7 +123,7 @@ const TransferPayment = () => {
         const response = await axiosInstance.get('/customer/account-summary/get-data');
         formatData(response.data.data);
       } catch (error) {
-        console.error(error);
+        notifyError(error.message || "Something went wrong");;
       }
       setLoading(false);
     }

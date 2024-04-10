@@ -2,12 +2,11 @@ import { useState, useCallback } from 'react';
 import useAuth from '../../../hooks/useAuth';
 import { Box, Stack, Typography, Divider, IconButton } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
-import { Menu as MenuClose, Home, AccountCircle, FormatListNumbered, MenuOpen, RequestQuote, Payments as PaymentIcon, FactCheck } from '@mui/icons-material';
+import { Menu as MenuClose, Home, AccountCircle, FormatListNumbered, MenuOpen, RequestQuote, FactCheck } from '@mui/icons-material';
 import { Sidebar, Menu, MenuItem } from 'react-pro-sidebar';
 import Profile from '../../../pages/admin/profile/Profile';
 import UserList from '../../../pages/admin/user-list/UserList';
 import Transactions from '../../../pages/admin/transactions/Transactions';
-import Payments from '../../../pages/admin/payments/Payments';
 import Requests from '../../../pages/admin/requests/Requests';
 
 const SideBar = () => {
@@ -17,7 +16,7 @@ const SideBar = () => {
     const [collapsed, setCollapsed] = useState(false);
     const [activeComponent, setActiveComponent] = useState('Profile');
 
-    const menus = ['Profile', 'User List', 'Transactions', 'Payments', 'Requests'];
+    const menus = ['Profile', 'User List', 'Transactions', 'Requests'];
     const theme = useTheme();
 
     const renderActiveComponent = () => {
@@ -28,8 +27,6 @@ const SideBar = () => {
                 return <UserList />;
             case 'Transactions':
                 return <Transactions />;
-            case 'Payments':
-                return <Payments />;
             case 'Requests':
                 return <Requests />;
             default:
@@ -46,8 +43,6 @@ const SideBar = () => {
                     return <FormatListNumbered />;
                 case 'Transactions':
                     return <RequestQuote />;
-                case 'Payments':
-                    return <PaymentIcon />;
                 case 'Requests':
                     return <FactCheck />;
                 default:

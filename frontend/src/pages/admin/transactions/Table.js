@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { MaterialReactTable, createMRTColumnHelper, useMaterialReactTable } from "material-react-table";
 import { useTheme } from '@mui/material/styles';
-import { Box, Button, Tooltip, IconButton, FormControl, InputLabel, Select, MenuItem } from "@mui/material";
+import { Box, Button, Typography, Tooltip, IconButton, FormControl, InputLabel, Select, MenuItem } from "@mui/material";
 import { Refresh, GppGood } from "@mui/icons-material";
 import dayjs from 'dayjs';
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
@@ -42,7 +42,7 @@ const columns = [
 ];
 
 const Table = (props) => {
-    const { data, loading, setReFetch, transactionType, setTransactionType } = props;
+    const { data, loading, actionLoading, setReFetch, transactionType, setTransactionType, authorizeTransaction } = props;
 
     const theme = useTheme();
 
@@ -108,7 +108,7 @@ const Table = (props) => {
     const table = useMaterialReactTable({
         columns,
         data,
-        state: { isLoading: loading },
+        state: { showLoadingOverlay: actionLoading || loading },
         muiCircularProgressProps: {
             color: "primary",
             thickness: 5,
@@ -138,12 +138,14 @@ const Table = (props) => {
             },
         }),
 
-        renderRowActionMenuItems: ({ row }) => [
-            <MenuItem key="authorize" onClick={() => console.info('Authorize')}>
-                <GppGood sx={{ color: "grey", mr: 2 }} />
-                Authorize
-            </MenuItem>
-        ],
+        renderRowActions: ({ row }) => (
+            <Tooltip title='Authorize Transaction' placement="left">
+                <MenuItem key="authorize" onClick={() => authorizeTransaction(row.original.id)} disabled={row.original?.is_authorized || loading || actionLoading}>
+                    <GppGood sx={{ color: theme.mainColor, mr: 1 }} />
+                    <Typography sx={{ color: theme.mainColor }}>{row.original?.is_authorized ? "Authorized" : "Authorize"}</Typography>
+                </MenuItem>
+            </Tooltip>
+        ),
 
         renderTopToolbarCustomActions: ({ table }) => (
             <Box
@@ -158,7 +160,7 @@ const Table = (props) => {
                 <Tooltip arrow title='Refresh Data'>
                     <span>
                         <IconButton
-                            disabled={loading}
+                            disabled={loading || actionLoading}
                             onClick={() => setReFetch((prev) => !prev)}
                             sx={{ color: theme.mainColor }}
                         >
@@ -173,7 +175,7 @@ const Table = (props) => {
                         name="transactionType"
                         value={transactionType}
                         onChange={(event) => setTransactionType(event.target.value)}
-                        disabled={loading}
+                        disabled={loading || actionLoading}
                     >
                         {types.map((type, index) => (
                             <MenuItem key={index} value={type}>{type}</MenuItem>
@@ -181,7 +183,7 @@ const Table = (props) => {
                     </Select>
                 </FormControl>
                 <Button
-                    disabled={table.getPrePaginationRowModel().rows.length === 0 || loading}
+                    disabled={table.getPrePaginationRowModel().rows.length === 0 || loading || actionLoading}
                     onClick={() => handleExportRows(table.getPrePaginationRowModel().rows)}
                     startIcon={<FileDownloadIcon />}
                     variant='outlined'
@@ -190,7 +192,7 @@ const Table = (props) => {
                     Export All
                 </Button>
                 <Button
-                    disabled={(!table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()) || loading}
+                    disabled={(!table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()) || loading || actionLoading}
                     onClick={() => handleExportRows(table.getSelectedRowModel().rows)}
                     startIcon={<FileDownloadIcon />}
                     variant='outlined'

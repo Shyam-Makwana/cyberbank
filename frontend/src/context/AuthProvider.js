@@ -1,6 +1,7 @@
 import { createContext, useState, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
+import { notifyError } from '../components/common/toast/ToastFunc';
 
 const AuthContext = createContext();
 
@@ -13,43 +14,56 @@ export const AuthProvider = ({ children }) => {
   const navigate = useNavigate();
 
   const getUserData = useCallback(async (token) => {
-    const response = await axios.get(`${process.env.REACT_APP_BASE_API_URL}/customer/user-info/get-data`,
-      {
-        headers: { Authorization: `Bearer ${token}` }
-      }
-    );
-    const responseData = response.data?.data;
-    return responseData;
+    try {
+      const response = await axios.get(`${process.env.REACT_APP_BASE_API_URL}/customer/user-info/get-data`,
+        {
+          headers: { Authorization: `Bearer ${token}` }
+        }
+      );
+      const responseData = response.data?.data;
+      return responseData;
+    } catch (error) {
+      throw new Error("Login failed");
+    }
   }, []);
 
   const login = useCallback(async (token, expirationDate) => {
-    const { role, first_name } = await getUserData(token);
-    setToken(token);
-    setUser({
-      "role": role,
-      "first_name": first_name
-    })
-    const tokenExpirationTime = expirationDate || new Date(new Date().getTime() + 1000 * 60 * 15);
-    sessionStorage.setItem(
-      'userData',
-      JSON.stringify({
-        user: {
-          role,
-          first_name
-        },
-        token,
-        expiration: tokenExpirationTime.toISOString()
+    try {
+      const { role, first_name } = await getUserData(token);
+      setToken(token);
+      setUser({
+        "role": role,
+        "first_name": first_name
       })
-    );
-    navigate("/banking");
+      const tokenExpirationTime = expirationDate || new Date(new Date().getTime() + 1000 * 60 * 15);
+      sessionStorage.setItem(
+        'userData',
+        JSON.stringify({
+          user: {
+            role,
+            first_name
+          },
+          token,
+          expiration: tokenExpirationTime.toISOString()
+        })
+      );
+      navigate("/banking");
+    } catch (error) {
+      notifyError(error.message || "Something went wrong");;
+    }
   }, [getUserData, navigate]);
 
   const logout = useCallback((path = '') => {
-    setToken(null);
-    setUser({});
-    sessionStorage.removeItem('userData');
-    navigate(path);
-    setIsAppRendered(true);
+    try {
+      setToken(null);
+      setUser({});
+      sessionStorage.removeItem('userData');
+      navigate(path);
+      setIsAppRendered(true);
+    }
+    catch (error) {
+      notifyError("Something went wrong");
+    }
   }, [navigate]);
 
   const validateSessionData = useCallback(async (sessionData) => {

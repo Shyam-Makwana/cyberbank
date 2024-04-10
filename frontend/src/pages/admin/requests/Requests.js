@@ -3,7 +3,7 @@ import { Box, Typography } from "@mui/material";
 import { useTheme } from '@mui/material/styles';
 import dayjs from "dayjs";
 import axiosInstance from "../../../api/axios";
-import Table from "../table/Table";
+import UserTable from "../table/UserTable";
 import { notifyError } from "../../../components/common/toast/ToastFunc";
 
 const Requests = () => {
@@ -39,8 +39,9 @@ const Requests = () => {
       } catch (error) {
         console.error(error);
         notifyError("Something went wrong!");
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
     getData();
   }, [formatData, reFetch]);
@@ -48,7 +49,7 @@ const Requests = () => {
   return (
     <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", mt: 3 }}>
       <Typography variant="h5" sx={{ mb: 2, color: theme.mainColor }}>Requests</Typography>
-      <Table
+      <UserTable
         data={data}
         loading={loading}
         actionLoading={actionLoading}
