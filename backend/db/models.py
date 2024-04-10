@@ -50,6 +50,7 @@ class ReviewStatus(str, enum.Enum):
 class AuthorizedType(str, enum.Enum):
     PROFILE = "PROFILE"
     TRANSACTION = "TRANSACTION"
+    DELETE = "DELETE"
 
 class IDType(str, enum.Enum):
     PASSPORT = "PASSPORT"
