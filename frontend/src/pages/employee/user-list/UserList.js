@@ -1,9 +1,7 @@
-import React from 'react'
+import AdminUserList from "../../admin/user-list/UserList";
 
 const UserList = () => {
-  return (
-    <div>UserList</div>
-  )
+  return <AdminUserList isEmployeeUserList={true} />;
 }
 
-export default UserList
+export default UserList;

@@ -1,6 +1,6 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { MaterialReactTable, createMRTColumnHelper, useMaterialReactTable } from "material-react-table";
-import { Box, Button, Tooltip, IconButton, MenuItem } from "@mui/material";
+import { Box, Typography, Button, Tooltip, IconButton, MenuItem } from "@mui/material";
 import { useTheme } from '@mui/material/styles';
 import { Refresh, GppGood, ManageSearch } from "@mui/icons-material";
 import dayjs from 'dayjs';
@@ -43,8 +43,8 @@ const columns = [
     }),
 ];
 
-const Table = (props) => {
-    const { data, loading, setReFetch } = props;
+const TransactionTable = (props) => {
+    const { data, loading, setReFetch, actionLoading, reviewTransaction, authorizeTransaction } = props;
 
     const theme = useTheme();
 
@@ -56,6 +56,19 @@ const Table = (props) => {
             },
         }
     }, [theme.mainColor]);
+
+    const getReviewStatus = useCallback((status) => {
+        switch (status) {
+            case "NOT_INITIATED":
+                return "Initiate Review";
+            case "PENDING":
+                return "Review Pending";
+            case "COMPLETED":
+                return "Review Completed";
+            default:
+                return "Review";
+        }
+    }, []);
 
     const handleExportRows = (rows) => {
         const doc = new jsPDF();
@@ -84,7 +97,8 @@ const Table = (props) => {
     const table = useMaterialReactTable({
         columns,
         data,
-        state: { isSaving: loading },
+        state: { showLoadingOverlay: actionLoading || loading },
+        initialState: { columnVisibility: { status: false } },
         muiCircularProgressProps: {
             color: "primary",
             thickness: 5,
@@ -115,14 +129,18 @@ const Table = (props) => {
         }),
 
         renderRowActionMenuItems: ({ row }) => [
-            <MenuItem key="review" onClick={() => console.info('Review')}>
-                <ManageSearch sx={{color: "grey", mr: 2}}/>
-                Review
-            </MenuItem>,
-            <MenuItem key="authorize" onClick={() => console.info('Authorize')}>
-                <GppGood sx={{color: "grey", mr: 2}}/>
-                Authorize
-            </MenuItem>
+            <Tooltip title='Review Transaction' placement="left">
+                <MenuItem key="review" onClick={() => reviewTransaction(row.original.id)} disabled={row.original?.reviewed_status !== "NOT_INITIATED" || loading || actionLoading}>
+                    <ManageSearch sx={{ color: theme.mainColor, mr: 1 }} />
+                    <Typography sx={{ color: theme.mainColor, fontWeight: "bold" }}>{getReviewStatus(row.original?.reviewed_status)}</Typography>
+                </MenuItem>
+            </Tooltip>,
+            <Tooltip title='Authorize Transaction' placement="left">
+                <MenuItem key="authorize" onClick={() => authorizeTransaction(row.original.id)} disabled={row.original?.is_authorized || loading || actionLoading}>
+                    <GppGood sx={{ color: theme.mainColor, mr: 1 }} />
+                    <Typography sx={{ color: theme.mainColor, fontWeight: "bold" }}>{row.original?.is_authorized ? "Transaction Authorized" : "Authorize Transaction"}</Typography>
+                </MenuItem>
+            </Tooltip>
         ],
 
         renderTopToolbarCustomActions: ({ table }) => (
@@ -137,7 +155,7 @@ const Table = (props) => {
                 <Tooltip arrow title='Refresh Data'>
                     <span>
                         <IconButton
-                            disabled={loading}
+                            disabled={loading || actionLoading}
                             onClick={() => setReFetch((prev) => !prev)}
                             sx={{ color: theme.mainColor }}
                         >
@@ -147,7 +165,7 @@ const Table = (props) => {
                 </Tooltip>
                 <Button
                     disabled={
-                        table.getPrePaginationRowModel().rows.length === 0 || loading
+                        table.getPrePaginationRowModel().rows.length === 0 || loading || actionLoading
                     }
                     onClick={() => handleExportRows(table.getPrePaginationRowModel().rows)}
                     startIcon={<FileDownloadIcon />}
@@ -158,8 +176,7 @@ const Table = (props) => {
                 </Button>
                 <Button
                     disabled={
-                        (!table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()) ||
-                        loading
+                        (!table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()) || loading || actionLoading
                     }
                     onClick={() => handleExportRows(table.getSelectedRowModel().rows)}
                     startIcon={<FileDownloadIcon />}
@@ -175,4 +192,4 @@ const Table = (props) => {
     return <MaterialReactTable table={table} />;
 };
 
-export default Table;
+export default TransactionTable;

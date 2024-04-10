@@ -39,11 +39,11 @@ def before_every_request():
         except Exception as e:
             return jsonify({'message': 'Something went wrong'}), 500
         if ((identity is None) 
-        or (current_user.role == "CUSTOMER" and request.path not in (customer_paths+common_paths))
-        or (current_user.role == "EMPLOYEE" and request.path not in (customer_paths+employee_paths))
-        or (current_user.role == "MERCHANT" and request.path not in (customer_paths+merchant_paths))
-        or (current_user.role == "ADMIN" and request.path not in (customer_paths+admin_paths))
-        or (current_user.role == "MANAGER" and request.path not in (customer_paths+manager_paths))):
+        or (current_user.role == "CUSTOMER" and request.path not in (common_paths+customer_paths))
+        or (current_user.role == "EMPLOYEE" and request.path not in (common_paths+employee_paths))
+        or (current_user.role == "MERCHANT" and request.path not in (common_paths+merchant_paths))
+        or (current_user.role == "ADMIN" and request.path not in (common_paths+admin_paths))
+        or (current_user.role == "MANAGER" and request.path not in (common_paths+manager_paths))):
             return jsonify({'message': 'Unauthorized Request'}), 401
         
         g.user_id = identity 

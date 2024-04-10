@@ -149,7 +149,7 @@ def authorize_profile_transaction():
         user_id = UUID(g.user_id)
         session = get_session()
         data = request.get_json()
-        auth_type = str(data.get("auth_type"))
+        auth_type = str(data.get("auth_type").upper())
         if auth_type not in ["TRANSACTION", "PROFILE"]:
             return jsonify({"message": "not supported auth_type"}), 400
         id = UUID(data.get("id"))

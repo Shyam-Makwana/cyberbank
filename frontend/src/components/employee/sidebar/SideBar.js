@@ -5,9 +5,10 @@ import { useTheme } from '@mui/material/styles';
 import { Menu as MenuClose, Home, AccountCircle, MenuOpen, RequestQuote, FormatListNumbered, FactCheck, Summarize } from '@mui/icons-material';
 import { Sidebar, Menu, MenuItem } from 'react-pro-sidebar';
 import Profile from '../../../pages/employee/profile/Profile';
-import ReviewTXN from '../../../pages/employee/review-txn/ReviewTXN';
+import AuthorizeTransaction from '../../../pages/employee/authorize-transaction/AuthorizeTransaction';
+import ReviewTransaction from '../../../pages/employee/review-transaction/ReviewTransaction';
 import UserList from '../../../pages/employee/user-list/UserList';
-import TXNList from '../../../pages/employee/txn-list/TXNList';
+import TransactionHistory from '../../../pages/employee/transaction-history/TransactionHistory';
 import Requests from '../../../pages/employee/requests/Requests';
 
 const SideBar = () => {
@@ -17,19 +18,21 @@ const SideBar = () => {
     const [collapsed, setCollapsed] = useState(false);
     const [activeComponent, setActiveComponent] = useState('Profile');
 
-    const menus = ['Profile', 'Review TXN', 'User List', 'TXN List', 'Requests'];
+    const menus = ['Profile', 'Authorize Transaction', 'Review Transaction', 'User List', 'Transaction History', 'Requests'];
     const theme = useTheme();
 
     const renderActiveComponent = () => {
         switch (activeComponent) {
             case 'Profile':
                 return <Profile />;
-            case 'Review TXN':
-                return <ReviewTXN />;
+            case 'Authorize Transaction':
+                return <AuthorizeTransaction />;
+            case 'Review Transaction':
+                return <ReviewTransaction />;
             case 'User List':
                 return <UserList />;
-            case 'TXN List':
-                return <TXNList />;
+            case 'Transaction History':
+                return <TransactionHistory />;
             case 'Requests':
                 return <Requests />;
             default:
@@ -42,12 +45,14 @@ const SideBar = () => {
             switch (menu) {
                 case 'Profile':
                     return <AccountCircle />;
-                case 'Review TXN':
-                    return <RequestQuote />;
+                case 'Authorize Transaction':
+                    return <FactCheck />;
+                case 'Review Transaction':
+                    return <Summarize />;
                 case 'User List':
                     return <FormatListNumbered />;
-                case 'TXN List':
-                    return <Summarize />;
+                case 'Transaction History':
+                    return <RequestQuote />;
                 case 'Requests':
                     return <FactCheck />;
                 default:

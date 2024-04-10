@@ -108,11 +108,11 @@ def get_all():
             # print(type(all_users), all_users[0].__dict__)
             all_users = [user.__dict__ for user in all_users]
             all_users = add_is_authorized(all_users, AuthorizedType.PROFILE)
-            return jsonify(all_users), 200
+            return jsonify({"message": "success", "data": all_users}), 200
         else:
             role_type = Role(role_type.upper())
             all_users = session.query(User).filter(User.role == role_type, User.deleted_at.is_(None)).order_by(User.created_at.desc()).all()
-            return jsonify(all_users), 200
+            return jsonify({"message": "success", "data": all_users}), 200
 
     except Exception as e:
         print("error occurred", e)

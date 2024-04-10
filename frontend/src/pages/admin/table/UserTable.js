@@ -62,8 +62,8 @@ const columns = [
     }),
 ];
 
-const Table = (props) => {
-    const { data, loading, actionLoading, setActionLoading, reFetch, setReFetch, userType, setUserType, isRequestList } = props;
+const UserTable = (props) => {
+    const { data, loading, actionLoading, setActionLoading, reFetch, setReFetch, userType, setUserType, isRequestList, isEmployeeUserList } = props;
 
     const theme = useTheme();
 
@@ -146,8 +146,9 @@ const Table = (props) => {
         } catch (error) {
             console.error(error);
             notifyError("Something went wrong!")
+        } finally {
+            setActionLoading(false);
         }
-        setActionLoading(false);
     }, [reFetch, setActionLoading, setReFetch]);
 
     const updateUser = useCallback(async ({ values, table }) => {
@@ -161,15 +162,30 @@ const Table = (props) => {
         } catch (error) {
             console.error(error);
             notifyError("Something went wrong!")
+        } finally {
+            setActionLoading(false);
         }
-        setActionLoading(false);
+    }, [reFetch, setActionLoading, setReFetch]);
+
+    const authorizeUser = useCallback(async (user_id) => {
+        setActionLoading(true);
+        try {
+            const response = await axiosInstance.post('/auth/authorize-profile-transaction', { id: user_id, auth_type: "Profile" });
+            notifySuccess(response.data?.message);
+            setReFetch(!reFetch);
+        } catch (error) {
+            console.log(error);
+            notifyError(error.message || "Something went wrong");;
+        } finally {
+            setActionLoading(false);
+        }
     }, [reFetch, setActionLoading, setReFetch]);
 
     const table = useMaterialReactTable({
         columns,
         data,
         initialState: { columnVisibility: { address: false, city: false, state: false, zip_code: false } },
-        state: { showLoadingOverlay: actionLoading, isLoading: loading },
+        state: { showLoadingOverlay: actionLoading || loading },
         muiCircularProgressProps: {
             color: "primary",
             thickness: 5,
@@ -235,16 +251,16 @@ const Table = (props) => {
 
         renderRowActionMenuItems: ({ row }) => [
             <Tooltip key="delete" title='Delete User Acc' placement="left">
-                <MenuItem onClick={() => openDeleteConfirmModal(row)}>
+                <MenuItem onClick={() => openDeleteConfirmModal(row)} disabled={loading || actionLoading}>
                     <Delete sx={{ color: "grey", mr: 1.5 }} />
                     Delete
                 </MenuItem>
             </Tooltip>,
-            !isRequestList && (
+            !isEmployeeUserList && !isRequestList && (
                 <Tooltip key="authorize" title='Authorize User Acc' placement="left">
-                    <MenuItem onClick={() => console.info('Authorize')}>
+                    <MenuItem onClick={() => authorizeUser(row.original.id)} disabled={row.original.is_authorized || loading || actionLoading}>
                         <GppGood sx={{ color: "grey", mr: 1.5 }} />
-                        Authorize
+                        {row.original.is_authorized ? 'Authorized' : 'Authorize'}
                     </MenuItem>
                 </Tooltip>
             )
@@ -315,4 +331,4 @@ const Table = (props) => {
     return <MaterialReactTable table={table} />;
 };
 
-export default Table;
+export default UserTable;

@@ -3,10 +3,13 @@ import { Box, Typography } from "@mui/material";
 import { useTheme } from '@mui/material/styles';
 import axiosInstance from "../../../api/axios";
 import dayjs from 'dayjs';
-import Table from "./Table";
+import TransactionTable from "../table/TransactionTable";
 import { notifySuccess, notifyError } from "../../../components/common/toast/ToastFunc";
 
-const ReviewTXN = () => {
+const AuthorizeTransaction = (props) => {
+
+  const { isReviewTransaction, isTransactionHistory } = props;
+
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [reFetch, setReFetch] = useState(false);
@@ -18,6 +21,9 @@ const ReviewTXN = () => {
     const formattedData = data.map(item => {
       return {
         ...item,
+        id: item.id.replace(/-/g, ''),
+        from_acc: item.from_acc.replace(/-/g, ''),
+        to_acc: item.to_acc.replace(/-/g, ''),
         amount: `$ ${item.amount}`,
         created_at: dayjs(item.created_at).format('MM/DD/YYYY HH:mm:ss'),
         status: item?.status.charAt(0).toUpperCase() + item?.status.slice(1).toLowerCase(),
@@ -53,24 +59,31 @@ const ReviewTXN = () => {
     setActionLoading(false);
   }, [reFetch]);
 
+  const reviewTransaction = useCallback(async (transaction_id) => {
+    setActionLoading(true);
+    try {
+      const response = await axiosInstance.post('/transaction/review-transaction', { transaction_id });
+      notifySuccess(response.data?.message);
+      setReFetch(!reFetch);
+    } catch (error) {
+      notifyError(error.message || "Something went wrong");;
+    } finally {
+      setActionLoading(false);
+    }
+  }, [reFetch]);
+
   useEffect(() => {
     const getData = async () => {
-      setData([]);
       setLoading(true);
       try {
-        const response = await axiosInstance.get('/transaction/get-all', {
-          params: {
-            status: "Review",
-            is_payment: "False"
-          }
-        });
-        formatData(response.data);
-        setLoading(false);
+        const url = isReviewTransaction ? '/transaction/get-pending' : isTransactionHistory ? '/transaction/get-authorized' : '/transaction/get-all';
+        const response = await axiosInstance.get(url);
+        formatData(response.data?.data);
       } catch (error) {
-        console.error(error);
-        notifyError("Something went wrong!");
+        notifyError(error.message || "Something went wrong");;
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
     getData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -78,8 +91,8 @@ const ReviewTXN = () => {
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", mt: 3 }}>
-      <Typography variant="h5" sx={{ mb: 2, color: theme.mainColor }}>Review Transaction</Typography>
-      <Table
+      <Typography variant="h5" sx={{ mb: 2, color: theme.mainColor }}>Authorize Transaction</Typography>
+      <TransactionTable
         data={data}
         setData={setData}
         loading={loading}
@@ -87,9 +100,12 @@ const ReviewTXN = () => {
         setReFetch={setReFetch}
         approveTransaction={approveTransaction}
         rejectTransaction={rejectTransaction}
+        reviewTransaction={reviewTransaction}
+        isReviewTransaction={isReviewTransaction}
+        isTransactionHistory={isTransactionHistory}
       />
     </Box>
   );
 };
 
-export default ReviewTXN;
+export default AuthorizeTransaction;
