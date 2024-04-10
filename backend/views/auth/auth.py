@@ -1,6 +1,7 @@
 from flask import Blueprint, request, jsonify, current_app, g, render_template
 from werkzeug.security import generate_password_hash, check_password_hash
 from db.models import User, Role, Account, AccountType, OTP, OtpSource, Authorized, AuthorizedType
+from validators import *
 from db import get_session
 from uuid import UUID, uuid4
 import os
@@ -15,75 +16,164 @@ auth = Blueprint("auth", __name__)
 
 @auth.route("/signup", methods=["POST"])
 def signup():
-    data = request.get_json()
-    session = get_session()
-    hashed_password = generate_password_hash(data['password'], method='pbkdf2:sha256')
-    date_object = datetime.strptime(data['dob'], "%m/%d/%Y").date().strftime("%Y-%m-%d")
-    new_user = User(email_id=data['email_id'], password_hash=hashed_password, first_name=data['first_name'], last_name=data['last_name'], role=Role[data['role'].upper()], city=data['city'], state=data['state'], zip_code=data['zip_code'], address=data['address'], pii_id=data['id_number'], pii_type=data['id_type'], mobile_no=data['mobile_no'], dob=date_object)
-    session.add(new_user)
-    session.commit()
-    for account_type in data['account_types']:
-        new_account = Account(user_id=new_user.id, type=AccountType[account_type.upper()], balance=0.0)
-        session.add(new_account)
-        session.commit()
-    send_email(new_user.email_id, "User ID", "Hello, this is your User ID from CyberBank.\n You can log in to your account using the user_id provided along with the password you set.", str(new_user.id))
-    return {"user": new_user.id}
-    # captchaToken = request.json.get("captchaToken")
-    # r = requests.get(
-    #     f"https://www.google.com/recaptcha/api/siteverify?secret={os.getenv('SECRET_KEY')}&response={captchaToken}"
-    # )
-    # response = r.json()
-    # print(response)
-    
+    try:
+        data = request.get_json()
 
-    # if response["success"] == True:
-    #     return jsonify({"success": "Signup successfully."}), 201
-    # else:
-    #     return jsonify({"error": "Signup failed"}), 400
+        # Validate email
+        email_validation = validate_email(data.get('email_id'))
+        if not email_validation[0]:
+            return jsonify({"message": email_validation[1]}), 400
+
+        # Validate password
+        password_validation = validate_password(data.get('password'))
+        if not password_validation[0]:
+            return jsonify({"message": password_validation[1]}), 400
+        if data.get('password') != data.get('confirm_password'):
+             return jsonify({"message": "Password and Confirm Password field should match"}), 400
+
+        # Validate name
+        firs_name_validation = validate_name(data.get('first_name'))
+        if not firs_name_validation[0]:
+            return jsonify({"message": firs_name_validation[1]}), 400
+        last_name_validation = validate_name(data.get('last_name'))
+        if not last_name_validation[0]:
+            return jsonify({"message": last_name_validation[1]}), 400
+
+        # Validate role
+        role_validation = validate_role(data.get('role'))
+        if not role_validation[0]:
+            return jsonify({"message": role_validation[1]}), 400
+
+        # Validate city
+        city_validation = validate_city(data.get('city'))
+        if not city_validation[0]:
+            return jsonify({"message": city_validation[1]}), 400
+
+        # Validate state
+        state_validation = validate_state(data.get('state'))
+        if not state_validation[0]:
+            return jsonify({"message": state_validation[1]}), 400
+
+        # Validate zip code
+        zip_code_validation = validate_zip_code(data.get('zip_code'))
+        if not zip_code_validation[0]:
+            return jsonify({"message": zip_code_validation[1]}), 400
+
+        # Validate address
+        address_validation = validate_address(data.get('address'))
+        if not address_validation[0]:
+            return jsonify({"message": address_validation[1]}), 400
+
+        # Validate PII ID
+        pii_id_validation = validate_pii_id(data.get('id_number'))
+        if not pii_id_validation[0]:
+            return jsonify({"message": pii_id_validation[1]}), 400
+
+        # Validate PII type
+        pii_type_validation = validate_pii_type(data.get('id_type'))
+        if not pii_type_validation[0]:
+            return jsonify({"message": pii_type_validation[1]}), 400
+
+        # Validate mobile number
+        mobile_no_validation = validate_mobile_no(data.get('mobile_no'))
+        if not mobile_no_validation[0]:
+            return jsonify({"message": mobile_no_validation[1]}), 400
+
+        # Validate date of birth
+        dob_validation = validate_dob(data.get('dob'))
+        if not dob_validation[0]:
+            return jsonify({"message": dob_validation[1]}), 400
+
+        # Validate account types
+        account_types = data.get('account_types', [])
+        for account_type in account_types:
+            account_type_validation = validate_account_type(account_type)
+            if not account_type_validation[0]:
+                return jsonify({"message": account_type_validation[1]}), 400
+        
+        session = get_session()
+        existing_user_email = session.query(User).filter(
+        User.email_id == data['email_id'],
+        User.deleted_at.is_(None)
+        ).first()
+        existing_user_phone = session.query(User).filter_by(mobile_no=data['mobile_no']).first()
+        if existing_user_email:
+            return jsonify({"message": "User with this email already exists"}), 400
+        if existing_user_phone:
+            return jsonify({"message": "User with this phone number already exists"}), 400
+
+
+        hashed_password = generate_password_hash(data['password'], method='pbkdf2:sha256')
+        date_object = datetime.strptime(data['dob'], "%m/%d/%Y").date().strftime("%Y-%m-%d")
+
+        
+        new_user = User(
+            email_id=data['email_id'],
+            password_hash=hashed_password,
+            first_name=data['first_name'],
+            last_name=data['last_name'],
+            role=Role[data['role'].upper()],
+            city=data['city'],
+            state=data['state'],
+            zip_code=data['zip_code'],
+            address=data['address'],
+            pii_id=data['id_number'],
+            pii_type=data['id_type'],
+            mobile_no=data['mobile_no'],
+            dob=date_object
+        )
+
+        session.add(new_user)
+        session.commit()
+
+        for account_type in data.get('account_types', []):
+            new_account = Account(
+                user_id=new_user.id,
+                type=AccountType[account_type.upper()],
+                balance=0.0
+            )
+            session.add(new_account)
+            session.commit()
+
+        # Send confirmation email
+        send_email(new_user.email_id, "User ID", "Hello, this is your User ID from CyberBank.\n You can log in to your account using the user_id provided along with the password you set.", str(new_user.id))
+
+        return jsonify({"message": "User signed up successfully", "data": {"user_id": new_user.id}}), 200
+    except Exception as e:
+        session.rollback()
+        return jsonify({"message": "An error occurred while processing the request"}), 500
 
 
 @auth.route("/login", methods=["POST"])
 def login():
-    # captchaToken = request.json.get("captchaToken")
-    # r = requests.get(
-    #     f"https://www.google.com/recaptcha/api/siteverify?secret={os.getenv('SECRET_KEY')}&response={captchaToken}"
-    # )
-    # response = r.json()\
-    response = {
-        "success": False
-    }
-    session = get_session()
-    data = request.get_json()
-    user_id = UUID(data['user_id'])
-    password = data['password']
-    current_user = session.query(User).filter(
-    User.id == user_id,
-    User.deleted_at.is_(None)).first()
-    if current_user is None:
-        response = {
-            "success": False
-        }
-    else:
-        if check_password_hash(current_user.password_hash, password):
-            response = {
-                "success": True
-            }
+    try:
+        data = request.get_json()
+        if not data or 'user_id' not in data or 'password' not in data:
+            return jsonify({"message": "Incomplete login data provided"}), 400
 
-    # role, name = "customer", "Lakshay"
-    # user_id = str(user_id)
-    # if str(user_id) == "52176356-f549-414a-ad03-24c9ed388b34":
-    #     role, name = "admin", "Admin"
-    
-    if response["success"] == True:
-        access_token = create_access_token(identity=user_id)
-        return (
-            jsonify(
-                {"success": "Login successfully.", "access_token": access_token}
-            ),
-            201,
-        )
-    else:
-        return jsonify({"error": "Login failed"}), 400
+        user_id_str = data['user_id']
+        try:
+            user_id = UUID(user_id_str)
+        except ValueError:
+            return jsonify({"message": "Invalid user ID"}), 400
+        session = get_session()
+        current_user = session.query(User).filter(
+        User.id == user_id,
+        User.deleted_at.is_(None)).first()
+        if current_user is None:
+            return jsonify({"message": "User not found"}), 404
+
+        # Validate password
+        password = data['password']
+        if not check_password_hash(current_user.password_hash, password):
+            return jsonify({"message": "Incorrect password"}), 401
+
+        # If user and password are valid, generate access token
+        access_token = create_access_token(identity=str(user_id))
+        return jsonify({"message": "Login successful", "data": {"access_token": access_token}}), 200
+    except Exception as e:
+        session.rollback()
+        return jsonify({"message": "An error occurred while processing the request"}), 500
 
 @auth.route("/generate-otp", methods=["POST"])
 def generate_otp():

@@ -1,7 +1,7 @@
 import re
-import datetime
+from datetime import datetime, timedelta
 from enum import Enum
-from db.models import Role, IDType
+from db.models import Role, IDType, AccountType
 from us_states import us_states
 
 # class Role(Enum):
@@ -39,7 +39,7 @@ def validate_name(name):
 def validate_role(role):
     if not role:
         return [False, "Role cannot be empty"]
-    if not role in [r.value for r in Role]:
+    if not role.upper() in [r.value for r in Role]:
         return [False, "Invalid Role"]
     return [True, "success"]
 
@@ -62,7 +62,7 @@ def validate_state(state):
 def validate_zip_code(zip_code):
     if not zip_code:
         return [False, "Zip code cannot be empty"]
-    if not zip_code.isdigit() and len(zip_code) == 5:
+    if not (zip_code.isdigit() and len(zip_code) == 5):
         return [False, "Invalid Zip Code"]
     return [True, "success"]
     
@@ -80,14 +80,21 @@ def validate_pii_id(pii_id):
 def validate_pii_type(pii_type):
     if not pii_type:
         return [False, "ID Type cannot be empty"]
-    if not pii_type in [r.value for r in IDType]:
+    if not pii_type.upper() in [r.value for r in IDType]:
         return [False, "Invalid ID Type"]
+    return [True, "success"]
+
+def validate_account_type(account_type):
+    if not account_type:
+        return [False, "Account Type cannot be empty"]
+    if not account_type.upper() in [r.value for r in AccountType]:
+        return [False, "Invalid Account Type"]
     return [True, "success"]
 
 def validate_mobile_no(mobile_no):
     if not mobile_no:
         return [False, "Mobile No cannot be empty"]
-    if not mobile_no.isdigit() and 10 <= len(mobile_no) <= 12:
+    if not (mobile_no.isdigit() and 10 <= len(mobile_no) <= 12):
         return [False, "Invalid Mobile No"]
     return [True, "success"]
 
@@ -95,10 +102,11 @@ def validate_dob(dob):
     if not dob:
         return [False, "DOB cannot be empty"]
     try:
-        dob_date = datetime.datetime.strptime(dob, "%Y-%m-%d").date()
-        today = datetime.date.today()
-        eighteen_years_ago = today - datetime.timedelta(days=365*18)
-        return dob_date <= eighteen_years_ago
-    except Exception:
-        return [False, "Invalid DOB, User must be at least 18 years old"]
-    return [True, "success"]
+        dob_date = datetime.strptime(dob, "%m/%d/%Y").date()
+        today = datetime.today().date()
+        eighteen_years_ago = today - timedelta(days=365*18)
+        if dob_date > eighteen_years_ago:
+            return [False, "User must be at least 18 years old"]
+        return [True, "success"]
+    except ValueError:
+        return [False, "Invalid DOB format, please provide DOB in the format MM/DD/YYYY"]
