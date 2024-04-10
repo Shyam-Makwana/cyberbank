@@ -44,9 +44,9 @@ def update_profile():
     data = request.get_json()
     if "user_id" in data:
         user_id = data.get('user_id')
-        user = session.query(User).get(UUID(user_id))
-        if user.role == "CUSTOMER" or user.role == "MERCHANT":
-            message = "Unauthorized Request: User is not authorized to delete this account"
+        user = session.query(User).get(UUID(g.user_id))
+        if (user.role == "CUSTOMER" or user.role == "MERCHANT") and (user.id != UUID(user_id)):
+            message = "Unauthorized Request: User is not authorized to update this account"
             return jsonify({'message': message}), 401
     else:
         user_id = g.user_id

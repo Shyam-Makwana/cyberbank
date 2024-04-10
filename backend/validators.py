@@ -1,13 +1,15 @@
 import re
 import datetime
 from enum import Enum
+from db.models import Role, IDType
+from us_states import us_states
 
-class Role(Enum):
-    CUSTOMER = "CUSTOMER"
-    EMPLOYEE = "EMPLOYEE"
-    MERCHANT = "MERCHANT"
-    ADMIN = "ADMIN"
-    MANAGER = "MANAGER"
+# class Role(Enum):
+#     CUSTOMER = "CUSTOMER"
+#     EMPLOYEE = "EMPLOYEE"
+#     MERCHANT = "MERCHANT"
+#     ADMIN = "ADMIN"
+#     MANAGER = "MANAGER"
 
 def validate_email(email):
     if not email:
@@ -25,48 +27,78 @@ def validate_password(password):
     if re.match(password_regex, password):
         return [True, "success"]
     else:
-        return [False, "Password must be  contain atlease one of each"]
+        return [False, "The password must be at least 10 characters long and contain at least one uppercase letter, one lowercase letter, one digit, and one special character"]
 
 def validate_name(name):
-    # Name should not be empty and should contain only alphabets
-    return name and name.isalpha()
+    if not name:
+        return [False, "Name cannot be empty"]
+    if not name.isalpha():
+        return [False, "Name can only contain alphabetic characters"]
+    return [True, "success"]
 
 def validate_role(role):
-    # Check if the role is one of the defined roles
-    return role in [r.value for r in Role]
+    if not role:
+        return [False, "Role cannot be empty"]
+    if not role in [r.value for r in Role]:
+        return [False, "Invalid Role"]
+    return [True, "success"]
 
 def validate_city(city):
-    # City should not be empty and should contain only alphabets
-    return city and city.isalpha()
+    if not city:
+        return [False, "City cannot be empty"]
+    if not city.isalpha():
+        return [False, "City can only contain alphabetic characters"]
+    return [True, "success"]
 
 def validate_state(state):
-    # State should not be empty and should contain only alphabets
-    return state and state.isalpha()
+    if not state:
+        return [False, "State cannot be empty"]
+    if not state.isalpha():
+        return [False, "State can only contain alphabetic characters"]
+    if state.lower() not in us_states:
+        return [False, "Invalid State"]
+    return [True, "success"]
 
 def validate_zip_code(zip_code):
-    # Zip code should be a 5-digit number
-    return zip_code and zip_code.isdigit() and len(zip_code) == 5
+    if not zip_code:
+        return [False, "Zip code cannot be empty"]
+    if not zip_code.isdigit() and len(zip_code) == 5:
+        return [False, "Invalid Zip Code"]
+    return [True, "success"]
+    
 
 def validate_address(address):
-    # Address should not be empty
-    return bool(address)
+    if not bool(address):
+        return [False, "Address cannot be empty"]
+    return [True, "success"]
 
 def validate_pii_id(pii_id):
-    # PII ID validation logic goes here (if any)
-    return True
+    if not pii_id:
+        return [False, "ID Number cannot be empty"]
+    return [True, "success"]
 
 def validate_pii_type(pii_type):
-    # PII Type validation logic goes here (if any)
-    return True
+    if not pii_type:
+        return [False, "ID Type cannot be empty"]
+    if not pii_type in [r.value for r in IDType]:
+        return [False, "Invalid ID Type"]
+    return [True, "success"]
 
 def validate_mobile_no(mobile_no):
-    # Mobile number should be a 10 to 12-digit number
-    return mobile_no and mobile_no.isdigit() and 10 <= len(mobile_no) <= 12
+    if not mobile_no:
+        return [False, "Mobile No cannot be empty"]
+    if not mobile_no.isdigit() and 10 <= len(mobile_no) <= 12:
+        return [False, "Invalid Mobile No"]
+    return [True, "success"]
 
 def validate_dob(dob):
-    # Date of Birth should be a valid date in the past
+    if not dob:
+        return [False, "DOB cannot be empty"]
     try:
-        dob = datetime.datetime.strptime(dob, "%Y-%m-%d")
-        return dob.date() <= datetime.date.today()
-    except ValueError:
-        return False
+        dob_date = datetime.datetime.strptime(dob, "%Y-%m-%d").date()
+        today = datetime.date.today()
+        eighteen_years_ago = today - datetime.timedelta(days=365*18)
+        return dob_date <= eighteen_years_ago
+    except Exception:
+        return [False, "Invalid DOB, User must be at least 18 years old"]
+    return [True, "success"]

@@ -51,6 +51,11 @@ class AuthorizedType(str, enum.Enum):
     PROFILE = "PROFILE"
     TRANSACTION = "TRANSACTION"
 
+class IDType(str, enum.Enum):
+    PASSPORT = "PASSPORT"
+    SSN = "SSN"
+    LICENSE = "LICENSE"
+
 
 @dataclass
 class User(Base):

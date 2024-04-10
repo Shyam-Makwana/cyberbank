@@ -82,20 +82,28 @@ def delete_account(account_id=None):
                 message = "Account ID is required in the request"
                 return jsonify({'message': message}), 400
             account_id = UUID(req_data["account_id"])
-        else:
-            account_id = account_id
+            print(account_id)
             curr_user = session.query(User).get(UUID(g.user_id))
+            print("122222222")
             curr_account = session.query(Account).filter_by(id=account_id).one()
+            print(str(curr_user.id))
+            print(str(curr_account.user_id))
             if curr_user.id != curr_account.user_id:
                 message = "Unauthorized Request: User is not authorized to delete this account"
                 return jsonify({'message': message}), 401
-
+        else:
+            account_id = account_id
+        print("Yooo")
         delete_transactions(account_id)
+        print("Hi")
         account_to_delete = session.query(Account).filter_by(id=account_id).one()
+        print("Hey")
         account_to_delete.deleted_at = datetime.datetime.utcnow()
+        print("zzzz")
         session.add(account_to_delete)
         session.commit()
     except Exception as e:
+        print("Hello1")
         session.rollback()
         message = "An error occurred while processing the request"
         return jsonify({'message': message}), 500
@@ -113,6 +121,7 @@ def delete_transactions(account_id):
             session.add(transaction)
         session.commit()
     except Exception as e:
+        print("Hello2")
         session.rollback()
         raise e
     finally:
