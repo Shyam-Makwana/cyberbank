@@ -258,7 +258,7 @@ def authorize_profile_transaction():
                 session.commit()
                 return jsonify({"message": "success"}), 200
 
-        elif auth_type == "DELETE":
+        elif auth_type == "PROFILE":
             id = UUID(data.get("id"))
             auth_obj = session.query(Authorized).filter(Authorized.review_id == id, Authorized.auth_type == AuthorizedType.PROFILE).first()
             if auth_obj is not None:

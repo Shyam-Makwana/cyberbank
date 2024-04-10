@@ -178,6 +178,18 @@ def get_all():
 
         if current_user.role != Role.ADMIN:
             return jsonify({"message": "role type mismatched"}), 401
+        is_deleted = request.args.get("is_deleted") == "True"
+        if is_deleted:
+            res = []
+            deleted_users = session.query(Authorized).filter(Authorized.auth_type == AuthorizedType.DELETE).all()
+            for d in deleted_users:
+                user_id = d.review_id
+                u = session.query(User).filter(User.id == user_id, User.deleted_at.is_(None)).first()
+                if u is None:
+                    continue
+                res.append(u)
+            return jsonify({"message": "success", "data": res}), 200
+
         if role_type == "All":
             all_users = session.query(User).filter(User.deleted_at.is_(None), User.role != Role.ADMIN).order_by(User.created_at.desc()).all()
             # print(type(all_users), all_users[0].__dict__)
