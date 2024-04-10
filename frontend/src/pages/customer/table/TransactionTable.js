@@ -2,7 +2,7 @@ import { useCallback, useMemo } from "react";
 import { MaterialReactTable, createMRTColumnHelper, useMaterialReactTable } from "material-react-table";
 import { Box, Typography, Button, Tooltip, IconButton, MenuItem } from "@mui/material";
 import { useTheme } from '@mui/material/styles';
-import { Refresh, GppGood, ManageSearch } from "@mui/icons-material";
+import { Refresh, GppGood, ManageSearch, CheckCircle, Cancel } from "@mui/icons-material";
 import dayjs from 'dayjs';
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import { jsPDF } from "jspdf";
@@ -13,19 +13,19 @@ const columnHelper = createMRTColumnHelper();
 const columns = [
     columnHelper.accessor("id", {
         header: "Transaction ID",
-        size: 250,
-    }),
-    columnHelper.accessor("status", {
-        header: "Status",
         size: 100,
     }),
     columnHelper.accessor("from_acc", {
         header: "From Acc",
-        size: 250,
+        size: 100,
     }),
     columnHelper.accessor("to_acc", {
         header: "To Acc",
-        size: 250,
+        size: 100,
+    }),
+    columnHelper.accessor("status", {
+        header: "Status",
+        size: 50,
     }),
     columnHelper.accessor("amount", {
         header: "Amount",
@@ -35,16 +35,16 @@ const columns = [
     columnHelper.accessor("created_at", {
         header: "Time",
         cell: (info) => dayjs(info.value).format('MM/DD/YYYY HH:mm:ss'),
-        size: 100,
+        size: 50,
     }),
     columnHelper.accessor("type", {
         header: "Type",
-        size: 100,
+        size: 50,
     }),
 ];
 
 const TransactionTable = (props) => {
-    const { data, loading, setReFetch, actionLoading, reviewTransaction, authorizeTransaction } = props;
+    const { data, loading, setReFetch, actionLoading, reviewTransaction, authorizeTransaction, approveTransaction, isCustomerTransactionRequest, isMerchantTransactionRequest } = props;
 
     const theme = useTheme();
 
@@ -98,7 +98,7 @@ const TransactionTable = (props) => {
         columns,
         data,
         state: { showLoadingOverlay: actionLoading || loading },
-        initialState: { columnVisibility: { status: false } },
+        initialState: { columnVisibility: { id: false, type: !isCustomerTransactionRequest } },
         muiCircularProgressProps: {
             color: "primary",
             thickness: 5,
@@ -110,7 +110,7 @@ const TransactionTable = (props) => {
         },
         enableFullScreenToggle: false,
         enableRowSelection: true,
-        enableRowActions: true,
+        enableRowActions: !isMerchantTransactionRequest,
         paginationDisplayMode: "pages",
         muiPaginationProps: {
             rowsPerPageOptions: [5, 10, 15, 20, 30],
@@ -129,16 +129,28 @@ const TransactionTable = (props) => {
         }),
 
         renderRowActionMenuItems: ({ row }) => [
-            <Tooltip title='Review Transaction' placement="left">
+            !isMerchantTransactionRequest && !isCustomerTransactionRequest && <Tooltip title='Review Transaction' placement="left">
                 <MenuItem key="review" onClick={() => reviewTransaction(row.original.id)} disabled={row.original?.reviewed_status !== "NOT_INITIATED" || loading || actionLoading}>
                     <ManageSearch sx={{ color: theme.mainColor, mr: 1 }} />
                     <Typography sx={{ color: theme.mainColor, fontWeight: "bold" }}>{getReviewStatus(row.original?.reviewed_status)}</Typography>
                 </MenuItem>
             </Tooltip>,
-            <Tooltip title='Authorize Transaction' placement="left">
+            !isMerchantTransactionRequest && !isCustomerTransactionRequest && <Tooltip title='Authorize Transaction' placement="left">
                 <MenuItem key="authorize" onClick={() => authorizeTransaction(row.original.id)} disabled={row.original?.is_authorized || loading || actionLoading}>
                     <GppGood sx={{ color: theme.mainColor, mr: 1 }} />
                     <Typography sx={{ color: theme.mainColor, fontWeight: "bold" }}>{row.original?.is_authorized ? "Transaction Authorized" : "Authorize Transaction"}</Typography>
+                </MenuItem>
+            </Tooltip>,
+            !isMerchantTransactionRequest && isCustomerTransactionRequest && <Tooltip title='Approve Transaction' placement="left">
+                <MenuItem key="approve" onClick={() => approveTransaction(row.original.id)} disabled={row.original?.status !== "Review" || loading || actionLoading}>
+                    <CheckCircle sx={{ color: theme.mainColor, mr: 1 }} />
+                    <Typography sx={{ color: theme.mainColor, fontWeight: "bold" }}>{row.original?.status === "Review" ? "Approve" : "Approved"}</Typography>
+                </MenuItem>
+            </Tooltip>,
+            !isMerchantTransactionRequest && isCustomerTransactionRequest && <Tooltip title='Reject Transaction' placement="left">
+                <MenuItem key="reject" onClick={() => approveTransaction(row.original.id)} disabled={row.original?.status !== "Review" || loading || actionLoading}>
+                    <Cancel sx={{ color: theme.mainColor, mr: 1 }} />
+                    <Typography sx={{ color: theme.mainColor, fontWeight: "bold" }}>{row.original?.status === "Review" ? "Reject" : "Rejected"}</Typography>
                 </MenuItem>
             </Tooltip>
         ],

@@ -227,7 +227,7 @@ const SignUp = () => {
 
       if (response.data.user) {
         notifySuccess('Signup Successful!');
-        navigate('/login');
+        navigate('/login', { replace: true });
       } else {
         notifyError('Signup failed');
       }

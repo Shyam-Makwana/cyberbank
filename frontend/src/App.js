@@ -1,5 +1,5 @@
 import './index.css';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes, Navigate } from 'react-router-dom';
 import { Box } from '@mui/material';
 import useAuth from './hooks/useAuth';
 import CustomerSidebar from './components/customer/sidebar/SideBar';
@@ -13,7 +13,8 @@ import About from './pages/common/about/About';
 import Contact from './pages/common/contact/Contact';
 import SignUp from './pages/common/sign-up/SignUp';
 import Login from './pages/common/login/Login';
-import ForgotPassword  from './pages/common/forgot-password/ForgotPassword';
+import Logout from './pages/common/logout/Logout';
+import ForgotPassword from './pages/common/forgot-password/ForgotPassword';
 import NewPassword from './pages/common/new-password/NewPassword';
 import NotFound from './components/common/not-found/NotFound';
 import Loading from './components/common/loading/Loading';
@@ -50,12 +51,14 @@ const App = () => {
           <Route exact path="/home" element={<Home />} />
           <Route exact path="/contact" element={<Contact />} />
           <Route exact path="/about" element={<About />} />
-          <Route exact path="/about" element={<About />} />
           <Route exact path="/forgot-password" element={<ForgotPassword />} />
           <Route exact path="/forgot-password/:token" element={<NewPassword />} />
           {token ? (
             <>
               <Route exact path="/banking" element={renderSidebar()} />
+              <Route path="/login" element={<Logout />} />
+              <Route path="/sign-up" element={<Navigate replace to="/home" />} />
+              <Route path="/internal-sign-up" element={<Navigate replace to="/home" />} />
             </>
           ) : (
             <>
