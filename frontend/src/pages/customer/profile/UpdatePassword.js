@@ -31,8 +31,9 @@ const UpdatePassword = (props) => {
 
   const { buttonTheme } = props;
 
-  const [userPassword, setUserPassword] = useState({ curr_password: '', new_password: '', confirm_new_password: '', show_curr_password: false, show_new_password: false, show_confirm_new_password: false });
+  const [formData, setFormData] = useState({ curr_password: '', new_password: '', confirm_new_password: '', show_curr_password: false, show_new_password: false, show_confirm_new_password: false });
   const [updPwdLoading, setUpdPwdLoading] = useState(false);
+  const [errors, setErrors] = useState({});
 
   const theme = useTheme();
 
@@ -49,24 +50,67 @@ const UpdatePassword = (props) => {
     return lengthCheck && uppercaseCheck && lowercaseCheck && numberCheck && symbolCheck;
   }, []);
 
-  const handleChangePassword = (event) => {
+  const validateField = useCallback((name, value) => {
+    switch (name) {
+      case 'curr_password':
+        if (value.trim().length === 0) {
+          return 'This field is required';
+        }
+        return '';
+      case 'new_password':
+        if (value.trim().length === 0) {
+          return 'This field is required';
+        }
+        return checkPasswordCriteria(value.trim()) ? '' : 'Password criteria does not match';
+      case 'confirm_new_password':
+        if (value.length > 0) {
+          return value === formData.new_password ? '' : 'Password does not match';
+        }
+        if (value.trim().length === 0) {
+          return 'This field is required';
+        }
+        return '';
+      default:
+        return '';
+    }
+  }, [checkPasswordCriteria, formData.new_password]);
+
+  const handleInputChange = (event) => {
     const { name, value } = event.target;
-    setUserPassword(prev => ({ ...prev, [name]: value }));
+    setFormData({ ...formData, [name]: value });
+    if (errors[name]) {
+      setErrors({ ...errors, [name]: '' });
+    }
   };
 
   const handleClearPassword = () => {
-    setUserPassword(prev => (
+    setFormData(prev => (
       Object.keys(prev).reduce((acc, key) => {
         acc[key] = typeof prev[key] === 'boolean' ? false : '';
         return acc;
       }, {})
     ));
+    setErrors({});
   };
 
-  const handleUpdatePassword = async () => {
+  const handleUpdatePassword = async (e) => {
+    e.preventDefault();
+    let newErrors = {};
+    Object.keys(formData).forEach((key) => {
+      const error = validateField(key, formData[key]);
+      if (error) {
+        newErrors[key] = error;
+      }
+    });
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+
     setUpdPwdLoading(true);
     try {
-      const response = await axiosInstance.post('/customer/user-info/update-password', userPassword);
+      const response = await axiosInstance.post('/customer/user-info/update-password', formData);
       console.log(response);
       if (response.data.message) {
         notifySuccess(response.data.message);
@@ -95,19 +139,21 @@ const UpdatePassword = (props) => {
             <CustomInput
               id="curr_password-input"
               name="curr_password"
-              value={userPassword['curr_password']}
-              onChange={handleChangePassword}
+              value={formData['curr_password']}
+              onChange={handleInputChange}
               disabled={updPwdLoading}
-              type={userPassword.confirm_curr_password ? 'text' : 'password'}
+              type={formData.confirm_curr_password ? 'text' : 'password'}
+              error={!!errors.curr_password}
+              helperText={errors.curr_password}
               InputProps={{
                 endAdornment: (
                   <InputAdornment position="end">
                     <IconButton
                       aria-label="toggle password visibility"
-                      onClick={() => setUserPassword(prev => ({ ...prev, confirm_curr_password: !prev.confirm_curr_password }))}
+                      onClick={() => setFormData(prev => ({ ...prev, confirm_curr_password: !prev.confirm_curr_password }))}
                       onMouseDown={handleMouseDownPassword}
                     >
-                      {userPassword.confirm_curr_password ? <VisibilityOff /> : <Visibility />}
+                      {formData.confirm_curr_password ? <VisibilityOff /> : <Visibility />}
                     </IconButton>
                   </InputAdornment>
                 ),
@@ -123,19 +169,21 @@ const UpdatePassword = (props) => {
             <CustomInput
               id="new_password-input"
               name="new_password"
-              value={userPassword['new_password']}
-              onChange={handleChangePassword}
+              value={formData['new_password']}
+              onChange={handleInputChange}
               disabled={updPwdLoading}
-              type={userPassword.show_new_password ? 'text' : 'password'}
+              type={formData.show_new_password ? 'text' : 'password'}
+              error={!!errors.new_password}
+              helperText={errors.new_password}
               InputProps={{
                 endAdornment: (
                   <InputAdornment position="end">
                     <IconButton
                       aria-label="toggle password visibility"
-                      onClick={() => setUserPassword(prev => ({ ...prev, show_new_password: !prev.show_new_password }))}
+                      onClick={() => setFormData(prev => ({ ...prev, show_new_password: !prev.show_new_password }))}
                       onMouseDown={handleMouseDownPassword}
                     >
-                      {userPassword.show_new_password ? <VisibilityOff /> : <Visibility />}
+                      {formData.show_new_password ? <VisibilityOff /> : <Visibility />}
                     </IconButton>
                   </InputAdornment>
                 ),
@@ -151,19 +199,21 @@ const UpdatePassword = (props) => {
             <CustomInput
               id="confirm_new_password-input"
               name="confirm_new_password"
-              value={userPassword['confirm_new_password']}
-              onChange={handleChangePassword}
+              value={formData['confirm_new_password']}
+              onChange={handleInputChange}
               disabled={updPwdLoading}
-              type={userPassword.show_confirm_new_password ? 'text' : 'password'}
+              type={formData.show_confirm_new_password ? 'text' : 'password'}
+              error={!!errors.confirm_new_password}
+              helperText={errors.confirm_new_password}
               InputProps={{
                 endAdornment: (
                   <InputAdornment position="end">
                     <IconButton
                       aria-label="toggle password visibility"
-                      onClick={() => setUserPassword(prev => ({ ...prev, show_confirm_new_password: !prev.show_confirm_new_password }))}
+                      onClick={() => setFormData(prev => ({ ...prev, show_confirm_new_password: !prev.show_confirm_new_password }))}
                       onMouseDown={handleMouseDownPassword}
                     >
-                      {userPassword.show_confirm_new_password ? <VisibilityOff /> : <Visibility />}
+                      {formData.show_confirm_new_password ? <VisibilityOff /> : <Visibility />}
                     </IconButton>
                   </InputAdornment>
                 ),
@@ -172,7 +222,7 @@ const UpdatePassword = (props) => {
           </FormControl>
         </Grid>
         <Grid item xs={12}>
-          {userPassword['new_password'] && (
+          {formData['new_password'] && (
             <Typography
               variant="body2"
               sx={{
@@ -182,10 +232,10 @@ const UpdatePassword = (props) => {
                 mt: -2,
                 mb: 2,
                 fontSize: "16px",
-                color: checkPasswordCriteria(userPassword['new_password']) ? "green" : "red",
+                color: checkPasswordCriteria(formData['new_password']) ? "green" : "red",
               }}
             >
-              {checkPasswordCriteria(userPassword['new_password']) ?
+              {checkPasswordCriteria(formData['new_password']) ?
                 <CheckCircle sx={{ fontSize: 20, mr: 1, color: "green" }} /> :
                 <Cancel sx={{ fontSize: 20, mr: 1, color: "red" }} />}
               At least 12 characters long, a combination of uppercase letters, lowercase letters, numbers, and symbols.

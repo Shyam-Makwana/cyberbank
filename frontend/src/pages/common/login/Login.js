@@ -8,7 +8,7 @@ import LoadingButton from '@mui/lab/LoadingButton';
 import ReCAPTCHA from "react-google-recaptcha";
 import { useTheme } from '@mui/material/styles';
 import { notifyError, notifySuccess } from "../../../components/common/toast/ToastFunc";
-import LoginImage from "../../../assests/images/login.png";
+import LoginImage from "../../../assests/images/login.jpg";
 // import OTPDialog from '../../../components/common/otp-input/OTPDialog';
 
 const Login = () => {
@@ -97,7 +97,7 @@ const Login = () => {
 
             {/* {showOTPDialog && <OTPDialog onVerified={handleSubmit} showOTPDialog={showOTPDialog} setShowOTPDialog={setShowOTPDialog} userId={formData.user_id} otpSource={"Login"} />} */}
             <Grid container spacing={2} sx={{ alignItems: 'center', justifyContent: 'center', height: 'calc(100vh - 65px)' }}>
-                <Grid item xs={12} md={4} lg={4}>
+                <Grid item xs={12} md={5}>
                     <Box
                         sx={{
                             display: 'flex',
@@ -115,9 +115,8 @@ const Login = () => {
                         <Box
                             component="img"
                             sx={{
-                                height: 350,
+                                height: 470,
                                 width: 470,
-                                mt: 3
                             }}
                             alt="Login Image"
                             src={LoginImage} // Update this path with the actual image path
@@ -125,7 +124,7 @@ const Login = () => {
                     </Box>
                 </Grid>
 
-                <Grid item xs={12} md={8} lg={8}
+                <Grid item xs={12} md={7}
                     sx={{
                         display: 'flex',
                         flexDirection: 'column',
@@ -207,7 +206,7 @@ const Login = () => {
                                 </LoadingButton>
                             </Grid>
                             <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-                                <Link to="#" style={{ textDecoration: 'none', color: theme.mainColor }}>
+                                <Link to="/forgot-password" style={{ textDecoration: 'none', color: theme.mainColor }}>
                                     <Typography sx={{ fontSize: "18px", fontWeight: "500" }}>
                                         Forgot password?
                                     </Typography>

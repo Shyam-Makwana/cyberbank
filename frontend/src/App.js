@@ -13,6 +13,8 @@ import About from './pages/common/about/About';
 import Contact from './pages/common/contact/Contact';
 import SignUp from './pages/common/sign-up/SignUp';
 import Login from './pages/common/login/Login';
+import ForgotPassword  from './pages/common/forgot-password/ForgotPassword';
+import NewPassword from './pages/common/new-password/NewPassword';
 import NotFound from './components/common/not-found/NotFound';
 import Loading from './components/common/loading/Loading';
 import Toast from "./components/common/toast/Toast";
@@ -48,6 +50,9 @@ const App = () => {
           <Route exact path="/home" element={<Home />} />
           <Route exact path="/contact" element={<Contact />} />
           <Route exact path="/about" element={<About />} />
+          <Route exact path="/about" element={<About />} />
+          <Route exact path="/forgot-password" element={<ForgotPassword />} />
+          <Route exact path="/forgot-password/:token" element={<NewPassword />} />
           {token ? (
             <>
               <Route exact path="/banking" element={renderSidebar()} />

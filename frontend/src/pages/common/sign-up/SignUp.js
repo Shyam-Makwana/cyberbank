@@ -16,7 +16,7 @@ import 'react-simple-keyboard/build/css/index.css';
 import { Visibility, VisibilityOff, Send, CheckCircle, Cancel } from '@mui/icons-material';
 import { notifySuccess, notifyError } from '../../../components/common/toast/ToastFunc';
 import usStatesList from '../../../assests/data/usStatesList';
-import SignUpImage from "../../../assests/images/signup.png";
+import Image from "../../../assests/images/signup.jpg";
 
 const SignUp = () => {
 
@@ -258,12 +258,12 @@ const SignUp = () => {
           <Box
             component="img"
             sx={{
-              height: 350,
-              width: 470,
+              height: 500,
+              width: 500,
               mt: 3
             }}
-            alt="Registration Image"
-            src={SignUpImage}
+            alt="Sign Up Image"
+            src={Image}
           />
         </Box>
       </Grid>
