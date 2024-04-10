@@ -2,7 +2,7 @@ import re
 from datetime import datetime, timedelta
 from enum import Enum
 from db.models import Role, IDType, AccountType
-from us_states import us_states
+from static.data import us_states
 
 # class Role(Enum):
 #     CUSTOMER = "CUSTOMER"
