@@ -4,11 +4,12 @@ import { useTheme } from '@mui/material/styles';
 import axiosInstance from "../../../api/axios";
 import dayjs from 'dayjs';
 import Table from "./Table";
-import { notifyError } from "../../../components/common/toast/ToastFunc";
+import { notifyError, notifySuccess } from "../../../components/common/toast/ToastFunc";
 
 const Transactions = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState(false);
   const [reFetch, setReFetch] = useState(false);
   const [transactionType, setTransactionType] = useState("All");
 
@@ -27,18 +28,30 @@ const Transactions = () => {
     setData(formattedData);
   }, []);
 
+  const authorizeTransaction = useCallback(async (transaction_id) => {
+    setActionLoading(true);
+    try {
+      const response = await axiosInstance.post('/auth/authorize-profile-transaction', { id: transaction_id, auth_type: "Transaction" });
+      notifySuccess(response.data?.message);
+      setReFetch(!reFetch);
+    } catch (error) {
+      console.log(error);
+      notifyError(error.message || "Something went wrong");;
+    } finally {
+      setActionLoading(false);
+    }
+  }, [reFetch, setActionLoading, setReFetch]);
+
   useEffect(() => {
     const getData = async () => {
-      setData([]);
       setLoading(true);
       try {
         const response = await axiosInstance.get('/transaction/get-all', {
           params: {
             status: transactionType,
-            is_payment: "False"
           }
         });
-        formatData(response.data);
+        formatData(response.data.data);
         setLoading(false);
       } catch (error) {
         console.error(error);
@@ -57,9 +70,11 @@ const Transactions = () => {
         data={data}
         setData={setData}
         loading={loading}
+        actionLoading={actionLoading}
         setReFetch={setReFetch}
         transactionType={transactionType}
         setTransactionType={setTransactionType}
+        authorizeTransaction={authorizeTransaction}
       />
     </Box>
   );

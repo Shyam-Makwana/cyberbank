@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { MaterialReactTable, createMRTColumnHelper, useMaterialReactTable } from "material-react-table";
 import { useTheme } from '@mui/material/styles';
-import { Box, Button, Tooltip, IconButton, FormControl, InputLabel, Select, MenuItem } from "@mui/material";
-import { Refresh } from "@mui/icons-material";
+import { Box, Button, Tooltip, IconButton, MenuItem, Typography } from "@mui/material";
+import { Refresh, CheckCircle, Cancel } from "@mui/icons-material";
 import dayjs from 'dayjs';
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import { jsPDF } from "jspdf";
@@ -17,10 +17,6 @@ const columns = [
     }),
     columnHelper.accessor("from_acc", {
         header: "From Acc",
-        size: 150,
-    }),
-    columnHelper.accessor("bank_acc", {
-        header: "Bank Acc",
         size: 150,
     }),
     columnHelper.accessor("to_acc", {
@@ -45,8 +41,8 @@ const columns = [
     }),
 ];
 
-const Table = (props) => {
-    const { data, loading, setReFetch, transactionType, setTransactionType } = props;
+const TransactionTable = (props) => {
+    const { data, loading, actionLoading, setReFetch, approveTransaction, rejectTransaction, reviewTransaction, isReviewTransaction, isTransactionHistory } = props;
 
     const theme = useTheme();
 
@@ -58,33 +54,6 @@ const Table = (props) => {
             },
         }
     }, [theme.mainColor]);
-
-    const selectTheme = useMemo(() => ({
-        '& .MuiInputLabel-root': {
-            color: 'grey',
-            '&.Mui-focused': {
-                color: theme.mainColor,
-            },
-        },
-        '& .MuiOutlinedInput-root': {
-            width: '120px',
-            height: '45px',
-            '& fieldset': {
-                borderColor: 'grey',
-                borderRadius: '8px',
-            },
-            '&:hover fieldset': {
-                borderColor: theme.mainColor,
-            },
-            '&.Mui-focused fieldset': {
-                borderColor: theme.mainColor,
-            },
-        },
-    }), [theme.mainColor]);
-
-    const types = useMemo(() => {
-        return ['All', 'Review', 'Success', 'Reject'];
-    }, []);
 
     const handleExportRows = (rows) => {
         const doc = new jsPDF();
@@ -106,14 +75,14 @@ const Table = (props) => {
             body: tableData,
         });
 
-        doc.save("payment_history_list.pdf");
+        doc.save("transaction_history_list.pdf");
     };
 
     const table = useMaterialReactTable({
         columns,
         data,
-        initialState: { columnVisibility: { type: false } },
-        state: { isLoading: loading },
+        state: { showLoadingOverlay: actionLoading || loading },
+        // initialState: { columnVisibility: { status: false } },
         muiCircularProgressProps: {
             color: "primary",
             thickness: 5,
@@ -126,6 +95,7 @@ const Table = (props) => {
         enableFullScreenToggle: false,
         paginationDisplayMode: "pages",
         enableRowSelection: true,
+        enableRowActions: true && !isTransactionHistory,
         muiPaginationProps: {
             rowsPerPageOptions: [5, 10, 15, 20, 30],
         },
@@ -142,6 +112,30 @@ const Table = (props) => {
             },
         }),
 
+        renderRowActionMenuItems: ({ row }) => [
+            !isTransactionHistory && !isReviewTransaction &&
+            <Tooltip key='Approve Transaction' title='Approve Transaction' placement="left">
+                <MenuItem key="approve" onClick={() => approveTransaction(row.original.id)} disabled={loading || actionLoading}>
+                    <CheckCircle sx={{ color: theme.mainColor, mr: 1 }} />
+                    <Typography sx={{ color: theme.mainColor, fontWeight: "bold" }}>Approve</Typography>
+                </MenuItem>
+            </Tooltip>,
+            !isTransactionHistory && !isReviewTransaction &&
+            <Tooltip key='Reject Transaction' title='Reject Transaction' placement="left">
+                <MenuItem key="reject" onClick={() => rejectTransaction(row.original.id)} disabled={loading || actionLoading}>
+                    <Cancel sx={{ color: theme.mainColor, mr: 1 }} />
+                    <Typography sx={{ color: theme.mainColor, fontWeight: "bold" }}>Reject</Typography>
+                </MenuItem>
+            </Tooltip>,
+            !isTransactionHistory && isReviewTransaction &&
+            <Tooltip key='Review Transaction' title='Review Transaction' placement="left">
+                <MenuItem key="review" onClick={() => reviewTransaction(row.original.id)} disabled={loading || actionLoading}>
+                    <CheckCircle sx={{ color: theme.mainColor, mr: 1 }} />
+                    <Typography sx={{ color: theme.mainColor, fontWeight: "bold" }}>Review</Typography>
+                </MenuItem>
+            </Tooltip>
+        ].filter(Boolean),
+
         renderTopToolbarCustomActions: ({ table }) => (
             <Box
                 sx={{
@@ -155,7 +149,7 @@ const Table = (props) => {
                 <Tooltip arrow title='Refresh Data'>
                     <span>
                         <IconButton
-                            disabled={loading}
+                            disabled={loading || actionLoading}
                             onClick={() => setReFetch((prev) => !prev)}
                             sx={{ color: theme.mainColor }}
                         >
@@ -163,22 +157,10 @@ const Table = (props) => {
                         </IconButton>
                     </span>
                 </Tooltip>
-                <FormControl sx={{ ...selectTheme }}>
-                    <InputLabel>Trans Type</InputLabel>
-                    <Select
-                        label="Trans Type"
-                        name="transactionType"
-                        value={transactionType}
-                        onChange={(event) => setTransactionType(event.target.value)}
-                        disabled={loading}
-                    >
-                        {types.map((type, index) => (
-                            <MenuItem key={index} value={type}>{type}</MenuItem>
-                        ))}
-                    </Select>
-                </FormControl>
                 <Button
-                    disabled={table.getPrePaginationRowModel().rows.length === 0 || loading}
+                    disabled={
+                        table.getPrePaginationRowModel().rows.length === 0 || loading || actionLoading
+                    }
                     onClick={() => handleExportRows(table.getPrePaginationRowModel().rows)}
                     startIcon={<FileDownloadIcon />}
                     variant='outlined'
@@ -187,7 +169,9 @@ const Table = (props) => {
                     Export All
                 </Button>
                 <Button
-                    disabled={(!table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()) || loading}
+                    disabled={
+                        (!table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()) || loading || actionLoading
+                    }
                     onClick={() => handleExportRows(table.getSelectedRowModel().rows)}
                     startIcon={<FileDownloadIcon />}
                     variant='outlined'
@@ -202,4 +186,4 @@ const Table = (props) => {
     return <MaterialReactTable table={table} />;
 };
 
-export default Table;
+export default TransactionTable;

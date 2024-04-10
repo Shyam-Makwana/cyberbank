@@ -8,6 +8,7 @@ common_paths = [
 customer_paths = [
     '/api/auth/generate-otp',
     '/api/auth/verify-otp',
+    '/api/auth/authorize-profile-transaction',
     '/api/customer/account-summary/get-data',
     '/api/customer/account-summary/add-account',
     '/api/customer/account-summary/delete-account',
@@ -17,29 +18,38 @@ customer_paths = [
     '/api/transaction/review-transaction'
 ]
 
-employee_paths = [
-    '/api/customer/user-info/get-all',
-    '/api/transaction/approve-transaction',
-    '/api/transaction/reject-transaction'
-]
-
 merchant_paths = [
     '/api/auth/generate-otp',
     '/api/auth/verify-otp',
+    '/api/auth/authorize-profile-transaction',
     '/api/customer/account-summary/get-data',
     '/api/customer/account-summary/add-account',
     '/api/customer/account-summary/delete-account',
-    '/api/transaction/create-transaction'
+    '/api/transaction/create-transaction',
+    '/api/transaction/review-transaction'
 ]
 
-admin_paths = [
-    '/api/customer/account-summary/delete-user',
-    '/api/customer/user-info/get-all'
+employee_paths = [
+    '/api/customer/user-info/get-all',
+    '/api/transaction/approve-transaction',
+    '/api/transaction/reject-transaction',
+    '/api/transaction/review-transaction',
+    '/api/transaction/get-pending',
+    '/api/transaction/get-authorized'
 ]
 
 manager_paths = [
     '/api/customer/user-info/get-all',
     '/api/transaction/approve-transaction',
+    '/api/transaction/reject-transaction',
+    '/api/transaction/review-transaction',
     '/api/transaction/get-pending',
-    '/api/transaction/reject-transaction'
+    '/api/transaction/get-authorized'
 ]
+
+admin_paths = [
+    '/api/auth/authorize-profile-transaction',
+    '/api/customer/account-summary/delete-user',
+    '/api/customer/user-info/get-all'
+]
+

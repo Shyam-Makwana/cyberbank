@@ -9,7 +9,7 @@ import Profile from '../../../pages/customer/profile/Profile';
 import DebitCredit from '../../../pages/customer/debit-credit/DebitCredit';
 import FundTransfer from '../../../pages/customer/transfer-payment/TransferPayment';
 import TransactionHistory from '../../../pages/customer/transaction-history/TransactionHistory';
-import Requests from '../../../pages/customer/requests/Requests';
+import TransactionRequest from '../../../pages/customer/transaction-request/TransactionRequest';
 
 const SideBar = () => {
 
@@ -18,7 +18,7 @@ const SideBar = () => {
     const [collapsed, setCollapsed] = useState(false);
     const [activeComponent, setActiveComponent] = useState('Account Summary');
 
-    const menus = ['Account Summary', 'Profile', 'Debit/Credit', 'Transfer/Payment', 'Transaction History', 'Requests'];
+    const menus = ['Account Summary', 'Profile', 'Debit/Credit', 'Transfer/Payment', 'Transaction History', 'Transaction Request'];
     const theme = useTheme();
 
     const renderActiveComponent = () => {
@@ -33,8 +33,8 @@ const SideBar = () => {
                 return <FundTransfer />;
             case 'Transaction History':
                 return <TransactionHistory />;
-            case 'Requests':
-                return <Requests />;
+            case 'Transaction Request':
+                return <TransactionRequest />;
             default:
                 return <Typography variant="body1">Select a Menu</Typography>;
         }
@@ -53,7 +53,7 @@ const SideBar = () => {
                     return <CurrencyExchange />;
                 case 'Transaction History':
                     return <RequestQuote />;
-                case 'Requests':
+                case 'Transaction Request':
                     return <FactCheck />;
                 default:
                     return <Home />;

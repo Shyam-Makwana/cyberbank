@@ -85,7 +85,7 @@ const Login = () => {
         }
         catch (error) {
             // Specific error handling logic for this request
-            notifyError(error.message);
+            notifyError(error.message || "Something went wrong");;
         }
         finally {
             setLoading(false);

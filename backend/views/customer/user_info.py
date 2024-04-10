@@ -1,8 +1,9 @@
 from flask import Blueprint, jsonify, g, request
 from werkzeug.security import generate_password_hash, check_password_hash
 from uuid import UUID, uuid4
-from db.models import User, Role
+from db.models import User, Role, Authorized, AuthorizedType
 from db import get_session
+from views.transactions.transaction import add_is_authorized
 user_info = Blueprint("user_info", __name__)
 
 
@@ -100,15 +101,26 @@ def get_all():
         current_user = session.query(User).filter(User.id == user_id, User.deleted_at.is_(None)).first()
         if current_user is None:
             return jsonify({"message", "no user found"}), 404
+        if current_user.role == Role.MANAGER or current_user.role == Role.EMPLOYEE:
+            # return all users form authorized table
+            authorized_users = session.query(Authorized).filter(Authorized.auth_type == AuthorizedType.PROFILE).all()
+            print("list of all authorized users", authorized_users, [auth.review_id for auth in authorized_users])
+            all_users = session.query(User).filter(User.id.in_([auth.review_id for auth in authorized_users])).all()
+            return jsonify({"message": "success", "data": all_users}), 200
+
         if current_user.role != Role.ADMIN:
             return jsonify({"message": "role type mismatched"}), 401
         if role_type == "All":
             all_users = session.query(User).filter(User.deleted_at.is_(None), User.role != Role.ADMIN).order_by(User.created_at.desc()).all()
-            return jsonify(all_users), 200
+            # print(type(all_users), all_users[0].__dict__)
+            all_users = [user.__dict__ for user in all_users]
+            all_users = add_is_authorized(all_users, AuthorizedType.PROFILE)
+            return jsonify({"message": "success", "data": all_users}), 200
         else:
             role_type = Role(role_type.upper())
             all_users = session.query(User).filter(User.role == role_type, User.deleted_at.is_(None)).order_by(User.created_at.desc()).all()
-            return jsonify(all_users), 200
+            return jsonify({"message": "success", "data": all_users}), 200
 
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        print("error occurred", e)
+        return jsonify({"error": e}), 500

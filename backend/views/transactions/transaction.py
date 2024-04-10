@@ -1,6 +1,6 @@
 from flask import Blueprint, jsonify, g
 from flask import request
-from db.models import Transaction, TransactionStatus, TransactionType, Account, User, Role, ReviewStatus
+from db.models import Transaction, TransactionStatus, TransactionType, Account, User, Role, ReviewStatus, Authorized, AuthorizedType
 from db import get_session
 from sqlalchemy import select, or_, and_
 import uuid
@@ -21,40 +21,30 @@ def get_all():
             return jsonify({"message": "no user found!"}), 404
         user = user_resp[0]._asdict()["User"]
         query_status = request.args.get('status')
-        is_payment = request.args.get('is_payment')
-        is_payment = is_payment == "True"
         print("processing user", user, user.role)
         if user.role == Role.ADMIN:
             print("inside admin", user_id)
             if query_status is None or query_status == "":
                 return jsonify({"message": "query params invalid"}), 400
             if query_status == "All":
-                if is_payment:
-                    data = session.execute(select(Transaction).where(Transaction.type == TransactionType.PAYMENT).
-                        order_by(Transaction.created_at.desc())).all()
-                    data = [row._asdict()["Transaction"] for row in data]
-                else: 
                     data = session.execute(select(Transaction).where(Transaction.type != TransactionType.PAYMENT).
                         order_by(Transaction.created_at.desc())).all()
-                    data = [row._asdict()["Transaction"] for row in data]
+                    data = [row._asdict()["Transaction"].__dict__ for row in data]
             else:
                 tran_status = TransactionStatus(query_status.upper())
-                if is_payment:
-                    data = session.execute(select(Transaction).where(and_(Transaction.status == tran_status, Transaction.type == TransactionType.PAYMENT)).
+                data = session.execute(select(Transaction).where(and_(Transaction.status == tran_status, Transaction.type != TransactionType.PAYMENT)).
                                                                      order_by(Transaction.created_at.desc())).all()
-                else:
-                    data = session.execute(select(Transaction).where(and_(Transaction.status == tran_status, Transaction.type != TransactionType.PAYMENT)).
-                                                                     order_by(Transaction.created_at.desc())).all()
-                data = [row._asdict()["Transaction"] for row in data]
-            return jsonify(data)
+                data = [row._asdict()["Transaction"].__dict__ for row in data]
+            data = add_is_authorized(data, AuthorizedType.TRANSACTION)
+            return jsonify({"message": "success", "data": data}), 200
         elif user.role == Role.EMPLOYEE:
             data = session.execute(select(Transaction).where(and_(Transaction.status == TransactionStatus.REVIEW, Transaction.amount <= float(10000)))).all()
             data = [row._asdict()["Transaction"] for row in data]
-            return jsonify(data), 200
+            return jsonify({"message": "success", "data": data}), 200
         elif user.role == Role.MANAGER:
             data = session.execute(select(Transaction).where(and_(Transaction.status == TransactionStatus.REVIEW, Transaction.amount > float(10000)))).all()
             data = [row._asdict()["Transaction"] for row in data]
-            return jsonify(data), 200
+            return jsonify({"message": "success", "data": data}), 200
         data = {}
         acc_resp = session.execute(select(Account).where(Account.user_id == user_id)).all()
         if len(acc_resp) == 0:
@@ -65,10 +55,9 @@ def get_all():
         if user.role == Role.CUSTOMER or user.role == Role.MERCHANT:
             data = session.execute(select(Transaction).where(or_(Transaction.from_acc.in_(acc_ids), Transaction.to_acc.in_(acc_ids))).
                                    order_by(Transaction.created_at.desc())).all()
-            data = [row._asdict()["Transaction"] for row in data]
-            return jsonify(data)
-
-        return jsonify(data), 200
+            data = [row._asdict()["Transaction"].__dict__ for row in data]
+            data = add_is_authorized(data, AuthorizedType.TRANSACTION)
+        return jsonify({"message": "success", "data": data}), 200
     except Exception as e:
         print("error occurred", e, type(e), str(e))
         return jsonify({"message": str(e)}), 500
@@ -217,3 +206,36 @@ def get_pending():
     except Exception as e:
         print("error occurred", e)
         return jsonify({"message": "internal server error"}), 500
+    
+
+@transactions.route("/get-authorized", methods=["GET"])
+def get_authorized_transactions():
+    try:
+        session = get_session()
+        auth_trans = session.query(Authorized).filter(Authorized.auth_type == AuthorizedType.TRANSACTION).all()
+        transactions = session.query(Transaction).filter(Transaction.id.in_([at.review_id for at in auth_trans])).all()
+        return jsonify({"message": "success", "data": transactions}), 200
+    except Exception as e:
+        print("error occurred", e)
+        return jsonify({"message": "internal server error"}), 500
+    
+def add_is_authorized(data, auth_type):
+    try:
+        session = get_session()
+        auth_trans = session.query(Authorized).filter(Authorized.auth_type == auth_type).all()
+        for d in data:
+            print("d type", type(d))
+            added = False
+            for at in auth_trans:
+                if d["id"] == at.review_id:
+                    d["is_authorized"] = True
+                    added = True
+                    break
+            if not added:
+                d["is_authorized"] = False
+            del d["_sa_instance_state"]
+        print("done editing", data[0], type(data[0]))
+        return data
+    except Exception as e:
+        print("error occurred during is auth key", e)
+        return {}

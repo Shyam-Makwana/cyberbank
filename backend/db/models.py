@@ -160,15 +160,15 @@ class OTP(Base):
         return f"OTP (id={self.id}, user_id={self.user_id}, otp={self.otp}, deleted={self.deleted})"
 
 
-# @dataclass
-# class Authorized(Base):
-#     __tablename__ = "authorized"
-#     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
-#     review_id: Mapped[UUID]
-#     authorized_by: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
-#     auth_type: Mapped[AuthorizedType]
-#     created_at: Mapped[datetime.time] = mapped_column(DateTime, default=datetime.datetime.utcnow)
-#     deleted_at: Mapped[datetime.time] = mapped_column(DateTime, nullable=True)
+@dataclass
+class Authorized(Base):
+    __tablename__ = "authorized"
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    review_id: Mapped[UUID]
+    authorized_by: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    auth_type: Mapped[AuthorizedType]
+    created_at: Mapped[datetime.time] = mapped_column(DateTime, default=datetime.datetime.utcnow)
+    deleted_at: Mapped[datetime.time] = mapped_column(DateTime, nullable=True)
     
-#     def __repr__(self) -> str:
-#         return f"Review (id={self.id}, review_id={self.review_id}, review_type={self.review_type}, deleted={self.deleted})"
+    def __repr__(self) -> str:
+        return f"Review (id={self.id}, authorized_by={self.authorized_by}, review_id={self.review_id}, auth_typ={self.auth_type}, deleted={self.deleted_at})"
