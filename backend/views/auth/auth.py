@@ -243,10 +243,10 @@ def authorize_profile_transaction():
         session = get_session()
         data = request.get_json()
         auth_type = str(data.get("auth_type").upper())
-        if auth_type not in ["TRANSACTION", "PROFILE"]:
+        if auth_type not in ["TRANSACTION", "PROFILE", "DELETE"]:
             return jsonify({"message": "not supported auth_type"}), 400
-        id = UUID(data.get("id"))
         if auth_type == "TRANSACTION":
+            id = UUID(data.get("id"))
             auth_obj = session.query(Authorized).filter(Authorized.review_id == id, Authorized.auth_type == AuthorizedType.TRANSACTION).first()
             if auth_obj is not None:
                 print("auth obj exists", auth_obj)
@@ -258,7 +258,8 @@ def authorize_profile_transaction():
                 session.commit()
                 return jsonify({"message": "success"}), 200
 
-        else:
+        elif auth_type == "DELETE":
+            id = UUID(data.get("id"))
             auth_obj = session.query(Authorized).filter(Authorized.review_id == id, Authorized.auth_type == AuthorizedType.PROFILE).first()
             if auth_obj is not None:
                 print("auth obj exists", auth_obj)
@@ -269,6 +270,12 @@ def authorize_profile_transaction():
                 session.add(auth_obj)
                 session.commit()
                 return jsonify({"message": "success"}), 200
+        else:
+            auth_obj = Authorized(review_id=user_id, auth_type=AuthorizedType.DELETE, authorized_by=user_id)
+            session.add(auth_obj)
+            session.commit()
+            return jsonify({"message": "success"}), 200
+
     except Exception as e:
         print("This is the error: ", e)
         return jsonify({"message": "internal server error"}), 500

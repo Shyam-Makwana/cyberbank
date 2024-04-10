@@ -146,11 +146,15 @@ def approve_transaction(tran_id=None):
         return jsonify({"message": "error"})
 
 @transactions.route("/reject-transaction", methods=["POST"])
-def reject_transaction():
+def reject_transaction(tran_id=None):
     # TODO(ismail): add validation for transaction, check for user role this to be accessed
     try:
         req_data = request.get_json()
-        transaction_id = uuid.UUID(req_data.get("transaction_id"))
+        transaction_id = None
+        if tran_id:
+            transaction_id = tran_id
+        else:
+            transaction_id = uuid.UUID(req_data.get("transaction_id"))
         session = get_session()
         res = session.execute(select(Transaction).where(Transaction.id == transaction_id)).all()
         if len(res) == 0:
@@ -235,15 +239,18 @@ def get_authorized_transactions():
 @transactions.route("/collect-request", methods=["POST"])
 def initiate_collect_request():
     try:
+        session = get_session()
         merchant_id = uuid.UUID(g.user_id)
         req_data = request.get_json()
         customer_acc = uuid.UUID(req_data.get("customer_account"))
         merchant_acc = uuid.UUID(req_data.get("merchant_account"))
-        customer_id = uuid.UUID(req_data.get("customer_id"))
         amt = float(req_data.get("amount"))
         transaction_id = create_transaction(customer_acc, merchant_acc, amt)
+        account_res = session.query(Account).get(customer_acc)
+        if account_res is None:
+            return jsonify({"message": "account doesn't exists"}), 400
+        customer_id = account_res.user_id
         collect = CollectRequest(merchant_id=merchant_id, customer_id=customer_id, transaction_id=transaction_id)
-        session = get_session()
         session.add(collect)
         session.commit()
         return jsonify({"message": "success"}), 200
@@ -280,7 +287,7 @@ def get_collect_requests():
         print("error occurred", e)
         return jsonify({"message": "error occurred while initiating collect request"}), 500
 
-@transactions.route("/approve-collect-request", methods=["POST"])
+@transactions.route("/update-collect-request", methods=["POST"])
 def approve_collect_request():
     try:
         user_id = uuid.UUID(g.user_id)
@@ -288,9 +295,13 @@ def approve_collect_request():
         req_data = request.get_json()
         collect_id = uuid.UUID(req_data.get("id"))
         collect_res = session.query(CollectRequest).get(collect_id)
+        update_type = str(req_data.get("update_type")).upper()
         if collect_res.customer_id != user_id:
             print("invalid customer", collect_res, user_id)
-        return approve_transaction(collect_res.transaction_id)
+        if update_type == "APPROVE":
+            return approve_transaction(collect_res.transaction_id)
+        else:
+            return reject_transaction(collect_res.transaction_id)
 
     except Exception as e:
         print("error occurred", e)
