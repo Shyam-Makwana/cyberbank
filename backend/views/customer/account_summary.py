@@ -30,6 +30,8 @@ def get_data():
     except Exception as e:
         session.rollback()
         return jsonify({"message": "An error occurred while processing the request"}), 500
+    finally:
+        session.close()
 
 @account_summary.route("/add-account", methods=["POST"])
 def add_account():
@@ -55,6 +57,8 @@ def add_account():
     except Exception as e:
         session.rollback()
         return jsonify({"message": "An error occurred while processing the request"}), 500
+    finally:
+        session.close()
 
 @account_summary.route("/delete-user", methods=["POST"])
 def delete_user(user_id=None):
@@ -85,6 +89,8 @@ def delete_user(user_id=None):
     except Exception as e:
         session.rollback()
         return jsonify({"message": "An error occurred while processing the request"}), 500
+    finally:
+        session.close()
 
 @account_summary.route("/delete-account", methods=["POST"])
 def delete_account(account_id=None):
@@ -116,7 +122,8 @@ def delete_account(account_id=None):
     except Exception as e:
         session.rollback()
         return jsonify({"message": "An error occurred while processing the request"}), 500
-
+    finally:
+        session.close()
 
 def delete_transactions(account_id):
     try:
@@ -132,6 +139,8 @@ def delete_transactions(account_id):
     except Exception as e:
         session.rollback()
         return jsonify({"message": "An error occurred while processing the request"}), 500
+    finally:
+        session.close()
 
 def delete_otps(user_id):
     try:
@@ -147,3 +156,5 @@ def delete_otps(user_id):
     except Exception as e:
         session.rollback()
         return jsonify({"message": "An error occurred while processing the request"}), 500
+    finally:
+        session.close()

@@ -142,7 +142,8 @@ def signup():
     except Exception as e:
         session.rollback()
         return jsonify({"message": "An error occurred while processing the request"}), 500
-
+    finally:
+        session.close()
 
 @auth.route("/login", methods=["POST"])
 def login():
@@ -174,7 +175,9 @@ def login():
     except Exception as e:
         session.rollback()
         return jsonify({"message": "An error occurred while processing the request"}), 500
-
+    finally:
+        session.close()
+        
 @auth.route("/generate-otp", methods=["POST"])
 def generate_otp():
     data = request.get_json()
