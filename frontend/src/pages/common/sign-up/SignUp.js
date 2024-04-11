@@ -164,13 +164,13 @@ const SignUp = () => {
       case 'id_type':
         return ['Passport', 'License', 'SSN'].includes(value) ? '' : 'Invalid ID type';
       case 'account_types':
-        if (formData.role === "Customer")
+        if (!isInternalSignUp)
           return value.length > 0 ? '' : 'At least one account type is required';
         return '';
       case 'role':
         return roles.includes(value) ? '' : 'Please select role';
       case 'master_password':
-        if (value.trim().length === 0) {
+        if (isInternalSignUp && value.trim().length === 0) {
           return 'This field is required';
         }
         return '';

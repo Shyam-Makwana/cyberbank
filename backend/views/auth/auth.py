@@ -20,9 +20,18 @@ def signup():
     try:
         data = request.get_json()
 
-        master_password_validation = validate_master_password(data.get('master_password'))
-        if not master_password_validation[0]:
-            return jsonify({"message": master_password_validation[1]}), 400
+        is_internal_signup = False
+        roles = ['EMPLOYEE', 'MANAGER', 'ADMIN']
+        for r in roles:
+            if r == data.get('role').upper():
+                is_internal_signup = True
+                break
+
+        # Validate master password if it is internal sign up
+        if is_internal_signup:
+            master_password_validation = validate_master_password(data.get('master_password'))
+            if not master_password_validation[0]:
+                return jsonify({"message": master_password_validation[1]}), 400
 
         # Validate email
         email_validation = validate_email(data.get('email_id'))
@@ -89,12 +98,13 @@ def signup():
         if not dob_validation[0]:
             return jsonify({"message": dob_validation[1]}), 400
 
-        # Validate account types
-        account_types = data.get('account_types', [])
-        for account_type in account_types:
-            account_type_validation = validate_account_type(account_type)
-            if not account_type_validation[0]:
-                return jsonify({"message": account_type_validation[1]}), 400
+        # Validate account types if it is not internal sign up
+        if not is_internal_signup:
+            account_types = data.get('account_types', [])
+            for account_type in account_types:
+                account_type_validation = validate_account_type(account_type)
+                if not account_type_validation[0]:
+                    return jsonify({"message": account_type_validation[1]}), 400
         
         existing_user_email = session.query(User).filter(
         User.email_id == data['email_id'],
