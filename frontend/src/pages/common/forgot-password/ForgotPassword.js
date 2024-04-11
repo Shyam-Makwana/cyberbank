@@ -60,9 +60,9 @@ const ForgotPassword = () => {
     captchaRef.current.reset();
 
     try {
-      const response = await axiosInstance.post('/auth/forgot-password', { user_id: userID });
+      const response = await axiosInstance.post('/customer/user-info/forgot-password', { user_id: userID });
       notifySuccess(response.data?.message);
-      navigate("/login", { replace: true });
+      navigate("/login");
     }
     catch (error) {
       // Specific error handling logic for this request

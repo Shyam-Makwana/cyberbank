@@ -1,6 +1,6 @@
 import { useState, useRef, useMemo, useCallback } from 'react';
 import axiosInstance from '../../../api/axios';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { Box, Typography, TextField, Grid, IconButton, InputAdornment } from '@mui/material';
 import { Visibility, VisibilityOff, VpnKey, CheckCircle, Cancel } from '@mui/icons-material';
 import LoadingButton from '@mui/lab/LoadingButton';
@@ -9,11 +9,13 @@ import { useTheme } from '@mui/material/styles';
 import { notifyError, notifySuccess } from "../../../components/common/toast/ToastFunc";
 import Image from "../../../assests/images/new_password.jpg";
 
-const NewPassword = () => {
+const ResetPassword = () => {
 
   const theme = useTheme();
 
   const { token } = useParams();
+
+  const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({ new_password: '', confirm_new_password: '', show_new_password: false, show_confirm_new_password: false });
@@ -60,7 +62,7 @@ const NewPassword = () => {
   }), [theme.mainColor]);
 
   const checkPasswordCriteria = useCallback((password) => {
-    const lengthCheck = password.length >= 12;
+    const lengthCheck = password.length >= 10;
     const uppercaseCheck = /[A-Z]/.test(password);
     const lowercaseCheck = /[a-z]/.test(password);
     const numberCheck = /\d/.test(password);
@@ -118,8 +120,9 @@ const NewPassword = () => {
     captchaRef.current.reset();
 
     try {
-      const response = await axiosInstance.post('/auth/new-password', { new_password: formData.new_password, confirm_new_password: formData.confirm_new_password, token: token });
+      const response = await axiosInstance.post('/customer/user-info/reset-password', { new_password: formData.new_password, confirm_new_password: formData.confirm_new_password, reset_token: token });
       notifySuccess(response.data?.message);
+      navigate("/login");
     }
     catch (error) {
       // Specific error handling logic for this request
@@ -128,7 +131,7 @@ const NewPassword = () => {
     finally {
       setLoading(false);
     }
-  }, [formData, token, validateField]);
+  }, [formData, navigate, token, validateField]);
 
   return (
     <>
@@ -257,7 +260,7 @@ const NewPassword = () => {
                     {checkPasswordCriteria(formData.new_password) ?
                       <CheckCircle sx={{ fontSize: 20, mr: 1, color: "green" }} /> :
                       <Cancel sx={{ fontSize: 20, mr: 1, color: "red" }} />}
-                    At least 12 characters long, a combination of uppercase letters, lowercase letters, numbers, and symbols.
+                    At least 10 characters long, a combination of uppercase letters, lowercase letters, numbers, and symbols.
                   </Typography>
                 )}
               </Grid>
@@ -288,4 +291,4 @@ const NewPassword = () => {
   );
 };
 
-export default NewPassword;
+export default ResetPassword;

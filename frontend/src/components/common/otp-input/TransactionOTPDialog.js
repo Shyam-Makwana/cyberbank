@@ -5,10 +5,10 @@ import { useTheme } from '@mui/material/styles';
 import { Send, Verified, Close } from '@mui/icons-material';
 import axiosInstance from '../../../api/axios';
 import OtpInput from 'react-otp-input';
-import { notifySuccess, notifyError } from "../../../components/common/toast/ToastFunc";
+import { notifySuccess, notifyError } from "../toast/ToastFunc";
 
-const OTPDialog = (props) => {
-  const { onVerified, showOTPDialog, setShowOTPDialog, otpSource } = props;
+const TransactionOTPDialog = (props) => {
+  const { onVerified, showTransactionOTPDialog, setShowTransactionOTPDialog, otpSource } = props;
   const [otp, setOtp] = useState('');
   const [showWarning, setShowWarning] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -51,7 +51,7 @@ const OTPDialog = (props) => {
       });
       if (response.data.success) {
         notifySuccess(response.data.success)
-        setShowOTPDialog(false);
+        setShowTransactionOTPDialog(false);
         onVerified();
       }
     } catch (error) {
@@ -60,10 +60,10 @@ const OTPDialog = (props) => {
     } finally {
       setLoading(false);
     }
-  }, [onVerified, otp, otpSource, setShowOTPDialog]);
+  }, [onVerified, otp, otpSource, setShowTransactionOTPDialog]);
 
   return (
-    <Dialog open={showOTPDialog}>
+    <Dialog open={showTransactionOTPDialog}>
       <DialogTitle sx={{ fontSize: 23, mb: 2 }}>OTP Verification</DialogTitle>
       <DialogContent>
         {showWarning ? (
@@ -89,7 +89,7 @@ const OTPDialog = (props) => {
       <DialogActions>
         {showWarning ? (
           <>
-            <Button onClick={() => setShowOTPDialog(false)} startIcon={<Close />} sx={{ mr: 1, color: theme.mainColor }}>Cancel</Button>
+            <Button onClick={() => setShowTransactionOTPDialog(false)} startIcon={<Close />} sx={{ mr: 1, color: theme.mainColor }}>Cancel</Button>
             <LoadingButton
               variant="contained"
               onClick={() => generateOTP()}
@@ -104,7 +104,7 @@ const OTPDialog = (props) => {
           </>
         ) : (
           <>
-            <Button onClick={() => setShowOTPDialog(false)} startIcon={<Close />} sx={{ mr: 1, color: theme.mainColor }}>Cancel</Button>
+            <Button onClick={() => setShowTransactionOTPDialog(false)} startIcon={<Close />} sx={{ mr: 1, color: theme.mainColor }}>Cancel</Button>
             <LoadingButton
               variant="contained"
               onClick={() => verifyOTP()}
@@ -123,4 +123,4 @@ const OTPDialog = (props) => {
   );
 };
 
-export default OTPDialog;
+export default TransactionOTPDialog;

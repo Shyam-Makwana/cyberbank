@@ -1,7 +1,7 @@
 import { createContext, useState, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
-import { notifyError, notifySuccess } from '../components/common/toast/ToastFunc';
+import { notifyError } from '../components/common/toast/ToastFunc';
 
 const AuthContext = createContext();
 
@@ -47,7 +47,7 @@ export const AuthProvider = ({ children }) => {
           expiration: tokenExpirationTime.toISOString()
         })
       );
-      navigate("/banking", { replace: true });
+      navigate("/banking");
     } catch (error) {
       notifyError(error.message || "Something went wrong");;
     }
@@ -58,9 +58,8 @@ export const AuthProvider = ({ children }) => {
       setToken(null);
       setUser({});
       sessionStorage.removeItem('userData');
-      navigate(path, { replace: true });
+      navigate(path);
       setIsAppRendered(true);
-      notifySuccess("You have been logged out.")
     }
     catch (error) {
       notifyError("Something went wrong");
@@ -77,7 +76,7 @@ export const AuthProvider = ({ children }) => {
           "role": sessionData.user?.role,
           "first_name": sessionData.user?.first_name
         })
-        navigate(location.pathname, { replace: true });
+        navigate(location.pathname);
         setIsAppRendered(true);
       }
       else {

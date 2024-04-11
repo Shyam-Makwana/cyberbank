@@ -36,10 +36,10 @@ const TransactionRequest = () => {
     setData(formattedData);
   }, []);
 
-  const approveTransaction = useCallback(async (id) => {
+  const updateTransaction = useCallback(async (id, update_type) => {
     setActionLoading(true);
     try {
-      const response = await axiosInstance.post('/transaction/approve-collect-request', { id });
+      const response = await axiosInstance.post('/transaction/update-collect-request', { id, update_type });
       notifySuccess(response.data?.message);
       setReFetch(!reFetch);
     } catch (error) {
@@ -67,14 +67,14 @@ const TransactionRequest = () => {
   }, [formatData, reFetch]);
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", mt: 3 }}>
+    <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", my: 3 }}>
       <Typography variant="h5" sx={{ mb: 2, color: theme.mainColor }}>Transaction History</Typography>
       <TransactionTable
         data={data}
         setData={setData}
         loading={loading}
         setReFetch={setReFetch}
-        approveTransaction={approveTransaction}
+        updateTransaction={updateTransaction}
         actionLoading={actionLoading}
         isCustomerTransactionRequest={true}
         isMerchantTransactionRequest={isMerchant}

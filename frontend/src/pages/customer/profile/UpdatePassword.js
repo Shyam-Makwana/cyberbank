@@ -42,7 +42,7 @@ const UpdatePassword = (props) => {
   };
 
   const checkPasswordCriteria = useCallback((password) => {
-    const lengthCheck = password.length >= 12;
+    const lengthCheck = password.length >= 10;
     const uppercaseCheck = /[A-Z]/.test(password);
     const lowercaseCheck = /[a-z]/.test(password);
     const numberCheck = /\d/.test(password);
@@ -238,7 +238,7 @@ const UpdatePassword = (props) => {
               {checkPasswordCriteria(formData['new_password']) ?
                 <CheckCircle sx={{ fontSize: 20, mr: 1, color: "green" }} /> :
                 <Cancel sx={{ fontSize: 20, mr: 1, color: "red" }} />}
-              At least 12 characters long, a combination of uppercase letters, lowercase letters, numbers, and symbols.
+              At least 10 characters long, a combination of uppercase letters, lowercase letters, numbers, and symbols.
             </Typography>
           )}
         </Grid>

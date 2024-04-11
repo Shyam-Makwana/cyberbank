@@ -32,10 +32,11 @@ const Requests = () => {
       try {
         const response = await axiosInstance.get('/customer/user-info/get-all', {
           params: {
-            type: "All"
+            type: "All",
+            is_deleted: "True"
           }
         });
-        formatData(response.data);
+        formatData(response.data.data);
       } catch (error) {
         console.error(error);
         notifyError("Something went wrong!");
@@ -47,7 +48,7 @@ const Requests = () => {
   }, [formatData, reFetch]);
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", mt: 3 }}>
+    <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", my: 3 }}>
       <Typography variant="h5" sx={{ mb: 2, color: theme.mainColor }}>Requests</Typography>
       <UserTable
         data={data}
