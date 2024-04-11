@@ -12,6 +12,8 @@ class ProductionConfig(Config):
     MAIL_USE_TLS = os.getenv('MAIL_USE_TLS')
     MAIL_USERNAME = os.getenv('MAIL_USERNAME')
     MAIL_PASSWORD = os.getenv('MAIL_PASSWORD')
+    FRONTEND_API_URL = os.getenv('FRONTEND_API_URL')
+    MASTER_PASSWORD = os.getenv('MASTER_PASSWORD')
 
 class DevelopmentConfig(Config):
     DEBUG = True

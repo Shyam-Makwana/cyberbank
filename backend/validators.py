@@ -1,3 +1,4 @@
+from flask import current_app
 import re
 from datetime import datetime, timedelta
 from enum import Enum
@@ -26,7 +27,7 @@ def validate_email(email):
 def validate_master_password(master_password):
     if not master_password:
         return [False, "Master Password cannot be empty"]
-    if master_password != os.getenv("MASTER_PASSWORD"):
+    if master_password != current_app.config["MASTER_PASSWORD"]:
         return [False, "Incorrect master password"]
     return [True, "success"]
 

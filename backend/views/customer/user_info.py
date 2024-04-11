@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, g, request
+from flask import Blueprint, jsonify, g, request, current_app
 from werkzeug.security import generate_password_hash, check_password_hash
 from uuid import UUID, uuid4
 import secrets
@@ -142,7 +142,9 @@ def forgot_password():
         current_user.reset_token = reset_token
         current_user.expiration_time = expiration_time
         session.commit()
-        reset_url = f"{os.getenv("FRONTEND_API_URL")}/forgot-password/{reset_token}"
+
+        frontend_url = current_app.config["FRONTEND_API_URL"]
+        reset_url = f"{frontend_url}/forgot-password/{reset_token}"
         send_email(email, "Password Reset Link from CyberBank", "Password Reset Link", "Hello, this is your password reset link from CyberBank.\n Click on the link below to reset your password.", reset_url)
         return jsonify({'message': 'Password reset instructions sent to your email.'}), 200
     except Exception as e:
