@@ -152,7 +152,36 @@ def forgot_password():
 
 @user_info.route("/reset-password", methods=["POST"])
 def reset_password():
-    return
+    session = get_session()
+    try:
+        data = request.get_json()
+        if (not data) or ("reset_token" not in data) or (not data['reset_token']) or ("new_password" not in data) or ("confirm_new_password" not in data):
+            return jsonify({"message": "Incomplete data provided"}), 400
+        reset_token = data['reset_token']
+        current_user = session.query(User).filter(
+        User.reset_token == reset_token,
+        User.expiration_time >= datetime.utcnow(),
+        User.deleted_at.is_(None)).first()
+        if current_user is None:
+            return jsonify({"message": "Token Expired"}), 404
+        
+        if data.get('new_password') != data.get('confirm_new_password'):
+             return jsonify({"message": "New Password and Confirm New Password fields should match"}), 400
+        password_validation = validate_password(data.get('new_password'))
+        if not password_validation[0]:
+            return jsonify({"message": password_validation[1]}), 400
+        new_password = data.get('new_password')
+        current_user.password_hash = generate_password_hash(new_password, method='pbkdf2:sha256') 
+        session.commit()
+        return {"message": "Password Reset"}, 200
+    except Exception as e:
+        session.rollback()
+        return jsonify({"message": "An error occurred while processing the request"}), 500   
+    finally:
+        session.close()
+        
+
+
 
 
 @user_info.route("/update-password", methods=["POST"])
