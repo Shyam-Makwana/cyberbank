@@ -9,7 +9,7 @@ from db import models, get_session
 from dotenv import load_dotenv
 from sqlalchemy.exc import SQLAlchemyError
 from flask_jwt_extended import JWTManager, get_jwt_identity, verify_jwt_in_request
-from path_lists import common_paths, customer_paths, employee_paths, merchant_paths, admin_paths, manager_paths
+from path_lists import non_token_paths, common_paths, customer_paths, employee_paths, merchant_paths, admin_paths, manager_paths
 
 load_dotenv()
 
@@ -26,7 +26,7 @@ jwt = JWTManager(app)
 def before_every_request():
     if request.method == 'OPTIONS':
         return handle_preflight_request()
-    if request.path in ['/', '/api/auth/login', '/api/auth/signup', "/api/auth/verify-login-otp"]:
+    if request.path in non_token_paths:
         return 
     else:
         try:

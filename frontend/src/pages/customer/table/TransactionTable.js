@@ -44,7 +44,7 @@ const columns = [
 ];
 
 const TransactionTable = (props) => {
-    const { data, loading, setReFetch, actionLoading, reviewTransaction, authorizeTransaction, approveTransaction, isCustomerTransactionRequest, isMerchantTransactionRequest } = props;
+    const { data, loading, setReFetch, actionLoading, reviewTransaction, authorizeTransaction, updateTransaction, isCustomerTransactionRequest, isMerchantTransactionRequest } = props;
 
     const theme = useTheme();
 
@@ -142,15 +142,15 @@ const TransactionTable = (props) => {
                 </MenuItem>
             </Tooltip>,
             !isMerchantTransactionRequest && isCustomerTransactionRequest && <Tooltip title='Approve Transaction' placement="left">
-                <MenuItem key="approve" onClick={() => approveTransaction(row.original.id)} disabled={row.original?.status !== "Review" || loading || actionLoading}>
+                <MenuItem key="approve" onClick={() => updateTransaction(row.original.id, "Approve")} disabled={row.original?.status !== "Review" || loading || actionLoading}>
                     <CheckCircle sx={{ color: theme.mainColor, mr: 1 }} />
-                    <Typography sx={{ color: theme.mainColor, fontWeight: "bold" }}>{row.original?.status === "Review" ? "Approve" : "Approved"}</Typography>
+                    <Typography sx={{ color: theme.mainColor, fontWeight: "bold" }}>{["Review", "Reject"].includes(row.original?.status) ? "Approve" : "Approved"}</Typography>
                 </MenuItem>
             </Tooltip>,
             !isMerchantTransactionRequest && isCustomerTransactionRequest && <Tooltip title='Reject Transaction' placement="left">
-                <MenuItem key="reject" onClick={() => approveTransaction(row.original.id)} disabled={row.original?.status !== "Review" || loading || actionLoading}>
+                <MenuItem key="reject" onClick={() => updateTransaction(row.original.id, "Reject")} disabled={row.original?.status !== "Review" || loading || actionLoading}>
                     <Cancel sx={{ color: theme.mainColor, mr: 1 }} />
-                    <Typography sx={{ color: theme.mainColor, fontWeight: "bold" }}>{row.original?.status === "Review" ? "Reject" : "Rejected"}</Typography>
+                    <Typography sx={{ color: theme.mainColor, fontWeight: "bold" }}>{["Review", "Success"].includes(row.original?.status) ? "Reject" : "Rejected"}</Typography>
                 </MenuItem>
             </Tooltip>
         ],

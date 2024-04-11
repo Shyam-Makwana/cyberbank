@@ -7,9 +7,9 @@ import { Visibility, VisibilityOff, Login as LoginIcon } from '@mui/icons-materi
 import LoadingButton from '@mui/lab/LoadingButton';
 import ReCAPTCHA from "react-google-recaptcha";
 import { useTheme } from '@mui/material/styles';
-import { notifyError } from "../../../components/common/toast/ToastFunc";
+import { notifyError, notifySuccess } from "../../../components/common/toast/ToastFunc";
 import LoginImage from "../../../assests/images/login.jpg";
-// import OTPDialog from '../../../components/common/otp-input/OTPDialog';
+import LoginOTPDialog from '../../../components/common/otp-input/LoginOTPDialog';
 
 const Login = () => {
 
@@ -23,7 +23,10 @@ const Login = () => {
         password: '',
         show_password: false,
     });
-    // const [showOTPDialog, setShowOTPDialog] = useState(false);
+    const [otp, setOtp] = useState('');
+    const [showLoginOTPDialog, setShowLoginOTPDialog] = useState(false);
+    const [otpLoading, setOtpLoading] = useState(false);
+
 
     const captchaRef = useRef(null);
 
@@ -70,6 +73,24 @@ const Login = () => {
         },
     }), [theme.mainColor]);
 
+    const verifyOTP = useCallback(async () => {
+        setOtpLoading(true);
+        try {
+            const response = await axiosInstance.post('/auth/verify-login-otp', {
+                "user_id": formData["user_id"],
+                "otp": otp,
+                "otp_source": "Login"
+            });
+            setShowLoginOTPDialog(false);
+            login(response.data?.data?.access_token);
+        } catch (error) {
+            console.error(error);
+            notifyError(error.message)
+        } finally {
+            setOtpLoading(false);
+        }
+    }, [formData, login, otp]);
+
     const handleSubmit = useCallback(async () => {
         setLoading(true);
         // const captchaToken = captchaRef.current.getValue();
@@ -79,8 +100,8 @@ const Login = () => {
             const response = await axiosInstance.post('/auth/login', {
                 user_id: formData["user_id"], password: formData["password"]
             });
-
-            login(response.data?.data?.access_token);
+            notifySuccess(response.data.message)
+            setShowLoginOTPDialog(true);
         }
         catch (error) {
             // Specific error handling logic for this request
@@ -89,12 +110,11 @@ const Login = () => {
         finally {
             setLoading(false);
         }
-    }, [formData, login]);
+    }, [formData]);
 
     return (
         <>
-
-            {/* {showOTPDialog && <OTPDialog onVerified={handleSubmit} showOTPDialog={showOTPDialog} setShowOTPDialog={setShowOTPDialog} userId={formData.user_id} otpSource={"Login"} />} */}
+            {showLoginOTPDialog && <LoginOTPDialog showLoginOTPDialog={showLoginOTPDialog} setShowLoginOTPDialog={setShowLoginOTPDialog} otp={otp} setOtp={setOtp} verifyOTP={verifyOTP} otpLoading={otpLoading} />}
             <Grid container spacing={2} sx={{ alignItems: 'center', justifyContent: 'center', height: 'calc(100vh - 65px)' }}>
                 <Grid item xs={12} md={5}>
                     <Box

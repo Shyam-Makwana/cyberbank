@@ -13,9 +13,8 @@ import About from './pages/common/about/About';
 import Contact from './pages/common/contact/Contact';
 import SignUp from './pages/common/sign-up/SignUp';
 import Login from './pages/common/login/Login';
-import Logout from './pages/common/logout/Logout';
 import ForgotPassword from './pages/common/forgot-password/ForgotPassword';
-import NewPassword from './pages/common/new-password/NewPassword';
+import ResetPassword from './pages/common/reset-password/ResetPassword';
 import NotFound from './components/common/not-found/NotFound';
 import Loading from './components/common/loading/Loading';
 import Toast from "./components/common/toast/Toast";
@@ -52,13 +51,14 @@ const App = () => {
           <Route exact path="/contact" element={<Contact />} />
           <Route exact path="/about" element={<About />} />
           <Route exact path="/forgot-password" element={<ForgotPassword />} />
-          <Route exact path="/forgot-password/:token" element={<NewPassword />} />
+          <Route exact path="/forgot-password/:token" element={<ResetPassword />} />
+          <Route exact path="/logout" element={<NotFound isLogout={true} />} />
           {token ? (
             <>
               <Route exact path="/banking" element={renderSidebar()} />
-              <Route path="/login" element={<Logout />} />
-              <Route path="/sign-up" element={<Navigate replace to="/home" />} />
-              <Route path="/internal-sign-up" element={<Navigate replace to="/home" />} />
+              <Route exact path="/login" element={<Navigate replace to="/logout" />} />
+              <Route exact path="/sign-up" element={<Navigate replace to="/logout" />} />
+              <Route exact path="/internal-sign-up" element={<Navigate replace to="/logout" />} />
             </>
           ) : (
             <>

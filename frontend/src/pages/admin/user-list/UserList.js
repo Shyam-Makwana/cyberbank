@@ -52,7 +52,7 @@ const UserList = (props) => {
   }, [formatData, reFetch, userType]);
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", mt: 3 }}>
+    <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", my: 3 }}>
       <Typography variant="h5" sx={{ mb: 2, color: theme.mainColor }}>User List</Typography>
       <UserTable
         data={data}

@@ -74,7 +74,7 @@ const TransactionHistory = () => {
   }, [formatData, reFetch]);
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", mt: 3 }}>
+    <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", my: 3 }}>
       <Typography variant="h5" sx={{ mb: 2, color: theme.mainColor }}>Transaction History</Typography>
       <TransactionTable
         data={data}

@@ -88,18 +88,10 @@ const Profile = (props) => {
   const handleDeleteProfile = async () => {
     setCrudLoading(true);
     try {
-      // Simulate API call
-      // const response = await axiosInstance.post('/customer/user-info/update-profile', editData);
-      const response = await new Promise(resolve => setTimeout(resolve, 3000));
-      if (response.data.message) {
-        notifySuccess('Request in process');
-      }
-      else {
-        notifyError('Failed to delete account');
-      }
+      const response = await axiosInstance.post('/auth/authorize-profile-transaction', { id: originalData["user_id"], auth_type: "Delete" });
+      notifySuccess(response.data.message);
     } catch (error) {
-      console.error('Error deleting account:', error);
-      notifyError('Failed to delete account');
+      notifyError(error.message || 'Failed to request delete account');
     } finally {
       setCrudLoading(false);
     }

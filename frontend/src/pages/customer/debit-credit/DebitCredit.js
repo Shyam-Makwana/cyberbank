@@ -6,7 +6,7 @@ import { Close, AttachMoney } from '@mui/icons-material';
 import { useTheme } from '@mui/material/styles';
 import { notifySuccess, notifyError } from "../../../components/common/toast/ToastFunc";
 import Loading from '../../../components/common/loading/Loading';
-import OTPDialog from '../../../components/common/otp-input/OTPDialog';
+import TransactionOTPDialog from '../../../components/common/otp-input/TransactionOTPDialog';
 
 const DebitCredit = () => {
 
@@ -17,7 +17,7 @@ const DebitCredit = () => {
   const [loading, setLoading] = useState(false);
   const [transferLoading, setTransferLoading] = useState(false);
   const [reFetch, setReFetch] = useState(false);
-  const [showOTPDialog, setShowOTPDialog] = useState(false);
+  const [showTransactionOTPDialog, setShowTransactionOTPDialog] = useState(false);
 
   const theme = useTheme();
 
@@ -124,7 +124,7 @@ const DebitCredit = () => {
 
   return (
     <>
-      {showOTPDialog && <OTPDialog onVerified={submitTransaction} showOTPDialog={showOTPDialog} setShowOTPDialog={setShowOTPDialog} otpSource={"Transaction"} />}
+      {showTransactionOTPDialog && <TransactionOTPDialog onVerified={submitTransaction} showTransactionOTPDialog={showTransactionOTPDialog} setShowTransactionOTPDialog={setShowTransactionOTPDialog} otpSource={"Transaction"} />}
       {loading && <Box mt={5}><Loading /></Box>}
       {data &&
         <Card sx={{ p: 3, mt: 5, borderRadius: "7px", maxWidth: 350, display: "flex", flexDirection: "column", alignItems: "center" }}>
@@ -213,7 +213,7 @@ const DebitCredit = () => {
             <Button onClick={() => handleCancelClick()} startIcon={<Close />} sx={{ mr: 1, color: theme.mainColor }}>Cancel</Button>
             <LoadingButton
               variant="contained"
-              onClick={() => setShowOTPDialog(true)}
+              onClick={() => setShowTransactionOTPDialog(true)}
               disabled={!isTransactionValid}
               loading={transferLoading}
               sx={{ ...buttonTheme }}

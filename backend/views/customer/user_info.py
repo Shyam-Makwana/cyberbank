@@ -8,6 +8,7 @@ from db.models import User, Role, Authorized, AuthorizedType
 from validators import validate_name, validate_address, validate_city, validate_state, validate_zip_code, validate_password
 from db import get_session
 from views.transactions.transaction import add_is_authorized
+import os
 user_info = Blueprint("user_info", __name__)
 
 
@@ -141,7 +142,7 @@ def forgot_password():
         current_user.reset_token = reset_token
         current_user.expiration_time = expiration_time
         session.commit()
-        reset_url = f"http://localhost:3000/forgot-password/{reset_token}"
+        reset_url = f"{os.getenv("FRONTEND_API_URL")}/forgot-password/{reset_token}"
         send_email(email, "Password Reset Link", "Hello, this is your password reset link from CyberBank.\n Click on the link below to reset your password.", reset_url)
         return jsonify({'message': 'Password reset instructions sent to your email.'}), 200
     except Exception as e:
