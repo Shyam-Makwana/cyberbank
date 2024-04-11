@@ -157,7 +157,7 @@ const UserTable = (props) => {
         setActionLoading(true);
         console.log(values);
         try {
-            const response = await axiosInstance.post('/customer/user-info/update-profile', { values });
+            const response = await axiosInstance.post('/customer/user-info/update-profile', { ...values, user_id: values["id"] });
             notifySuccess(response.data.message);
             table.setEditingRow(null);
             setReFetch(!reFetch);
