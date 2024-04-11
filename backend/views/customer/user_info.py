@@ -1,6 +1,9 @@
 from flask import Blueprint, jsonify, g, request
 from werkzeug.security import generate_password_hash, check_password_hash
 from uuid import UUID, uuid4
+import secrets
+from ..auth.auth import send_email
+from datetime import datetime, timedelta
 from db.models import User, Role, Authorized, AuthorizedType
 from validators import validate_name, validate_address, validate_city, validate_state, validate_zip_code, validate_password
 from db import get_session
@@ -118,6 +121,68 @@ def update_profile():
         return jsonify({"message": "An error occurred while processing the request"}), 500
     finally:
         session.close()
+@user_info.route("/forgot-password", methods=["POST"])
+def forgot_password():
+    session = get_session()
+    try:
+        data = request.get_json()
+        if not data or "user_id" not in data or not data['user_id']:
+            return jsonify({"message": "Incomplete user data provided"}), 400
+        user_id = UUID(data['user_id'])
+        session = get_session()
+        current_user = session.query(User).filter(
+        User.id == user_id,
+        User.deleted_at.is_(None)).first()
+        if current_user is None:
+            return jsonify({"message": "User not found"}), 404
+        email = current_user.email_id
+        reset_token = secrets.token_urlsafe(16)
+        expiration_time = datetime.utcnow() + timedelta(minutes=15)
+        current_user.reset_token = reset_token
+        current_user.expiration_time = expiration_time
+        session.commit()
+        reset_url = f"http://localhost:3000/forgot-password/{reset_token}"
+        send_email(email, "Password Reset Link", "Hello, this is your password reset link from CyberBank.\n Click on the link below to reset your password.", reset_url)
+        return jsonify({'message': 'Password reset instructions sent to your email.'}), 200
+    except Exception as e:
+        session.rollback()
+        return jsonify({"message": str(e)}), 500   
+    finally:
+        session.close()
+
+@user_info.route("/reset-password", methods=["POST"])
+def reset_password():
+    session = get_session()
+    try:
+        data = request.get_json()
+        if (not data) or ("reset_token" not in data) or (not data['reset_token']) or ("new_password" not in data) or ("confirm_new_password" not in data):
+            return jsonify({"message": "Incomplete data provided"}), 400
+        reset_token = data['reset_token']
+        current_user = session.query(User).filter(
+        User.reset_token == reset_token,
+        User.expiration_time >= datetime.utcnow(),
+        User.deleted_at.is_(None)).first()
+        if current_user is None:
+            return jsonify({"message": "Token Expired"}), 404
+        
+        if data.get('new_password') != data.get('confirm_new_password'):
+             return jsonify({"message": "New Password and Confirm New Password fields should match"}), 400
+        password_validation = validate_password(data.get('new_password'))
+        if not password_validation[0]:
+            return jsonify({"message": password_validation[1]}), 400
+        new_password = data.get('new_password')
+        current_user.password_hash = generate_password_hash(new_password, method='pbkdf2:sha256') 
+        session.commit()
+        return {"message": "Password Reset"}, 200
+    except Exception as e:
+        session.rollback()
+        return jsonify({"message": "An error occurred while processing the request"}), 500   
+    finally:
+        session.close()
+        
+
+
+
 
 @user_info.route("/update-password", methods=["POST"])
 def update_password():
