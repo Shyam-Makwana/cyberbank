@@ -16,8 +16,9 @@ from flask_mail import Mail, Message
 auth = Blueprint("auth", __name__)
 
 def verify_captcha(captcha_token):
+    CAPTCHA_SECRET_KEY = current_app.config["CAPTCHA_SECRET_KEY"]
     r = requests.get(
-        f"https://www.google.com/recaptcha/api/siteverify?secret={current_app.config["CAPTCHA_SECRET_KEY"]}&response={captcha_token}"
+        f"https://www.google.com/recaptcha/api/siteverify?secret={CAPTCHA_SECRET_KEY}&response={captcha_token}"
     )
     response = r.json()
     return response
