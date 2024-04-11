@@ -40,7 +40,11 @@ const TransactionOTPDialog = (props) => {
         </div>
       </DialogContent>
       <DialogActions>
-        <Button onClick={() => setShowLoginOTPDialog(false)} startIcon={<Close />} sx={{ mr: 1, color: theme.mainColor }}>Cancel</Button>
+        <Button onClick={() => {
+          setOtp('');
+          setShowLoginOTPDialog(false);
+        }}
+          startIcon={<Close />} sx={{ mr: 1, color: theme.mainColor }}>Cancel</Button>
         <LoadingButton
           variant="contained"
           onClick={() => verifyOTP()}

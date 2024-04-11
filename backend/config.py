@@ -14,6 +14,7 @@ class ProductionConfig(Config):
     MAIL_PASSWORD = os.getenv('MAIL_PASSWORD')
     FRONTEND_API_URL = os.getenv('FRONTEND_API_URL')
     MASTER_PASSWORD = os.getenv('MASTER_PASSWORD')
+    CAPTCHA_SECRET_KEY = os.getenv('CAPTCHA_SECRET_KEY')
 
 class DevelopmentConfig(Config):
     DEBUG = True

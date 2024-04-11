@@ -67,19 +67,14 @@ const Profile = (props) => {
   const handleSaveProfile = async () => {
     setCrudLoading(true);
     try {
-      // Simulate API call
+      let formData = editData;
+      delete formData["user_id"]
       const response = await axiosInstance.post('/customer/user-info/update-profile', editData);
-      if (response.data.message) {
-        notifySuccess('Profile updated successfully!');
-        setEditMode(false);
-        setReFetch(!reFetch);
-      }
-      else {
-        notifyError('Failed to update profile');
-      }
+      notifySuccess(response.data.message);
+      setEditMode(false);
+      setReFetch(!reFetch);
     } catch (error) {
-      console.error('Error updating profile:', error);
-      notifyError('Failed to update profile');
+      notifyError(error.message);
     } finally {
       setCrudLoading(false);
     }

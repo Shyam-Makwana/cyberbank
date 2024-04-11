@@ -24,6 +24,11 @@ const TransactionOTPDialog = (props) => {
     }
   }, [theme.mainColor]);
 
+  const closeDialogBox = useCallback(() => {
+    setShowTransactionOTPDialog(false);
+    setOtp('');
+  }, [setShowTransactionOTPDialog]);
+
   const generateOTP = useCallback(async () => {
     setLoading(true);
     try {
@@ -89,7 +94,7 @@ const TransactionOTPDialog = (props) => {
       <DialogActions>
         {showWarning ? (
           <>
-            <Button onClick={() => setShowTransactionOTPDialog(false)} startIcon={<Close />} sx={{ mr: 1, color: theme.mainColor }}>Cancel</Button>
+            <Button onClick={() => closeDialogBox()} startIcon={<Close />} sx={{ mr: 1, color: theme.mainColor }}>Cancel</Button>
             <LoadingButton
               variant="contained"
               onClick={() => generateOTP()}
@@ -104,7 +109,7 @@ const TransactionOTPDialog = (props) => {
           </>
         ) : (
           <>
-            <Button onClick={() => setShowTransactionOTPDialog(false)} startIcon={<Close />} sx={{ mr: 1, color: theme.mainColor }}>Cancel</Button>
+            <Button onClick={() => closeDialogBox()} startIcon={<Close />} sx={{ mr: 1, color: theme.mainColor }}>Cancel</Button>
             <LoadingButton
               variant="contained"
               onClick={() => verifyOTP()}

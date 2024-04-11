@@ -5,6 +5,7 @@ from validators import *
 from db import get_session
 from uuid import UUID, uuid4
 import os
+import requests
 from flask_jwt_extended import create_access_token
 from datetime import datetime
 import uuid
@@ -14,11 +15,29 @@ from flask_mail import Mail, Message
 
 auth = Blueprint("auth", __name__)
 
+def verify_captcha(captcha_token):
+    r = requests.get(
+        f"https://www.google.com/recaptcha/api/siteverify?secret={current_app.config["CAPTCHA_SECRET_KEY"]}&response={captcha_token}"
+    )
+    response = r.json()
+    return response
+
 @auth.route("/signup", methods=["POST"])
 def signup():
     session = get_session()
     try:
         data = request.get_json()
+
+        if not data:
+            return jsonify({"message": "Incomplete signup data provided"}), 400
+
+        if "captcha_token" not in data:
+            return jsonify({"message": "Invalid Captcha"}), 400
+
+        response = verify_captcha(data.get("captcha_token"))
+
+        if response["success"] == False:
+            return jsonify({"message": "Invalid Captcha"}), 400
 
         is_internal_signup = False
         roles = ['EMPLOYEE', 'MANAGER', 'ADMIN']
@@ -161,17 +180,25 @@ def signup():
 
 @auth.route("/login", methods=["POST"])
 def login():
+    session = get_session()
     try:
         data = request.get_json()
         if not data or 'user_id' not in data or 'password' not in data:
             return jsonify({"message": "Incomplete login data provided"}), 400
+
+        if "captcha_token" not in data:
+            return jsonify({"message": "Invalid Captcha"}), 400
+
+        response = verify_captcha(data.get("captcha_token"))
+
+        if response["success"] == False:
+            return jsonify({"message": "Invalid Captcha"}), 400
 
         user_id_str = data['user_id']
         try:
             user_id = UUID(user_id_str)
         except ValueError:
             return jsonify({"message": "Invalid user ID"}), 400
-        session = get_session()
         current_user = session.query(User).filter(
         User.id == user_id,
         User.deleted_at.is_(None)).first()

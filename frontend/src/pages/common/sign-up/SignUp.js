@@ -1,8 +1,8 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axiosInstance from '../../../api/axios';
 import { Link } from 'react-router-dom';
-import { Box, Typography, TextField, Grid, Select, MenuItem, FormControl, FormHelperText, InputLabel, Checkbox, IconButton, InputAdornment, ListItemText, Autocomplete } from '@mui/material';
+import { Box, Typography, Button, TextField, Grid, Select, MenuItem, FormControl, FormHelperText, InputLabel, Checkbox, IconButton, InputAdornment, ListItemText, Autocomplete, Stack } from '@mui/material';
 import { LoadingButton } from '@mui/lab';
 import { useTheme } from '@mui/material/styles';
 import dayjs from 'dayjs';
@@ -10,70 +10,73 @@ import { DemoContainer } from '@mui/x-date-pickers/internals/demo';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-// import ReCAPTCHA from 'react-google-recaptcha';
-// import Keyboard from 'react-simple-keyboard';
+import ReCAPTCHA from 'react-google-recaptcha';
+import Keyboard from 'react-simple-keyboard';
 import 'react-simple-keyboard/build/css/index.css';
 import { Visibility, VisibilityOff, Send, CheckCircle, Cancel } from '@mui/icons-material';
 import { notifySuccess, notifyError } from '../../../components/common/toast/ToastFunc';
 import usStatesList from '../../../assests/data/usStatesList';
 import Image from "../../../assests/images/signup.jpg";
 
+const user_data = {
+  first_name: '',
+  last_name: '',
+  email_id: '',
+  mobile_no: '',
+  dob: dayjs(),
+  address: '',
+  city: '',
+  state: '',
+  zip_code: '',
+  id_type: '',
+  id_number: '',
+  account_types: [],
+  role: '',
+  master_password: '',
+  show_master_password: false,
+  password: '',
+  confirm_password: '',
+  show_password: false,
+  show_confirm_password: false,
+};
+
 const SignUp = () => {
 
   const theme = useTheme();
   const navigate = useNavigate();
-  // const captchaRef = useRef(null);
+  const captchaRef = useRef(null);
   const location = useLocation();
   const isInternalSignUp = location.pathname.includes('internal-sign-up');
 
-  // Define the role options based on the URL
   const roles = isInternalSignUp ? ['Employee', 'Manager', 'Admin'] : ['Customer', 'Merchant'];
 
-  const [formData, setFormData] = useState({
-    first_name: '',
-    last_name: '',
-    email_id: '',
-    mobile_no: '',
-    dob: dayjs(),
-    address: '',
-    city: '',
-    state: '',
-    zip_code: '',
-    id_type: '',
-    id_number: '',
-    account_types: [],
-    role: '',
-    master_password: '',
-    show_master_password: false,
-    password: '',
-    confirm_password: '',
-    show_password: false,
-    show_confirm_password: false,
-  });
+  const [formData, setFormData] = useState(user_data);
   const [errors, setErrors] = useState({});
-  // const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // const [keyboardVisible, setKeyboardVisible] = useState(false);
-  // const [currentInput, setCurrentInput] = useState('');
-  // const keyboardRef = useRef();
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const [layout, setLayout] = useState('default');
+  const [currentInput, setCurrentInput] = useState('');
+  const keyboardRef = useRef();
 
   // New function to handle virtual keyboard changes
-  // const onKeyboardChange = (input) => {
-  //   setFormData({ ...formData, [currentInput]: input });
-  // };
+  const onKeyboardChange = (input) => {
+    setFormData({ ...formData, [currentInput]: input });
+  };
 
-  // const toggleKeyboard = () => {
-  //   setKeyboardVisible(!keyboardVisible);
-  // };
+  const toggleKeyboard = () => {
+    setKeyboardVisible(!keyboardVisible);
+    setFormData(user_data);
+    setErrors({});
+  };
 
-  // // Focus management
-  // const handleFocus = (inputName) => {
-  //   setCurrentInput(inputName);
-  //   if (keyboardRef.current) {
-  //     keyboardRef.current.setInput(formData[inputName]);
-  //   }
-  // };
+  // Focus management
+  const handleFocus = (inputName) => {
+    setCurrentInput(inputName);
+    if (keyboardRef.current) {
+      keyboardRef.current.setInput(formData[inputName]);
+    }
+  };
 
   const handleMouseDownPassword = (event) => {
     event.preventDefault();
@@ -195,7 +198,6 @@ const SignUp = () => {
   const handleInputChange = (event) => {
     const { name, value } = event.target;
     setFormData({ ...formData, [name]: value });
-    // Clear error for this field
     if (errors[name]) {
       setErrors({ ...errors, [name]: '' });
     }
@@ -203,7 +205,6 @@ const SignUp = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    // Validate all fields before submission
     let newErrors = {};
     Object.keys(formData).forEach((key) => {
       const error = validateField(key, formData[key]);
@@ -212,15 +213,17 @@ const SignUp = () => {
       }
     });
 
-    // // Check for special cases related to roles
-    // if (formData.role === 'Merchant' && (!formData.user_id || !formData.organization_name)) {
-    //   if (!formData.user_id) newErrors['user_id'] = 'User ID is required';
-    //   if (!formData.organization_name) newErrors['organization_name'] = 'Organization name is required';
-    // }
-
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
-      return; // Prevent form submission if errors exist
+      return;
+    }
+
+    const captcha_token = captchaRef.current.getValue();
+    captchaRef.current.reset();
+
+    if(!captcha_token){
+      notifyError("Invalid Captcha");
+      return;
     }
 
     setLoading(true);
@@ -229,7 +232,8 @@ const SignUp = () => {
     try {
       const response = await axiosInstance.post('/auth/signup', {
         ...formData,
-        dob: dayjs(formData["dob"]).format('MM/DD/YYYY')
+        dob: dayjs(formData["dob"]).format('MM/DD/YYYY'),
+        captcha_token
       });
       notifySuccess(response.data.message);
       navigate('/login');
@@ -300,7 +304,7 @@ const SignUp = () => {
                 name="first_name"
                 value={formData.first_name}
                 onChange={handleInputChange}
-                // onFocus={() => handleFocus('first_name')}
+                onFocus={() => handleFocus('first_name')}
                 sx={{ ...textFieldTheme }}
                 error={!!errors.first_name}
                 helperText={errors.first_name}
@@ -314,7 +318,7 @@ const SignUp = () => {
                 name="last_name"
                 value={formData.last_name}
                 onChange={handleInputChange}
-                // onFocus={() => handleFocus('last_name')}
+                onFocus={() => handleFocus('last_name')}
                 sx={{ ...textFieldTheme }}
                 error={!!errors.last_name}
                 helperText={errors.last_name}
@@ -328,6 +332,7 @@ const SignUp = () => {
                 name="email_id"
                 value={formData.email_id}
                 onChange={handleInputChange}
+                onFocus={() => handleFocus('email_id')}
                 sx={{ ...textFieldTheme }}
                 error={!!errors.email_id}
                 helperText={errors.email_id}
@@ -340,6 +345,7 @@ const SignUp = () => {
                 variant="outlined"
                 name="mobile_no"
                 value={formData.mobile_no}
+                onFocus={() => handleFocus('mobile_no')}
                 onChange={handleInputChange}
                 sx={{ ...textFieldTheme }}
                 error={!!errors.mobile_no}
@@ -366,6 +372,7 @@ const SignUp = () => {
                 variant="outlined"
                 name="address"
                 value={formData.address}
+                onFocus={() => handleFocus('address')}
                 onChange={handleInputChange}
                 sx={{ ...textFieldTheme }}
                 error={!!errors.address}
@@ -379,6 +386,7 @@ const SignUp = () => {
                 variant="outlined"
                 name="city"
                 value={formData.city}
+                onFocus={() => handleFocus('city')}
                 onChange={handleInputChange}
                 sx={{ ...textFieldTheme }}
                 error={!!errors.city}
@@ -419,6 +427,7 @@ const SignUp = () => {
                 variant="outlined"
                 name="zip_code"
                 value={formData.zip_code}
+                onFocus={() => handleFocus('zip_code')}
                 onChange={handleInputChange}
                 sx={{ ...textFieldTheme }}
                 error={!!errors.zip_code}
@@ -448,6 +457,7 @@ const SignUp = () => {
                 variant="outlined"
                 name="id_number"
                 value={formData.id_number}
+                onFocus={() => handleFocus('id_number')}
                 onChange={handleInputChange}
                 sx={{ ...textFieldTheme }}
                 error={!!errors.id_number}
@@ -479,6 +489,7 @@ const SignUp = () => {
                   variant="outlined"
                   name="master_password"
                   value={formData.master_password}
+                  onFocus={() => handleFocus('master_password')}
                   onChange={handleInputChange}
                   sx={{ ...textFieldTheme }}
                   error={!!errors.master_password}
@@ -529,6 +540,7 @@ const SignUp = () => {
                 variant="outlined"
                 name="password"
                 value={formData.password}
+                onFocus={() => handleFocus('password')}
                 onChange={handleInputChange}
                 sx={{ ...textFieldTheme }}
                 error={!!errors.password}
@@ -556,6 +568,7 @@ const SignUp = () => {
                 variant="outlined"
                 name="confirm_password"
                 value={formData.confirm_password}
+                onFocus={() => handleFocus('confirm_password')}
                 onChange={handleInputChange}
                 sx={{ ...textFieldTheme }}
                 error={!!errors.confirm_password}
@@ -595,26 +608,53 @@ const SignUp = () => {
                 </Typography>
               )}
             </Grid>
-            {/* <Grid item xs={12} style={{ display: 'flex', justifyContent: 'center', marginBottom: '20px' }}>
-              <Button variant="contained" onClick={toggleKeyboard} sx={{ marginBottom: '10px' }}>
-                {keyboardVisible ? 'Hide Keyboard' : 'Show Keyboard'}
-              </Button>
+            <Grid item xs={12} sx={{ mb: '20px' }}>
+              <Stack
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
+                spacing={2}
+              >
+                <Button variant="contained" onClick={toggleKeyboard} sx={{
+                  mb: 2,
+                  color: 'white',
+                  backgroundColor: theme.mainColor,
+                  fontSize: 14,
+                  fontWeight: 'bold',
+                  borderRadius: 2,
+                  height: "40px",
+                  '&:hover': {
+                    backgroundColor: '#b30000',
+                    color: 'white',
+                    fontSize: 14,
+                    fontWeight: 'bold',
+                    borderRadius: 2,
+                  },
+                }}>
+                  {keyboardVisible ? 'Hide Virtual Keyboard' : 'Show Virtual Keyboard'}
+                </Button>
+
+                <ReCAPTCHA
+                  sitekey={process.env.REACT_APP_SITE_KEY}
+                  ref={captchaRef}
+                />
+              </Stack>
             </Grid>
-            {keyboardVisible && (
-              <Grid item xs={12} style={{ marginBottom: '20px' }}>
+            <Grid item xs={12} sx={{ mb: '20px' }}>
+              {keyboardVisible && (
                 <Keyboard
+                  layoutName={layout}
                   keyboardRef={r => (keyboardRef.current = r)}
                   onChange={onKeyboardChange}
-                  onKeyPress={button => console.log("Button pressed", button)}
+                  onKeyPress={button => {
+                    const newLayoutName = layout === 'default' ? 'shift' : 'default';
+                    if (button === '{shift}' || button === '{lock}') {
+                      setLayout(newLayoutName);
+                    }
+                  }}
                 />
-              </Grid>
-            )} */}
-            {/* <Grid item xs={12} display="flex" justifyContent="center">
-              <ReCAPTCHA
-                sitekey={process.env.REACT_APP_SITE_KEY}
-                ref={captchaRef}
-              />
-            </Grid> */}
+              )}
+            </Grid>
             <Grid item xs={12}>
               <LoadingButton
                 onClick={handleSubmit}
