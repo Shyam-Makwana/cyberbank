@@ -17,7 +17,7 @@ import os
 def validate_email(email):
     if not email:
         return [False, "Email cannot be empty"]
-    email_regex = r"^[\w\.-]+@[\w\.-]+\.\w+$"
+    email_regex = r"^[\w\.\+-]+@[\w\.-]+\.\w+$"
     if re.match(email_regex, email):
         return [True, "success"]
     else:

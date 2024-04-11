@@ -9,7 +9,6 @@ import AuthorizeTransaction from '../../../pages/employee/authorize-transaction/
 import ReviewTransaction from '../../../pages/employee/review-transaction/ReviewTransaction';
 import UserList from '../../../pages/employee/user-list/UserList';
 import TransactionHistory from '../../../pages/employee/transaction-history/TransactionHistory';
-import Requests from '../../../pages/employee/requests/Requests';
 
 const SideBar = () => {
 
@@ -18,7 +17,7 @@ const SideBar = () => {
     const [collapsed, setCollapsed] = useState(false);
     const [activeComponent, setActiveComponent] = useState('Profile');
 
-    const menus = ['Profile', 'Authorize Transaction', 'Review Transaction', 'User List', 'Transaction History', 'Requests'];
+    const menus = ['Profile', 'Authorize Transaction', 'Review Transaction', 'User List', 'Transaction History'];
     const theme = useTheme();
 
     const renderActiveComponent = () => {
@@ -33,8 +32,6 @@ const SideBar = () => {
                 return <UserList />;
             case 'Transaction History':
                 return <TransactionHistory />;
-            case 'Requests':
-                return <Requests />;
             default:
                 return <Typography variant="body1">Select a Menu</Typography>;
         }
@@ -53,8 +50,6 @@ const SideBar = () => {
                     return <FormatListNumbered />;
                 case 'Transaction History':
                     return <RequestQuote />;
-                case 'Requests':
-                    return <FactCheck />;
                 default:
                     return <Home />;
             }

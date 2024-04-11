@@ -33,6 +33,7 @@ const columns = [
     }),
     columnHelper.accessor("email_id", {
         header: "Email ID",
+        enableEditing: false,
         size: 50,
     }),
     columnHelper.accessor("dob", {
@@ -42,6 +43,7 @@ const columns = [
     }),
     columnHelper.accessor("mobile_no", {
         header: "Mobile No",
+        enableEditing: false,
         size: 50,
     }),
     columnHelper.accessor("address", {
@@ -153,15 +155,14 @@ const UserTable = (props) => {
 
     const updateUser = useCallback(async ({ values, table }) => {
         setActionLoading(true);
+        console.log(values);
         try {
-            await new Promise(resolve => setTimeout(resolve, 3000));
-            // await axiosInstance.post('/customer/user-info/update-profile', { user_id: id });
-            notifySuccess("User updated successfully!");
+            const response = await axiosInstance.post('/customer/user-info/update-profile', { values });
+            notifySuccess(response.data.message);
             table.setEditingRow(null);
             setReFetch(!reFetch);
         } catch (error) {
-            console.error(error);
-            notifyError("Something went wrong!")
+            notifyError(error.message)
         } finally {
             setActionLoading(false);
         }
@@ -217,37 +218,6 @@ const UserTable = (props) => {
         }),
 
         onEditingRowSave: updateUser,
-        // renderEditRowDialogContent: ({ table, row, internalEditComponents }) => {
-        //     console.log(table, row);
-        //     return (
-        //         <>
-        //             <DialogTitle variant="h6">Update User Info</DialogTitle>
-        //             <DialogContent
-        //                 sx={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}
-        //             >
-        //                 {internalEditComponents}
-        //             </DialogContent>
-        //             <DialogActions>
-        //                 <MRT_EditActionButtons variant="text" table={table} row={row} />
-        //             </DialogActions>
-        //         </>
-        //     )
-        // },
-
-        // renderRowActions: ({ row }) => (
-        //     <Box sx={{ display: "flex", gap: "1rem" }}>
-        //         <Tooltip title='Delete Record' placement="left">
-        //             <IconButton
-        //                 color='error'
-        //                 onClick={() => deleteUser(row.original.id)}
-        //                 sx={{ color: theme.mainColor }}
-        //                 disabled={actionLoading || row.id % 2 === 0}
-        //             >
-        //                 <Delete />
-        //             </IconButton>
-        //         </Tooltip>
-        //     </Box>
-        // ),
 
         renderRowActionMenuItems: ({ row }) => [
             <Tooltip key="delete" title='Delete User Acc' placement="left">

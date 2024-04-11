@@ -92,13 +92,18 @@ const Login = () => {
     }, [formData, login, otp]);
 
     const handleSubmit = useCallback(async () => {
-        setLoading(true);
-        // const captchaToken = captchaRef.current.getValue();
+        const captcha_token = captchaRef.current.getValue();
         captchaRef.current.reset();
+
+        if (!captcha_token) {
+            notifyError("Invalid Captcha");
+            return;
+        }
+        setLoading(true);
 
         try {
             const response = await axiosInstance.post('/auth/login', {
-                user_id: formData["user_id"], password: formData["password"]
+                user_id: formData["user_id"], password: formData["password"], captcha_token: captcha_token
             });
             notifySuccess(response.data.message)
             setShowLoginOTPDialog(true);
