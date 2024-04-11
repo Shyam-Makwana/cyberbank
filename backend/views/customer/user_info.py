@@ -145,7 +145,7 @@ def forgot_password():
 
         frontend_url = current_app.config["FRONTEND_API_URL"]
         reset_url = f"{frontend_url}/forgot-password/{reset_token}"
-        send_email(email, "Password Reset Link from CyberBank", "Password Reset Link", "Hello, this is your password reset link from CyberBank.\n Click on the link below to reset your password.", reset_url)
+        send_email(email, "Password Reset Link from CyberBank", "Password Reset Link", "Click on the link below to reset your password. The link will be expired in 15 minutes.", reset_url)
         return jsonify({'message': 'Password reset instructions sent to your email.'}), 200
     except Exception as e:
         session.rollback()

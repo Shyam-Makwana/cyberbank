@@ -109,7 +109,7 @@ def validate_pii_type(pii_type):
 
 def validate_account_type(account_type):
     if not account_type:
-        return [False, "Account Type cannot be empty"]
+        return [False, "At least one account type is required"]
     if not account_type.upper() in [r.value for r in AccountType]:
         return [False, "Invalid Account Type"]
     return [True, "success"]
