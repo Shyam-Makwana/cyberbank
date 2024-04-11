@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import axios from 'axios';
+import axiosInstance from '../../../api/axios';
 import { Link } from 'react-router-dom';
 import { Box, Typography, TextField, Grid, Select, MenuItem, FormControl, FormHelperText, InputLabel, Checkbox, IconButton, InputAdornment, ListItemText, Autocomplete } from '@mui/material';
 import { LoadingButton } from '@mui/lab';
@@ -43,6 +43,8 @@ const SignUp = () => {
     id_number: '',
     account_types: [],
     role: '',
+    master_password: '',
+    show_master_password: false,
     password: '',
     confirm_password: '',
     show_password: false,
@@ -167,6 +169,11 @@ const SignUp = () => {
         return '';
       case 'role':
         return roles.includes(value) ? '' : 'Please select role';
+      case 'master_password':
+        if (value.trim().length === 0) {
+          return 'This field is required';
+        }
+        return '';
       case 'password':
         if (value.trim().length === 0) {
           return 'This field is required';
@@ -220,20 +227,15 @@ const SignUp = () => {
     setFormData(prev => ({ ...prev, dob: dayjs(prev["dob"]).format('MM/DD/YYYY') }))
 
     try {
-      const response = await axios.post(`${process.env.REACT_APP_BASE_API_URL}/auth/signup`, {
+      const response = await axiosInstance.post('/auth/signup', {
         ...formData,
         dob: dayjs(formData["dob"]).format('MM/DD/YYYY')
       });
-
-      if (response.data.user) {
-        notifySuccess('Signup Successful!');
-        navigate('/login');
-      } else {
-        notifyError('Signup failed');
-      }
+      notifySuccess(response.data.message);
+      navigate('/login');
     } catch (error) {
       console.error(error);
-      notifyError('Signup failed');
+      notifyError(error.message);
     }
     setLoading(false);
   };
@@ -468,30 +470,58 @@ const SignUp = () => {
                 <FormHelperText error={!!errors.role}>{errors.role}</FormHelperText>
               </FormControl>
             </Grid>
-            {!isInternalSignUp && <Grid item xs={12} sm={4}>
-              <FormControl fullWidth sx={{ ...selectTheme }}>
-                <InputLabel error={!!errors.account_types}>Type of Account</InputLabel>
-                <Select
-                  multiple
-                  required
-                  label="Type of Account"
-                  value={formData.account_types}
-                  renderValue={(selected) => selected.join(', ')}
-                  onChange={(event) => setFormData({ ...formData, account_types: event.target.value })}
-                  error={!!errors.account_types}
-                >
-                  {['Checking', 'Savings'].map((type) => (
-                    <MenuItem key={type} value={type}>
-                      <Checkbox checked={formData.account_types.indexOf(type) > -1} />
-                      <ListItemText primary={type} />
-                    </MenuItem>
-                  ))}
-                </Select>
-                <FormHelperText error={!!errors.account_types}>{errors.account_types}</FormHelperText>
-              </FormControl>
-            </Grid>
+            {isInternalSignUp ?
+              <Grid item xs={12} sm={4}>
+                <TextField
+                  fullWidth
+                  type={formData.show_master_password ? 'text' : 'password'}
+                  label="Master Password"
+                  variant="outlined"
+                  name="master_password"
+                  value={formData.master_password}
+                  onChange={handleInputChange}
+                  sx={{ ...textFieldTheme }}
+                  error={!!errors.master_password}
+                  helperText={errors.master_password}
+                  InputProps={{
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <IconButton
+                          aria-label="toggle password visibility"
+                          onClick={() => setFormData(prev => ({ ...prev, show_master_password: !prev.show_master_password }))}
+                          onMouseDown={handleMouseDownPassword}
+                        >
+                          {formData.show_master_password ? <VisibilityOff /> : <Visibility />}
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  }}
+                />
+              </Grid> :
+              <Grid item xs={12} sm={4}>
+                <FormControl fullWidth sx={{ ...selectTheme }}>
+                  <InputLabel error={!!errors.account_types}>Type of Account</InputLabel>
+                  <Select
+                    multiple
+                    required
+                    label="Type of Account"
+                    value={formData.account_types}
+                    renderValue={(selected) => selected.join(', ')}
+                    onChange={(event) => setFormData({ ...formData, account_types: event.target.value })}
+                    error={!!errors.account_types}
+                  >
+                    {['Checking', 'Savings'].map((type) => (
+                      <MenuItem key={type} value={type}>
+                        <Checkbox checked={formData.account_types.indexOf(type) > -1} />
+                        <ListItemText primary={type} />
+                      </MenuItem>
+                    ))}
+                  </Select>
+                  <FormHelperText error={!!errors.account_types}>{errors.account_types}</FormHelperText>
+                </FormControl>
+              </Grid>
             }
-            <Grid item xs={12} sm={isInternalSignUp ? 6 : 4}>
+            <Grid item xs={12} sm={4}>
               <TextField
                 fullWidth
                 type={formData.show_password ? 'text' : 'password'}
@@ -518,7 +548,7 @@ const SignUp = () => {
                 }}
               />
             </Grid>
-            <Grid item xs={12} sm={isInternalSignUp ? 6 : 4}>
+            <Grid item xs={12} sm={4}>
               <TextField
                 fullWidth
                 type={formData.show_confirm_password ? 'text' : 'password'}
