@@ -16,8 +16,13 @@ auth = Blueprint("auth", __name__)
 
 @auth.route("/signup", methods=["POST"])
 def signup():
+    session = get_session()
     try:
         data = request.get_json()
+
+        master_password_validation = validate_master_password(data.get('master_password'))
+        if not master_password_validation[0]:
+            return jsonify({"message": master_password_validation[1]}), 400
 
         # Validate email
         email_validation = validate_email(data.get('email_id'))
@@ -91,7 +96,6 @@ def signup():
             if not account_type_validation[0]:
                 return jsonify({"message": account_type_validation[1]}), 400
         
-        session = get_session()
         existing_user_email = session.query(User).filter(
         User.email_id == data['email_id'],
         User.deleted_at.is_(None)
@@ -136,9 +140,9 @@ def signup():
             session.commit()
 
         # Send confirmation email
-        send_email(new_user.email_id, "User ID", "Hello, this is your User ID from CyberBank.\n You can log in to your account using the user_id provided along with the password you set.", str(new_user.id))
+        send_email(new_user.email_id, "User ID from CyberBank", "User ID", "Hello, this is your User ID from CyberBank.\n You can log in to your account using the User ID provided along with the password you set.", str(new_user.id).replace("-", ""))
 
-        return jsonify({"message": "User signed up successfully", "data": {"user_id": new_user.id}}), 200
+        return jsonify({"message": "User ID sent to your email"}), 200
     except Exception as e:
         session.rollback()
         return jsonify({"message": "An error occurred while processing the request"}), 500
@@ -201,7 +205,10 @@ def generate_otp(user_id=None, otp_source=None):
         session.commit()
     else:
         otp = res[0]._asdict()["OTP"].otp
-    send_email(user.email_id, "Transaction OTP", "Please use the OTP code provided below to verify your transaction.", otp)
+    if otp_source == "LOGIN":
+        send_email(user.email_id, "Login OTP from CyberBank", "Login OTP", "Please use the OTP code provided below to login into your account.", otp)
+    else:
+        send_email(user.email_id, "Transaction OTP from CyberBank", "Transaction OTP", "Please use the OTP code provided below to verify your transaction.", otp)
     return jsonify({"success": "OTP sent"})
 
 @auth.route("/verify-otp", methods=["POST"])
@@ -241,10 +248,10 @@ def verify_login_otp():
     access_token = create_access_token(identity=str(user_id))
     return jsonify({"message": "OTP verified", "data": {"access_token": access_token}}), 200
 
-def send_email(recipient, title, body, content):
+def send_email(recipient, subject, title, body, content):
     mail = Mail(current_app)
     msg = Message(
-        title, sender=current_app.config["MAIL_USERNAME"], recipients=[recipient]
+        subject, sender=current_app.config["MAIL_USERNAME"], recipients=[recipient]
     )
     data = {"title": title, "body": body, "content": content}
 

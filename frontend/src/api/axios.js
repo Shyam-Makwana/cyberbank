@@ -22,6 +22,7 @@ axiosInstance.interceptors.response.use(
   },
   (error) => {
     // Handle errors
+    console.log(error);
     if (error.response) {
       // Notify specific error message from server response
       throw new Error(error.response.data?.message);
