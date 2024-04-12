@@ -40,12 +40,7 @@ def signup():
         if response["success"] == False:
             return jsonify({"message": "Invalid Captcha"}), 400
 
-        is_internal_signup = False
-        roles = ['EMPLOYEE', 'MANAGER', 'ADMIN']
-        for r in roles:
-            if r == data.get('role').upper():
-                is_internal_signup = True
-                break
+        is_internal_signup = data.get('role').upper() == "ADMIN"
 
         # Validate master password if it is internal sign up
         if is_internal_signup:
@@ -119,7 +114,7 @@ def signup():
             return jsonify({"message": dob_validation[1]}), 400
 
         # Validate account types if it is not internal sign up
-        if not is_internal_signup:
+        if data.get('role').upper() in ["CUSTOMER", "MERCHANT"]:
             account_types = data.get('account_types', [])
             for account_type in account_types:
                 account_type_validation = validate_account_type(account_type)
@@ -160,14 +155,15 @@ def signup():
         session.add(new_user)
         session.commit()
 
-        for account_type in data.get('account_types', []):
-            new_account = Account(
-                user_id=new_user.id,
-                type=AccountType[account_type.upper()],
-                balance=0.0
-            )
-            session.add(new_account)
-            session.commit()
+        if data.get('role').upper() in ["CUSTOMER", "MERCHANT"]:
+            for account_type in data.get('account_types', []):
+                new_account = Account(
+                    user_id=new_user.id,
+                    type=AccountType[account_type.upper()],
+                    balance=0.0
+                )
+                session.add(new_account)
+                session.commit()
 
         # Send confirmation email
         send_email(new_user.email_id, "User ID from CyberBank", "User ID", "Hello, this is your User ID from CyberBank.\n You can log in to your account using the User ID provided along with the password you set.", str(new_user.id).replace("-", ""))
