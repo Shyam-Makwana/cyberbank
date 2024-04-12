@@ -1,10 +1,9 @@
 import { Box, Typography, Grid, Button } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
-import about from "../../../assests/images/about.jpg"; // Placeholder image
+import about from "../../../assests/images/about.jpg"; 
 import { useNavigate } from "react-router-dom"; 
 
 const AboutUs = () => {
-  const theme = useTheme();
+  
   const navigate= useNavigate()
 
   
