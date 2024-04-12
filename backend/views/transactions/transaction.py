@@ -12,9 +12,9 @@ transactions = Blueprint("transactions", __name__)
 @transactions.route("/get-all", methods=["GET"])
 def get_all():
     # TODO(ismail): add pagination, along with user_id check
-    user_id = uuid.UUID(g.user_id)
-    print("this was user_id", g.user_id)
     try:
+        user_id = uuid.UUID(g.user_id)
+        print("this was user_id", g.user_id)
         session = get_session()
         user_resp = session.execute(select(User).where(User.id == user_id)).all()
         if len(user_resp) != 1:
@@ -67,20 +67,28 @@ def get_all():
 def create_transaction(from_acc = None, to_acc = None, amount = None):
     # TODO(ismail): add validation for transaction
     try:
+        is_collect = False
         if from_acc:
+            is_collect = True
             transaction = Transaction(from_acc=from_acc, to_acc=to_acc, type=TransactionType.TRANSFER, amount=amount, status=TransactionStatus.REVIEW)
             session = get_session()
             session.add(transaction)
             session.commit()
             # print("completed transaction addition", transaction)
             return transaction.id
-
+        user_id = uuid.UUID(g.user_id)
         req_data = request.get_json()
         from_acc = uuid.UUID(req_data.get("from_acc"))
         to_acc = uuid.UUID(req_data.get("to_acc"))
         transaction_type = getattr(TransactionType, req_data.get("type").upper())
         amount = float(req_data.get("amount"))
         status = TransactionStatus.REVIEW
+        if not is_collect:
+            acc = session.query(Account).get(from_acc)
+            if acc.user_id != user_id:
+                print("real account se aao", acc, user_id)
+                return jsonify({"message": "error"}), 400
+
         if transaction_type in [TransactionType.CREDIT, TransactionType.DEBIT] and from_acc != to_acc:
             print("not possible, credit & debit belongs to same account", from_acc, to_acc)
             return jsonify({"message": "error"})
@@ -94,6 +102,7 @@ def create_transaction(from_acc = None, to_acc = None, amount = None):
         return jsonify({"message": "success"})
     except Exception as e:
         print("error occurred", e)
+        return jsonify({"message": "error"}), 500
 
 
 @transactions.route("/approve-transaction", methods=["POST"])
@@ -248,8 +257,17 @@ def initiate_collect_request():
         transaction_id = create_transaction(customer_acc, merchant_acc, amt)
         account_res = session.query(Account).get(customer_acc)
         if account_res is None:
+            print("no account for customer found")
             return jsonify({"message": "account doesn't exists"}), 400
         customer_id = account_res.user_id
+        account_res = session.query(Account).get(merchant_acc)
+        if account_res is None:
+            print("no account for merchant found")
+            return jsonify({"message": "account doesn't exists"}), 400
+        merchant_id_acc = account_res.user_id
+        if merchant_id_acc != merchant_id:
+            print("real id se aao merchant babu")
+            return jsonify({"message": "please don't mess with the system"}), 400
         collect = CollectRequest(merchant_id=merchant_id, customer_id=customer_id, transaction_id=transaction_id)
         session.add(collect)
         session.commit()
@@ -320,6 +338,7 @@ def add_is_authorized(data, auth_type):
                     break
             if not added:
                 d["is_authorized"] = False
+            del d["_sa_instance_state"]
         print("done editing", data[0], type(data[0]))
         return data
     except Exception as e:

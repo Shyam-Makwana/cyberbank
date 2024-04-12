@@ -59,7 +59,9 @@ def before_every_request():
 def remove_sensitive_keys(response):
     d = response.get_data()
     r = json.loads(d)
-    print("data" in r)
+    r["message"] = r["message"].capitalize()
+    w = json.dumps(r).encode('utf-8')
+    response.set_data(w)
     if "data" not in r:
         return response
     keys_to_delete = ["pii_id", "pii_type", "password_hash", "created_at", "deleted_at", "_sa_instance_state"]
