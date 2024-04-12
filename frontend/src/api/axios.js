@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { triggerLogoutEvent } from '../context/AuthProvider';
 
 const axiosInstance = axios.create({
   baseURL: process.env.REACT_APP_BASE_API_URL,
@@ -22,7 +23,10 @@ axiosInstance.interceptors.response.use(
   },
   (error) => {
     // Handle errors
-    console.log(error);
+    if (error?.response?.status === 498) {
+      triggerLogoutEvent("/login");
+      throw new Error(error.response.data?.message);
+    }
     if (error.response) {
       // Notify specific error message from server response
       throw new Error(error.response.data?.message);
@@ -31,7 +35,7 @@ axiosInstance.interceptors.response.use(
       throw new Error("Unable to complete the request. Please try again later.");
     } else {
       // Something happened in setting up the request that triggered an error
-      throw new Error("An error occurred. Please try again.");
+      throw new Error("Something went wrong. Please try again.");
     }
   }
 );

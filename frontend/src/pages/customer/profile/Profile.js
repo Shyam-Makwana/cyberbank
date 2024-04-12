@@ -106,7 +106,7 @@ const Profile = (props) => {
         setOriginalData(data);
         setEditData(data);
       } catch (error) {
-        console.error(error);
+        notifyError(error?.message);
       }
       setLoading(false);
     }
