@@ -259,11 +259,11 @@ def verify_otp():
         res = session.execute(select(OTP).where(and_(OTP.user_id == user_id, OTP.otp_source == otp_source, OTP.deleted == None))).all()
         if len(res) == 0:
             print("no otp exists")
-            return jsonify({"error": "Failed to verify OTP"}), 404
+            return jsonify({"message": "Failed to verify OTP"}), 404
         otp_obj = res[0]._asdict()["OTP"]
         print("got my otp", otp_obj)
         if otp_obj.otp != req_otp:
-            return jsonify({"error": "Failed to verify OTP"}), 404
+            return jsonify({"message": "Failed to verify OTP"}), 404
         otp_obj.deleted = True
         session.commit()
         return jsonify({"message": "OTP verified"})
@@ -281,11 +281,11 @@ def verify_login_otp():
         res = session.execute(select(OTP).where(and_(OTP.user_id == user_id, OTP.otp_source == otp_source, OTP.deleted == None))).all()
         if len(res) == 0:
             print("no otp exists")
-            return jsonify({"error": "Failed to verify OTP"}), 404
+            return jsonify({"message": "Failed to verify OTP"}), 404
         otp_obj = res[0]._asdict()["OTP"]
         print("got my otp", otp_obj)
         if otp_obj.otp != req_otp:
-            return jsonify({"error": "Failed to verify OTP"}), 404
+            return jsonify({"message": "Failed to verify OTP"}), 404
         otp_obj.deleted = True
         session.commit()
         access_token = create_access_token(identity=str(user_id))
