@@ -95,7 +95,7 @@ const AccountSummary = () => {
       } catch (error) {
         notifyError(error.message || "Something went wrong");
       } finally {
-        setActionLoading(false);
+        setLoading(false);
       }
     }
     getData();
