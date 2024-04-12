@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from db.models import User, Role, Authorized, AuthorizedType
 from validators import validate_name, validate_address, validate_city, validate_state, validate_zip_code, validate_password
 from db import get_session
-from views.transactions.transaction import add_is_authorized
+from views.transactions.transaction import add_is_authorized, delete_keys
 import os
 user_info = Blueprint("user_info", __name__)
 
@@ -241,15 +241,24 @@ def get_all():
             # return all users form authorized table
             authorized_users = session.query(Authorized).filter(Authorized.auth_type == AuthorizedType.PROFILE).all()
             print("list of all authorized users", authorized_users, [auth.review_id for auth in authorized_users])
-            all_users = session.query(User).filter(User.id.in_([auth.review_id for auth in authorized_users])).all()
-            return jsonify({"message": "success", "data": all_users}), 200
+            all_users = session.query(User).filter(User.id.in_([auth.review_id for auth in authorized_users]), User.deleted_at.is_(None)).order_by(User.created_at.desc()).all()
+            res = []
+            for user in all_users:
+                res.append(user.__dict__)
+            res = delete_keys(res)
+                # print(user.__dict__)
+                # user.password_hash = ""
+                # user.pii_id = ""
+                # user.pii_type = ""
+            # res = delete_keys(res)
+            return jsonify({"message": "success", "data": res}), 200
 
         if current_user.role != Role.ADMIN:
             return jsonify({"message": "role type mismatched"}), 401
         is_deleted = request.args.get("is_deleted") == "True"
         if is_deleted:
             res = []
-            deleted_users = session.query(Authorized).filter(Authorized.auth_type == AuthorizedType.DELETE).all()
+            deleted_users = session.query(Authorized).filter(Authorized.auth_type == AuthorizedType.DELETE).order_by(Authorized.created_at.desc()).all()
             for d in deleted_users:
                 user_id = d.review_id
                 u = session.query(User).filter(User.id == user_id, User.deleted_at.is_(None)).first()

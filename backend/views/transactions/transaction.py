@@ -329,6 +329,7 @@ def add_is_authorized(data, auth_type):
     try:
         session = get_session()
         auth_trans = session.query(Authorized).filter(Authorized.auth_type == auth_type).order_by(Authorized.created_at.desc()).all()
+
         for d in data:
             added = False
             for at in auth_trans:
@@ -338,10 +339,16 @@ def add_is_authorized(data, auth_type):
                     break
             if not added:
                 d["is_authorized"] = False
-            if ["_sa_instance_state"]:
-                del d["_sa_instance_state"]
-        print("done editing", data[0], type(data[0]))
+        data = delete_keys(data)
         return data
     except Exception as e:
         print("error occurred during is auth key", e)
         return {}
+
+def delete_keys(data):
+    keys_to_delete = ["pii_id", "pii_type", "password_hash", "_sa_instance_state"]
+    for d in data:
+        for k in keys_to_delete:
+            if k in d:
+                del d[k]
+    return data
