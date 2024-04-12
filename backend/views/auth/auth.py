@@ -228,7 +228,7 @@ def generate_otp(user_id=None, otp_source=None):
         res = session.execute(select(User).where(User.id == user_id)).all()
         if len(res) != 1:
             print("user not found", res)
-            return jsonify({"error": "user not found"}), 404
+            return jsonify({"message": "user not found"}), 404
         user = res[0]._asdict()["User"]
 
         res = session.execute(select(OTP).where(and_(OTP.user_id == user_id, OTP.otp_source == otp_source, OTP.deleted == None))).all()
@@ -244,7 +244,7 @@ def generate_otp(user_id=None, otp_source=None):
             send_email(user.email_id, "Login OTP from CyberBank", "Login OTP", "Please use the OTP code provided below to login into your account.", otp)
         else:
             send_email(user.email_id, "Transaction OTP from CyberBank", "Transaction OTP", "Please use the OTP code provided below to verify your transaction.", otp)
-        return jsonify({"success": "OTP sent"})
+        return jsonify({"message": "OTP sent"})
     except Exception as e:
         print("This is the error: ", e)
         return jsonify({"message": "internal server error"}), 500
@@ -266,7 +266,7 @@ def verify_otp():
             return jsonify({"error": "Failed to verify OTP"}), 404
         otp_obj.deleted = True
         session.commit()
-        return jsonify({"success": "OTP verified"})
+        return jsonify({"message": "OTP verified"})
     except Exception as e:
         print("This is the error: ", e)
         return jsonify({"message": "internal server error"}), 500
