@@ -48,7 +48,7 @@ const SignUp = () => {
   const location = useLocation();
   const isInternalSignUp = location.pathname.includes('internal-sign-up');
 
-  const roles = isInternalSignUp ? ['Employee', 'Manager', 'Admin'] : ['Customer', 'Merchant'];
+  const roles = isInternalSignUp ? ['Admin'] : ['Customer', 'Merchant', 'Employee', 'Manager'];
 
   const [formData, setFormData] = useState(user_data);
   const [errors, setErrors] = useState({});
@@ -138,6 +138,13 @@ const SignUp = () => {
     },
   }), [theme.mainColor]);
 
+  const getSizeFromRole = useCallback(() => {
+    if (["Customer", "Merchant"].includes(formData["role"])) return 4;
+    if (["Employee", "Manager"].includes(formData["role"])) return 6;
+    if (isInternalSignUp) return 4;
+    else return 6;
+  }, [formData, isInternalSignUp]);
+
   const checkPasswordCriteria = useCallback((password) => {
     const lengthCheck = password.length >= 10;
     const uppercaseCheck = /[A-Z]/.test(password);
@@ -167,7 +174,7 @@ const SignUp = () => {
       case 'id_type':
         return ['Passport', 'License', 'SSN'].includes(value) ? '' : 'Invalid ID type';
       case 'account_types':
-        if (!isInternalSignUp)
+        if (["Customer", "Merchant"].includes(formData["role"]))
           return value.length > 0 ? '' : 'At least one account type is required';
         return '';
       case 'role':
@@ -221,7 +228,7 @@ const SignUp = () => {
     const captcha_token = captchaRef.current.getValue();
     captchaRef.current.reset();
 
-    if(!captcha_token){
+    if (!captcha_token) {
       notifyError("Invalid Captcha");
       return;
     }
@@ -509,30 +516,33 @@ const SignUp = () => {
                   }}
                 />
               </Grid> :
-              <Grid item xs={12} sm={4}>
-                <FormControl fullWidth sx={{ ...selectTheme }}>
-                  <InputLabel error={!!errors.account_types}>Type of Account</InputLabel>
-                  <Select
-                    multiple
-                    required
-                    label="Type of Account"
-                    value={formData.account_types}
-                    renderValue={(selected) => selected.join(', ')}
-                    onChange={(event) => setFormData({ ...formData, account_types: event.target.value })}
-                    error={!!errors.account_types}
-                  >
-                    {['Checking', 'Savings'].map((type) => (
-                      <MenuItem key={type} value={type}>
-                        <Checkbox checked={formData.account_types.indexOf(type) > -1} />
-                        <ListItemText primary={type} />
-                      </MenuItem>
-                    ))}
-                  </Select>
-                  <FormHelperText error={!!errors.account_types}>{errors.account_types}</FormHelperText>
-                </FormControl>
-              </Grid>
+              (
+                ["Customer", "Merchant"].includes(formData["role"]) &&
+                <Grid item xs={12} sm={4}>
+                  <FormControl fullWidth sx={{ ...selectTheme }}>
+                    <InputLabel error={!!errors.account_types}>Type of Account</InputLabel>
+                    <Select
+                      multiple
+                      required
+                      label="Type of Account"
+                      value={formData.account_types}
+                      renderValue={(selected) => selected.join(', ')}
+                      onChange={(event) => setFormData({ ...formData, account_types: event.target.value })}
+                      error={!!errors.account_types}
+                    >
+                      {['Checking', 'Savings'].map((type) => (
+                        <MenuItem key={type} value={type}>
+                          <Checkbox checked={formData.account_types.indexOf(type) > -1} />
+                          <ListItemText primary={type} />
+                        </MenuItem>
+                      ))}
+                    </Select>
+                    <FormHelperText error={!!errors.account_types}>{errors.account_types}</FormHelperText>
+                  </FormControl>
+                </Grid>
+              )
             }
-            <Grid item xs={12} sm={4}>
+            <Grid item xs={12} sm={getSizeFromRole()}>
               <TextField
                 fullWidth
                 type={formData.show_password ? 'text' : 'password'}
@@ -560,7 +570,7 @@ const SignUp = () => {
                 }}
               />
             </Grid>
-            <Grid item xs={12} sm={4}>
+            <Grid item xs={12} sm={getSizeFromRole()}>
               <TextField
                 fullWidth
                 type={formData.show_confirm_password ? 'text' : 'password'}
@@ -608,7 +618,7 @@ const SignUp = () => {
                 </Typography>
               )}
             </Grid>
-            <Grid item xs={12} sx={{ mb: '20px' }}>
+            <Grid item xs={12} sx={{ my: -1.5 }}>
               <Stack
                 direction="row"
                 justifyContent="space-between"
@@ -640,7 +650,7 @@ const SignUp = () => {
                 />
               </Stack>
             </Grid>
-            <Grid item xs={12} sx={{ mb: '20px' }}>
+            <Grid item xs={12} sx={{ mb: 2 }}>
               {keyboardVisible && (
                 <Keyboard
                   layoutName={layout}
