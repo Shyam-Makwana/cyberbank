@@ -52,7 +52,9 @@ def before_every_request():
             g.user_id = identity 
             return
         except Exception as e:
-            return jsonify({'message': 'Something went wrong'}), 500
+            if "Signature has expired" in str(e):
+                return jsonify({'message': 'Session timed out'}), 498
+            return jsonify({'message': 'Something went wrong' + str(e)}), 500
 
 
 @app.after_request
