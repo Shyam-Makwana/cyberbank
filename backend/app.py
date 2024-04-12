@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 from sqlalchemy.exc import SQLAlchemyError
 from flask_jwt_extended import JWTManager, get_jwt_identity, verify_jwt_in_request
 from path_lists import non_token_paths, common_paths, customer_paths, employee_paths, merchant_paths, admin_paths, manager_paths
+import json
 
 load_dotenv()
 
@@ -52,6 +53,30 @@ def before_every_request():
             return
         except Exception as e:
             return jsonify({'message': 'Something went wrong'}), 500
+
+
+@app.after_request
+def remove_sensitive_keys(response):
+    d = response.get_data()
+    r = json.loads(d)
+    print("data" in r)
+    if "data" not in r:
+        return response
+    keys_to_delete = ["pii_id", "pii_type", "password_hash", "created_at", "deleted_at", "_sa_instance_state"]
+    if isinstance(r["data"], list):
+        for item in r["data"]:
+            for k in keys_to_delete:
+                if k in item:
+                    del item[k]
+        w = json.dumps(r).encode('utf-8')
+        response.set_data(w)
+    elif isinstance(r["data"], object):
+        for k in keys_to_delete:
+            if k in r["data"]:
+                del r["data"][k]
+        w = json.dumps(r).encode('utf-8')
+        response.set_data(w)
+    return response
 
 @app.route("/", methods=["GET"])
 def index():

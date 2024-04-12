@@ -312,7 +312,6 @@ def add_is_authorized(data, auth_type):
         session = get_session()
         auth_trans = session.query(Authorized).filter(Authorized.auth_type == auth_type).all()
         for d in data:
-            print("d type", type(d))
             added = False
             for at in auth_trans:
                 if d["id"] == at.review_id:
@@ -321,7 +320,6 @@ def add_is_authorized(data, auth_type):
                     break
             if not added:
                 d["is_authorized"] = False
-            del d["_sa_instance_state"]
         print("done editing", data[0], type(data[0]))
         return data
     except Exception as e:
