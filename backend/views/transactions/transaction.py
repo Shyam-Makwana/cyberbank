@@ -46,7 +46,7 @@ def get_all():
             data = [row._asdict()["Transaction"] for row in data]
             return jsonify({"message": "success", "data": data}), 200
         data = {}
-        acc_resp = session.execute(select(Account).where(Account.user_id == user_id).order_by(Transaction.created_at.desc())).all()
+        acc_resp = session.execute(select(Account).where(Account.user_id == user_id).order_by(Account.created_at.desc())).all()
         if len(acc_resp) == 0:
             return jsonify({"message": "no account found!"}), 404
         acc_ids = []
