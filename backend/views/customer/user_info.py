@@ -5,7 +5,7 @@ import secrets
 from ..auth.auth import send_email
 from datetime import datetime, timedelta
 from db.models import User, Role, Authorized, AuthorizedType
-from validators import validate_name, validate_address, validate_city, validate_state, validate_zip_code, validate_password
+from validators import validate_name, validate_address, validate_city, validate_state, validate_zip_code, validate_password, validate_email
 from db import get_session
 from views.transactions.transaction import add_is_authorized, delete_keys
 import os
@@ -279,8 +279,25 @@ def get_all():
             return jsonify({"message": "success", "data": all_users}), 200
 
     except Exception as e:
-        print("error occurred", e)
         return jsonify({"message": "An error occurred while processing the request"}), 500
 
     finally:
         session.close()
+
+@user_info.route("/contact", methods=["POST"])
+def contact():
+    try:
+        data = request.get_json()
+        email_validation = validate_email(data.get('email'))
+        if not email_validation[0]:
+            return jsonify({"message": email_validation[1]}), 400
+        if not data.get("message"):
+            return jsonify({"message": "Message is required"}), 400
+        if not data.get("name"):
+            return jsonify({"message": "Name is required"}), 400
+
+        send_email(data["email"], "CyberBank - We have received your message", "Your message", data["message"], "")
+        
+        return jsonify({"message": "Thank you for contacting us. We have received your enquiry and will respond to you within 24 hours."}), 200
+    except Exception as e:
+        return jsonify({"message": "Failed to send your message. Please try again."}), 500

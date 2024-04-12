@@ -28,68 +28,75 @@ const AccountSummary = () => {
   };
 
   const formatData = useCallback((inputData) => {
-    const holderName = inputData[1].holder_name;
+    try {
 
-    const convertedData = {
-      account_holder: holderName,
-      checking: [],
-      savings: []
-    };
-    inputData[0].forEach(account => {
-      if (account.type === "CHECKING") {
-        convertedData.checking.push({
-          account_no: account.id.replace(/-/g, ''),
-          account_balance: account.balance,
-          routing_no: "074000010"
-        });
-      } else if (account.type === "SAVINGS") {
-        convertedData.savings.push({
-          account_no: account.id.replace(/-/g, ''),
-          account_balance: account.balance,
-          routing_no: "074000010"
-        });
-      }
-    });
+      const holderName = inputData[1].holder_name;
 
-    setData(convertedData);
+      const convertedData = {
+        account_holder: holderName,
+        checking: [],
+        savings: []
+      };
+      inputData[0].forEach(account => {
+        if (account.type === "CHECKING") {
+          convertedData.checking.push({
+            account_no: account.id.replace(/-/g, ''),
+            account_balance: account.balance,
+            routing_no: "074000010"
+          });
+        } else if (account.type === "SAVINGS") {
+          convertedData.savings.push({
+            account_no: account.id.replace(/-/g, ''),
+            account_balance: account.balance,
+            routing_no: "074000010"
+          });
+        }
+      });
+
+      setData(convertedData);
+    } catch (error) {
+      notifyError("Something went wrong");
+    }
   }, []);
 
   const addAccount = useCallback(async (account_type) => {
-    setActionLoading(true);
     try {
-      await axiosInstance.post('/customer/account-summary/add-account', { account_type });
-      notifySuccess("Account added successfully!")
+      setActionLoading(true);
+      const response = await axiosInstance.post('/customer/account-summary/add-account', { account_type });
+      notifySuccess(response?.data?.message || "Success");
       setReFetch(!reFetch);
     } catch (error) {
-      notifyError("Something went wrong!")
+      notifyError(error.message || "Something went wrong");
+    } finally {
+      setActionLoading(false);
     }
-    setActionLoading(false);
   }, [reFetch]);
 
   const deleteAccount = useCallback(async (account_no) => {
-    setActionLoading(true);
     try {
-      await axiosInstance.post('/customer/account-summary/delete-account', { account_id: account_no });
-      notifySuccess("Account deleted successfully!")
+      setActionLoading(true);
+      const response = await axiosInstance.post('/customer/account-summary/delete-account', { account_id: account_no });
+      notifySuccess(response?.data?.message || "Success");
       setReFetch(!reFetch);
     } catch (error) {
-      console.error(error);
-      notifyError("Something went wrong!")
+      notifyError(error.message || "Something went wrong");
+    } finally {
+      setActionLoading(false);
     }
-    setActionLoading(false);
   }, [reFetch]);
 
   useEffect(() => {
     const getData = async () => {
-      setLoading(true);
-      setData(null);
       try {
+        setLoading(true);
+        setData(null);
         const response = await axiosInstance.get('/customer/account-summary/get-data');
         formatData(response.data.data);
       } catch (error) {
-        console.error(error);
+        notifyError(error.message || "Something went wrong");
+      } finally {
+        setActionLoading(false);
       }
-      setLoading(false);
     }
     getData();
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -6,6 +6,7 @@ import { Delete, GroupAdd } from "@mui/icons-material";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
+import { notifyError } from "../../../components/common/toast/ToastFunc";
 
 const columnHelper = createMRTColumnHelper();
 
@@ -39,22 +40,27 @@ const Table = (props) => {
   }, [theme.mainColor]);
 
   const handleExportRows = (rows) => {
-    const doc = new jsPDF();
-    const tableData = rows.map((row, index) => [
-      index + 1,
-      row.original["account_no"],
-      row.original["account_balance"],
-      row.original["routing_no"],
-    ]);
+    try {
 
-    const tableHeaders = ["No.", "Account No", "Balance", "Routing No"];
+      const doc = new jsPDF();
+      const tableData = rows.map((row, index) => [
+        index + 1,
+        row.original["account_no"],
+        row.original["account_balance"],
+        row.original["routing_no"],
+      ]);
 
-    autoTable(doc, {
-      head: [tableHeaders],
-      body: tableData,
-    });
+      const tableHeaders = ["No.", "Account No", "Balance", "Routing No"];
 
-    doc.save("accounts_list.pdf");
+      autoTable(doc, {
+        head: [tableHeaders],
+        body: tableData,
+      });
+
+      doc.save("accounts_list.pdf");
+    } catch (error) {
+      notifyError(error.message || "Something went wrong");
+    }
   };
 
   const table = useMaterialReactTable({

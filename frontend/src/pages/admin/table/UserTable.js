@@ -106,31 +106,35 @@ const UserTable = (props) => {
     }, []);
 
     const handleExportRows = (rows) => {
-        const doc = new jsPDF();
-        const tableData = rows.map((row, index) => [
-            row.original["id"],
-            row.original["role"],
-            row.original["first_name"],
-            row.original["last_name"],
-            row.original["email_id"],
-            dayjs(row.original["dob"]).format('MM/DD/YYYY'),
-            row.original["mobile_no"],
-            row.original["address"],
-            row.original["city"],
-            row.original["state"],
-            row.original["zip_code"],
-        ]);
+        try {
+            const doc = new jsPDF();
+            const tableData = rows.map((row, index) => [
+                row.original["id"],
+                row.original["role"],
+                row.original["first_name"],
+                row.original["last_name"],
+                row.original["email_id"],
+                dayjs(row.original["dob"]).format('MM/DD/YYYY'),
+                row.original["mobile_no"],
+                row.original["address"],
+                row.original["city"],
+                row.original["state"],
+                row.original["zip_code"],
+            ]);
 
-        const tableHeaders = [
-            "User ID", "Role", "First Name", "Last Name", "Email ID", "DOB", "Mobile No", "Address", "City", "State", "Zip Code",
-        ];
+            const tableHeaders = [
+                "User ID", "Role", "First Name", "Last Name", "Email ID", "DOB", "Mobile No", "Address", "City", "State", "Zip Code",
+            ];
 
-        autoTable(doc, {
-            head: [tableHeaders],
-            body: tableData,
-        });
+            autoTable(doc, {
+                head: [tableHeaders],
+                body: tableData,
+            });
 
-        doc.save("users_list.pdf");
+            doc.save("users_list.pdf");
+        } catch (error) {
+            notifyError("Something went wrong");
+        }
     };
 
     const openDeleteConfirmModal = (row) => {
@@ -142,12 +146,11 @@ const UserTable = (props) => {
     const deleteUser = useCallback(async (id) => {
         setActionLoading(true);
         try {
-            await axiosInstance.post('/customer/account-summary/delete-user', { user_id: id });
-            notifySuccess("User deleted successfully!");
+            const response = await axiosInstance.post('/customer/account-summary/delete-user', { user_id: id });
+            notifySuccess(response?.data?.message || "Success");
             setReFetch(!reFetch);
         } catch (error) {
-            console.error(error);
-            notifyError("Something went wrong!")
+            notifyError(error.message)
         } finally {
             setActionLoading(false);
         }
@@ -155,10 +158,9 @@ const UserTable = (props) => {
 
     const updateUser = useCallback(async ({ values, table }) => {
         setActionLoading(true);
-        console.log(values);
         try {
             const response = await axiosInstance.post('/customer/user-info/update-profile', { ...values, user_id: values["id"] });
-            notifySuccess(response.data.message);
+            notifySuccess(response?.data?.message || "Success");
             table.setEditingRow(null);
             setReFetch(!reFetch);
         } catch (error) {
@@ -172,11 +174,10 @@ const UserTable = (props) => {
         setActionLoading(true);
         try {
             const response = await axiosInstance.post('/auth/authorize-profile-transaction', { id: user_id, auth_type: "Profile" });
-            notifySuccess(response.data?.message);
+            notifySuccess(response?.data?.message || "Success");
             setReFetch(!reFetch);
         } catch (error) {
-            console.log(error);
-            notifyError(error.message || "Something went wrong");;
+            notifyError(error.message || "Something went wrong");
         } finally {
             setActionLoading(false);
         }
@@ -257,7 +258,7 @@ const UserTable = (props) => {
                         </IconButton>
                     </span>
                 </Tooltip>
-                {!isRequestList && <FormControl sx={{ ...selectTheme }}>
+                {!isRequestList && !isEmployeeUserList && <FormControl sx={{ ...selectTheme }}>
                     <InputLabel>User Type</InputLabel>
                     <Select
                         label="User Type"

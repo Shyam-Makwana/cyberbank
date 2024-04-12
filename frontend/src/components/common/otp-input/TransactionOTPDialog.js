@@ -36,9 +36,9 @@ const TransactionOTPDialog = (props) => {
         "otp_source": otpSource,
       });
       setShowWarning(false);
-      notifySuccess(response.data.message);
+      notifySuccess(response?.data?.message || "Success");
     } catch (error) {
-      notifyError(error.message);
+      notifyError(error.message || "Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -51,11 +51,11 @@ const TransactionOTPDialog = (props) => {
         "otp": otp,
         "otp_source": otpSource,
       });
-      notifySuccess(response.data.message)
       setShowTransactionOTPDialog(false);
+      notifySuccess(response?.data?.message || "Success");
       onVerified();
     } catch (error) {
-      notifyError(error.message)
+      notifyError(error.message || "Something went wrong");
     } finally {
       setLoading(false);
     }

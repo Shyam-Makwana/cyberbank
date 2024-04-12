@@ -65,28 +65,28 @@ const Profile = (props) => {
   };
 
   const handleSaveProfile = async () => {
-    setCrudLoading(true);
     try {
+      setCrudLoading(true);
       let formData = editData;
       delete formData["user_id"]
       const response = await axiosInstance.post('/customer/user-info/update-profile', editData);
-      notifySuccess(response.data.message);
+      notifySuccess(response?.data?.message || "Success");
       setEditMode(false);
       setReFetch(!reFetch);
     } catch (error) {
-      notifyError(error.message);
+      notifyError(error.message || "Something went wrong");
     } finally {
       setCrudLoading(false);
     }
   };
 
   const handleDeleteProfile = async () => {
-    setCrudLoading(true);
     try {
+      setCrudLoading(true);
       const response = await axiosInstance.post('/auth/authorize-profile-transaction', { id: originalData["user_id"], auth_type: "Delete" });
-      notifySuccess(response.data.message);
+      notifySuccess(response?.data?.message || "Success");
     } catch (error) {
-      notifyError(error.message || 'Failed to request delete account');
+      notifyError(error.message || "Something went wrong");
     } finally {
       setCrudLoading(false);
     }
@@ -94,10 +94,10 @@ const Profile = (props) => {
 
   useEffect(() => {
     const getData = async () => {
-      setLoading(true);
-      setOriginalData(null);
-      setEditData(null);
       try {
+        setLoading(true);
+        setOriginalData(null);
+        setEditData(null);
         const response = await axiosInstance.get('/customer/user-info/get-data');
         const data = {
           ...response.data.data,
@@ -106,9 +106,10 @@ const Profile = (props) => {
         setOriginalData(data);
         setEditData(data);
       } catch (error) {
-        notifyError(error?.message);
+        notifyError(error.message || "Something went wrong");
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     }
     getData();
   }, [reFetch]);

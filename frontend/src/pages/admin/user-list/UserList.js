@@ -19,15 +19,20 @@ const UserList = (props) => {
   const theme = useTheme();
 
   const formatData = useCallback((data) => {
-    const formattedData = data?.map(item => {
-      return {
-        ...item,
-        id: item?.id.replace(/-/g, ""),
-        role: item?.role.charAt(0).toUpperCase() + item?.role.slice(1).toLowerCase(),
-        dob: dayjs(item?.dob).format('MM/DD/YYYY'),
-      };
-    });
-    setData(formattedData);
+    try {
+
+      const formattedData = data?.map(item => {
+        return {
+          ...item,
+          id: item?.id.replace(/-/g, ""),
+          role: item?.role.charAt(0).toUpperCase() + item?.role.slice(1).toLowerCase(),
+          dob: dayjs(item?.dob).format('MM/DD/YYYY'),
+        };
+      });
+      setData(formattedData);
+    } catch (error) {
+      notifyError(error.message || "Something went wrong");
+    }
   }, []);
 
   useEffect(() => {
@@ -41,7 +46,6 @@ const UserList = (props) => {
         });
         formatData(response.data?.data);
       } catch (error) {
-        console.error(error);
         notifyError(error.message || "Something went wrong");
       } finally {
         setLoading(false);

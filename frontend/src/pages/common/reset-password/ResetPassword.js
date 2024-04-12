@@ -1,10 +1,9 @@
-import { useState, useRef, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import axiosInstance from '../../../api/axios';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Box, Typography, TextField, Grid, IconButton, InputAdornment } from '@mui/material';
 import { Visibility, VisibilityOff, VpnKey, CheckCircle, Cancel } from '@mui/icons-material';
 import LoadingButton from '@mui/lab/LoadingButton';
-import ReCAPTCHA from "react-google-recaptcha";
 import { useTheme } from '@mui/material/styles';
 import { notifyError, notifySuccess } from "../../../components/common/toast/ToastFunc";
 import Image from "../../../assests/images/new_password.jpg";
@@ -20,8 +19,6 @@ const ResetPassword = () => {
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({ new_password: '', confirm_new_password: '', show_new_password: false, show_confirm_new_password: false });
   const [errors, setErrors] = useState({});
-
-  const captchaRef = useRef(null);
 
   const handleMouseDownPassword = (event) => {
     event.preventDefault();
@@ -101,32 +98,28 @@ const ResetPassword = () => {
 
   const handleSubmit = useCallback(async (e) => {
     e.preventDefault();
-    // Validate all fields before submission
-    let newErrors = {};
-    Object.keys(formData).forEach((key) => {
-      const error = validateField(key, formData[key]);
-      if (error) {
-        newErrors[key] = error;
-      }
-    });
-
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
-    }
-
-    setLoading(true);
-    // const captchaToken = captchaRef.current.getValue();
-    captchaRef.current.reset();
-
     try {
+      let newErrors = {};
+      Object.keys(formData).forEach((key) => {
+        const error = validateField(key, formData[key]);
+        if (error) {
+          newErrors[key] = error;
+        }
+      });
+
+      if (Object.keys(newErrors).length > 0) {
+        setErrors(newErrors);
+        return;
+      }
+
+      setLoading(true);
+
       const response = await axiosInstance.post('/customer/user-info/reset-password', { new_password: formData.new_password, confirm_new_password: formData.confirm_new_password, reset_token: token });
-      notifySuccess(response.data?.message);
+      notifySuccess(response?.data?.message || "Success");
       navigate("/login");
     }
     catch (error) {
-      // Specific error handling logic for this request
-      notifyError(error.message || "Something went wrong");;
+      notifyError(error.message || "Something went wrong");
     }
     finally {
       setLoading(false);
@@ -263,12 +256,6 @@ const ResetPassword = () => {
                     At least 10 characters long, a combination of uppercase letters, lowercase letters, numbers, and symbols.
                   </Typography>
                 )}
-              </Grid>
-              <Grid item xs={12} display="flex" justifyContent="center">
-                <ReCAPTCHA
-                  sitekey={process.env.REACT_APP_SITE_KEY}
-                  ref={captchaRef}
-                />
               </Grid>
               <Grid item xs={12}>
                 <LoadingButton

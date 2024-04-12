@@ -74,8 +74,8 @@ const Login = () => {
     }), [theme.mainColor]);
 
     const verifyOTP = useCallback(async () => {
-        setOtpLoading(true);
         try {
+            setOtpLoading(true);
             const response = await axiosInstance.post('/auth/verify-login-otp', {
                 "user_id": formData["user_id"],
                 "otp": otp,
@@ -85,7 +85,6 @@ const Login = () => {
             setOtp('');
             login(response.data?.data?.access_token);
         } catch (error) {
-            console.error(error);
             notifyError(error.message)
         } finally {
             setOtpLoading(false);
@@ -93,25 +92,24 @@ const Login = () => {
     }, [formData, login, otp]);
 
     const handleSubmit = useCallback(async () => {
-        const captcha_token = captchaRef.current.getValue();
-        captchaRef.current.reset();
-
-        if (!captcha_token) {
-            notifyError("Invalid Captcha");
-            return;
-        }
-        setLoading(true);
 
         try {
+            const captcha_token = captchaRef.current.getValue();
+            captchaRef.current.reset();
+
+            if (!captcha_token) {
+                notifyError("Invalid Captcha");
+                return;
+            }
+            setLoading(true);
             const response = await axiosInstance.post('/auth/login', {
                 user_id: formData["user_id"], password: formData["password"], captcha_token: captcha_token
             });
-            notifySuccess(response.data.message)
+            notifySuccess(response?.data?.message || "Success")
             setShowLoginOTPDialog(true);
         }
         catch (error) {
-            // Specific error handling logic for this request
-            notifyError(error.message || "Something went wrong");;
+            notifyError(error.message || "Something went wrong");
         }
         finally {
             setLoading(false);

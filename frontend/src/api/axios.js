@@ -25,11 +25,11 @@ axiosInstance.interceptors.response.use(
     // Handle errors
     if (error?.response?.status === 498) {
       triggerLogoutEvent("/login");
-      throw new Error(error.response.data?.message);
+      throw new Error(error.response?.data?.message || "Session timed out");
     }
     if (error.response) {
       // Notify specific error message from server response
-      throw new Error(error.response.data?.message);
+      throw new Error(error.response?.data?.message || "Something went wrong");
     } else if (error.request) {
       // The request was made but no response was received
       throw new Error("Unable to complete the request. Please try again later.");

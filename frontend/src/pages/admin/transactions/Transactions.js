@@ -16,30 +16,34 @@ const Transactions = () => {
   const theme = useTheme();
 
   const formatData = useCallback((data) => {
-    const formattedData = data.map(item => {
-      return {
-        ...item,
-        id: item?.id.replace(/-/g, ""),
-        from_acc: item.from_acc.replace(/-/g, ''),
-        to_acc: item.to_acc.replace(/-/g, ''),
-        amount: `$ ${item.amount}`,
-        created_at: dayjs(item.created_at).format('MM/DD/YYYY HH:mm:ss'),
-        status: item?.status.charAt(0).toUpperCase() + item?.status.slice(1).toLowerCase(),
-        type: item?.type.charAt(0).toUpperCase() + item?.type.slice(1).toLowerCase()
-      };
-    });
-    setData(formattedData);
+    try {
+
+      const formattedData = data.map(item => {
+        return {
+          ...item,
+          id: item?.id.replace(/-/g, ""),
+          from_acc: item.from_acc.replace(/-/g, ''),
+          to_acc: item.to_acc.replace(/-/g, ''),
+          amount: `$ ${item.amount}`,
+          created_at: dayjs(item.created_at).format('MM/DD/YYYY HH:mm:ss'),
+          status: item?.status.charAt(0).toUpperCase() + item?.status.slice(1).toLowerCase(),
+          type: item?.type.charAt(0).toUpperCase() + item?.type.slice(1).toLowerCase()
+        };
+      });
+      setData(formattedData);
+    } catch (error) {
+      notifyError("Something went wrong.");
+    }
   }, []);
 
   const authorizeTransaction = useCallback(async (transaction_id) => {
     setActionLoading(true);
     try {
       const response = await axiosInstance.post('/auth/authorize-profile-transaction', { id: transaction_id, auth_type: "Transaction" });
-      notifySuccess(response.data?.message);
+      notifySuccess(response?.data?.message || "Success");
       setReFetch(!reFetch);
     } catch (error) {
-      console.log(error);
-      notifyError(error.message || "Something went wrong");;
+      notifyError(error.message || "Something went wrong");
     } finally {
       setActionLoading(false);
     }
@@ -57,8 +61,7 @@ const Transactions = () => {
         formatData(response.data.data);
         setLoading(false);
       } catch (error) {
-        console.error(error);
-        notifyError("Something went wrong!");
+        notifyError(error.message || "Something went wrong");
       }
       setLoading(false);
     };
