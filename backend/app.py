@@ -56,31 +56,6 @@ def before_every_request():
             return jsonify({'message': 'Something went wrong'}), 500
 
 
-@app.after_request
-def remove_sensitive_keys(response):
-    d = response.get_data()
-    r = json.loads(d)
-    r["message"] = r["message"].capitalize()
-    w = json.dumps(r).encode('utf-8')
-    response.set_data(w)
-    if "data" not in r:
-        return response
-    keys_to_delete = ["pii_id", "pii_type", "password_hash", "created_at", "deleted_at", "_sa_instance_state"]
-    if isinstance(r["data"], list):
-        for item in r["data"]:
-            for k in keys_to_delete:
-                if k in item:
-                    del item[k]
-        w = json.dumps(r).encode('utf-8')
-        response.set_data(w)
-    elif isinstance(r["data"], object):
-        for k in keys_to_delete:
-            if k in r["data"]:
-                del r["data"][k]
-        w = json.dumps(r).encode('utf-8')
-        response.set_data(w)
-    return response
-
 @app.route("/", methods=["GET"])
 def index():
     return jsonify({"message": "Hello from the index page!"})
