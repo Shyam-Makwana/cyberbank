@@ -177,8 +177,8 @@ def signup():
 
 @auth.route("/login", methods=["POST"])
 def login():
-    session = get_session()
     try:
+        session = get_session()
         data = request.get_json()
         if not data or 'user_id' not in data or 'password' not in data:
             return jsonify({"message": "Incomplete login data provided"}), 400
@@ -218,69 +218,81 @@ def login():
         
 @auth.route("/generate-otp", methods=["POST"])
 def generate_otp(user_id=None, otp_source=None):
-    data = request.get_json()
-    if user_id is None:
-        user_id = uuid.UUID(g.user_id)
-        otp_source = OtpSource(data.get("otp_source").upper())
+    try:
+        data = request.get_json()
+        if user_id is None:
+            user_id = uuid.UUID(g.user_id)
+            otp_source = OtpSource(data.get("otp_source").upper())
 
-    session = get_session()
-    res = session.execute(select(User).where(User.id == user_id)).all()
-    if len(res) != 1:
-        print("user not found", res)
-        return jsonify({"error": "user not found"}), 404
-    user = res[0]._asdict()["User"]
+        session = get_session()
+        res = session.execute(select(User).where(User.id == user_id)).all()
+        if len(res) != 1:
+            print("user not found", res)
+            return jsonify({"error": "user not found"}), 404
+        user = res[0]._asdict()["User"]
 
-    res = session.execute(select(OTP).where(and_(OTP.user_id == user_id, OTP.otp_source == otp_source, OTP.deleted == None))).all()
-    otp = ""
-    if len(res) == 0:
-        otp = str(random.randint(100000, 999999))
-        o = OTP(user_id=user_id, otp=otp, otp_source=otp_source)
-        session.add(o)
-        session.commit()
-    else:
-        otp = res[0]._asdict()["OTP"].otp
-    if otp_source == "LOGIN":
-        send_email(user.email_id, "Login OTP from CyberBank", "Login OTP", "Please use the OTP code provided below to login into your account.", otp)
-    else:
-        send_email(user.email_id, "Transaction OTP from CyberBank", "Transaction OTP", "Please use the OTP code provided below to verify your transaction.", otp)
-    return jsonify({"success": "OTP sent"})
+        res = session.execute(select(OTP).where(and_(OTP.user_id == user_id, OTP.otp_source == otp_source, OTP.deleted == None))).all()
+        otp = ""
+        if len(res) == 0:
+            otp = str(random.randint(100000, 999999))
+            o = OTP(user_id=user_id, otp=otp, otp_source=otp_source)
+            session.add(o)
+            session.commit()
+        else:
+            otp = res[0]._asdict()["OTP"].otp
+        if otp_source == "LOGIN":
+            send_email(user.email_id, "Login OTP from CyberBank", "Login OTP", "Please use the OTP code provided below to login into your account.", otp)
+        else:
+            send_email(user.email_id, "Transaction OTP from CyberBank", "Transaction OTP", "Please use the OTP code provided below to verify your transaction.", otp)
+        return jsonify({"success": "OTP sent"})
+    except Exception as e:
+        print("This is the error: ", e)
+        return jsonify({"message": "internal server error"}), 500
 
 @auth.route("/verify-otp", methods=["POST"])
 def verify_otp():
-    data = request.get_json()
-    user_id, otp_source = uuid.UUID(g.user_id), OtpSource(data.get("otp_source").upper())
-    req_otp = data.get("otp")
-    session = get_session()
-    res = session.execute(select(OTP).where(and_(OTP.user_id == user_id, OTP.otp_source == otp_source, OTP.deleted == None))).all()
-    if len(res) == 0:
-        print("no otp exists")
-        return jsonify({"error": "Failed to verify OTP"}), 404
-    otp_obj = res[0]._asdict()["OTP"]
-    print("got my otp", otp_obj)
-    if otp_obj.otp != req_otp:
-        return jsonify({"error": "Failed to verify OTP"}), 404
-    otp_obj.deleted = True
-    session.commit()
-    return jsonify({"success": "OTP verified"})
+    try:
+        data = request.get_json()
+        user_id, otp_source = uuid.UUID(g.user_id), OtpSource(data.get("otp_source").upper())
+        req_otp = data.get("otp")
+        session = get_session()
+        res = session.execute(select(OTP).where(and_(OTP.user_id == user_id, OTP.otp_source == otp_source, OTP.deleted == None))).all()
+        if len(res) == 0:
+            print("no otp exists")
+            return jsonify({"error": "Failed to verify OTP"}), 404
+        otp_obj = res[0]._asdict()["OTP"]
+        print("got my otp", otp_obj)
+        if otp_obj.otp != req_otp:
+            return jsonify({"error": "Failed to verify OTP"}), 404
+        otp_obj.deleted = True
+        session.commit()
+        return jsonify({"success": "OTP verified"})
+    except Exception as e:
+        print("This is the error: ", e)
+        return jsonify({"message": "internal server error"}), 500
 
 @auth.route("/verify-login-otp", methods=["POST"])
 def verify_login_otp():
-    data = request.get_json()
-    user_id, otp_source = UUID(data.get("user_id")), OtpSource(data.get("otp_source").upper())
-    req_otp = data.get("otp")
-    session = get_session()
-    res = session.execute(select(OTP).where(and_(OTP.user_id == user_id, OTP.otp_source == otp_source, OTP.deleted == None))).all()
-    if len(res) == 0:
-        print("no otp exists")
-        return jsonify({"error": "Failed to verify OTP"}), 404
-    otp_obj = res[0]._asdict()["OTP"]
-    print("got my otp", otp_obj)
-    if otp_obj.otp != req_otp:
-        return jsonify({"error": "Failed to verify OTP"}), 404
-    otp_obj.deleted = True
-    session.commit()
-    access_token = create_access_token(identity=str(user_id))
-    return jsonify({"message": "OTP verified", "data": {"access_token": access_token}}), 200
+    try:
+        data = request.get_json()
+        user_id, otp_source = UUID(data.get("user_id")), OtpSource(data.get("otp_source").upper())
+        req_otp = data.get("otp")
+        session = get_session()
+        res = session.execute(select(OTP).where(and_(OTP.user_id == user_id, OTP.otp_source == otp_source, OTP.deleted == None))).all()
+        if len(res) == 0:
+            print("no otp exists")
+            return jsonify({"error": "Failed to verify OTP"}), 404
+        otp_obj = res[0]._asdict()["OTP"]
+        print("got my otp", otp_obj)
+        if otp_obj.otp != req_otp:
+            return jsonify({"error": "Failed to verify OTP"}), 404
+        otp_obj.deleted = True
+        session.commit()
+        access_token = create_access_token(identity=str(user_id))
+        return jsonify({"message": "OTP verified", "data": {"access_token": access_token}}), 200
+    except Exception as e:
+        print("This is the error: ", e)
+        return jsonify({"message": "internal server error"}), 500
 
 def send_email(recipient, subject, title, body, content):
     mail = Mail(current_app)
@@ -333,6 +345,9 @@ def authorize_profile_transaction():
                 session.commit()
                 return jsonify({"message": "success"}), 200
         else:
+            auth_entry = session.query(Authorized).filter(Authorized.user_id == user_id)
+            if auth_entry is not None:
+                return jsonify({"message": "already exists!"}), 400
             auth_obj = Authorized(review_id=user_id, auth_type=AuthorizedType.DELETE, authorized_by=user_id)
             session.add(auth_obj)
             session.commit()
