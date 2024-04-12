@@ -53,7 +53,7 @@ def before_every_request():
         except Exception as e:
             if "Signature has expired" in str(e):
                 return jsonify({'message': 'Session timed out'}), 498
-            return jsonify({'message': 'Something went wrong' + str(e)}), 500
+            return jsonify({'message': 'Something went wrong'}), 500
 
 
 @app.after_request

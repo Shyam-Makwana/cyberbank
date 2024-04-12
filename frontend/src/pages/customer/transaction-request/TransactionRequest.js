@@ -4,6 +4,7 @@ import { useTheme } from '@mui/material/styles';
 import useAuth from '../../../hooks/useAuth';
 import axiosInstance from '../../../api/axios';
 import dayjs from 'dayjs';
+import TransactionOTPDialog from '../../../components/common/otp-input/TransactionOTPDialog';
 import TransactionTable from "../table/TransactionTable";
 import { notifyError, notifySuccess } from "../../../components/common/toast/ToastFunc";
 
@@ -17,6 +18,8 @@ const TransactionRequest = () => {
   const [loading, setLoading] = useState(true);
   const [reFetch, setReFetch] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
+  const [showTransactionOTPDialog, setShowTransactionOTPDialog] = useState(false);
+  const [updTrans, setUpdTrans] = useState({ id: '', update_type: '' });
 
   const theme = useTheme();
 
@@ -36,19 +39,26 @@ const TransactionRequest = () => {
     setData(formattedData);
   }, []);
 
+  const updateOTPDialog = useCallback((rev_id, type) => {
+    console.log(rev_id, type);
+    setUpdTrans({ id: rev_id, update_type: type });
+    setShowTransactionOTPDialog(true);
+  }, []);
+
   const updateTransaction = useCallback(async (id, update_type) => {
     setActionLoading(true);
     try {
-      const response = await axiosInstance.post('/transaction/update-collect-request', { id, update_type });
+      const response = await axiosInstance.post('/transaction/update-collect-request', { id: updTrans.id, update_type: updTrans.update_type });
       notifySuccess(response.data?.message);
+      setUpdTrans({ id: '', update_type: '' });
       setReFetch(!reFetch);
     } catch (error) {
       console.log(error);
-      notifyError(error.message || "Something went wrong");;
+      notifyError(error.message || "Something went wrong");
     } finally {
       setActionLoading(false);
     }
-  }, [reFetch, setActionLoading, setReFetch]);
+  }, [reFetch, setActionLoading, setReFetch, updTrans]);
 
   useEffect(() => {
     const getData = async () => {
@@ -68,6 +78,7 @@ const TransactionRequest = () => {
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", my: 3 }}>
+      {showTransactionOTPDialog && <TransactionOTPDialog onVerified={updateTransaction} showTransactionOTPDialog={showTransactionOTPDialog} setShowTransactionOTPDialog={setShowTransactionOTPDialog} otpSource={"Transaction"} />}
       <Typography variant="h5" sx={{ mb: 2, color: theme.mainColor }}>Transaction History</Typography>
       <TransactionTable
         data={data}
@@ -78,6 +89,7 @@ const TransactionRequest = () => {
         actionLoading={actionLoading}
         isCustomerTransactionRequest={true}
         isMerchantTransactionRequest={isMerchant}
+        updateOTPDialog={updateOTPDialog}
       />
     </Box>
   );

@@ -44,7 +44,7 @@ const columns = [
 ];
 
 const TransactionTable = (props) => {
-    const { data, loading, setReFetch, actionLoading, reviewTransaction, authorizeTransaction, updateTransaction, isCustomerTransactionRequest, isMerchantTransactionRequest } = props;
+    const { data, loading, setReFetch, actionLoading, reviewTransaction, authorizeTransaction, isCustomerTransactionRequest, isMerchantTransactionRequest, updateOTPDialog } = props;
 
     const theme = useTheme();
 
@@ -129,26 +129,26 @@ const TransactionTable = (props) => {
         }),
 
         renderRowActionMenuItems: ({ row }) => [
-            !isMerchantTransactionRequest && !isCustomerTransactionRequest && <Tooltip title='Review Transaction' placement="left">
-                <MenuItem key="review" onClick={() => reviewTransaction(row.original.id)} disabled={row.original?.reviewed_status !== "NOT_INITIATED" || loading || actionLoading}>
+            !isMerchantTransactionRequest && !isCustomerTransactionRequest && <Tooltip key="review" title='Review Transaction' placement="left">
+                <MenuItem onClick={() => reviewTransaction(row.original.id)} disabled={row.original?.reviewed_status !== "NOT_INITIATED" || loading || actionLoading}>
                     <ManageSearch sx={{ color: theme.mainColor, mr: 1 }} />
                     <Typography sx={{ color: theme.mainColor, fontWeight: "bold" }}>{getReviewStatus(row.original?.reviewed_status)}</Typography>
                 </MenuItem>
             </Tooltip>,
-            !isMerchantTransactionRequest && !isCustomerTransactionRequest && <Tooltip title='Authorize Transaction' placement="left">
-                <MenuItem key="authorize" onClick={() => authorizeTransaction(row.original.id)} disabled={row.original?.is_authorized || loading || actionLoading}>
+            !isMerchantTransactionRequest && !isCustomerTransactionRequest && <Tooltip key="authorize" title='Authorize Transaction' placement="left">
+                <MenuItem onClick={() => authorizeTransaction(row.original.id)} disabled={row.original?.is_authorized || loading || actionLoading}>
                     <GppGood sx={{ color: theme.mainColor, mr: 1 }} />
                     <Typography sx={{ color: theme.mainColor, fontWeight: "bold" }}>{row.original?.is_authorized ? "Transaction Authorized" : "Authorize Transaction"}</Typography>
                 </MenuItem>
             </Tooltip>,
-            !isMerchantTransactionRequest && isCustomerTransactionRequest && <Tooltip title='Approve Transaction' placement="left">
-                <MenuItem key="approve" onClick={() => updateTransaction(row.original.id, "Approve")} disabled={row.original?.status !== "Review" || loading || actionLoading}>
+            !isMerchantTransactionRequest && isCustomerTransactionRequest && <Tooltip key="approve" title='Approve Transaction' placement="left">
+                <MenuItem onClick={() => updateOTPDialog(row.original.id, "Approve")} disabled={row.original?.status !== "Review" || loading || actionLoading}>
                     <CheckCircle sx={{ color: theme.mainColor, mr: 1 }} />
                     <Typography sx={{ color: theme.mainColor, fontWeight: "bold" }}>{["Review", "Reject"].includes(row.original?.status) ? "Approve" : "Approved"}</Typography>
                 </MenuItem>
             </Tooltip>,
-            !isMerchantTransactionRequest && isCustomerTransactionRequest && <Tooltip title='Reject Transaction' placement="left">
-                <MenuItem key="reject" onClick={() => updateTransaction(row.original.id, "Reject")} disabled={row.original?.status !== "Review" || loading || actionLoading}>
+            !isMerchantTransactionRequest && isCustomerTransactionRequest && <Tooltip key="reject" title='Reject Transaction' placement="left">
+                <MenuItem onClick={() => updateOTPDialog(row.original.id, "Reject")} disabled={row.original?.status !== "Review" || loading || actionLoading}>
                     <Cancel sx={{ color: theme.mainColor, mr: 1 }} />
                     <Typography sx={{ color: theme.mainColor, fontWeight: "bold" }}>{["Review", "Success"].includes(row.original?.status) ? "Reject" : "Rejected"}</Typography>
                 </MenuItem>

@@ -185,7 +185,7 @@ const UserTable = (props) => {
     const table = useMaterialReactTable({
         columns,
         data,
-        initialState: { columnVisibility: { address: false, city: false, state: false, zip_code: false } },
+        initialState: { columnVisibility: { id: false, address: false, city: false, state: false, zip_code: false } },
         state: { showLoadingOverlay: actionLoading || loading },
         muiCircularProgressProps: {
             color: "primary",

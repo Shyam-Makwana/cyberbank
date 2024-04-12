@@ -82,7 +82,7 @@ const TransactionTable = (props) => {
         columns,
         data,
         state: { showLoadingOverlay: actionLoading || loading },
-        // initialState: { columnVisibility: { status: false } },
+        initialState: { columnVisibility: { id: false } },
         muiCircularProgressProps: {
             color: "primary",
             thickness: 5,
