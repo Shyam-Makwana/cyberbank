@@ -78,6 +78,7 @@ const AuthorizeTransaction = (props) => {
       try {
         const url = isReviewTransaction ? '/transaction/get-pending' : isTransactionHistory ? '/transaction/get-authorized' : '/transaction/get-all';
         const response = await axiosInstance.get(url);
+        console.log(response.data);
         formatData(response.data?.data);
       } catch (error) {
         notifyError(error.message || "Something went wrong");;
@@ -91,7 +92,7 @@ const AuthorizeTransaction = (props) => {
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", my: 3 }}>
-      <Typography variant="h5" sx={{ mb: 2, color: theme.mainColor }}>Authorize Transaction</Typography>
+      <Typography variant="h5" sx={{ mb: 2, color: theme.mainColor }}>{isReviewTransaction ? "Review Transaction" : isTransactionHistory ? "Transaction History" : "Authorize Transaction"}</Typography>
       <TransactionTable
         data={data}
         setData={setData}

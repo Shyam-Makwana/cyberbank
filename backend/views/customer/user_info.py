@@ -218,7 +218,7 @@ def update_password():
 
         current_user.password_hash = generate_password_hash(new_password, method='pbkdf2:sha256') 
         session.commit()
-        return {"message": "Password Updated"}, 200
+        return jsonify({"message": "Password Updated"}), 200
     except Exception as e:
         session.rollback()
         return jsonify({"message": "An error occurred while processing the request"}), 500   
@@ -236,7 +236,7 @@ def get_all():
         session = get_session()
         current_user = session.query(User).filter(User.id == user_id, User.deleted_at.is_(None)).first()
         if current_user is None:
-            return jsonify({"message", "no user found"}), 404
+            return jsonify({"message": "no user found"}), 404
         if current_user.role == Role.MANAGER or current_user.role == Role.EMPLOYEE:
             # return all users form authorized table
             authorized_users = session.query(Authorized).filter(Authorized.auth_type == AuthorizedType.PROFILE).all()
@@ -271,4 +271,4 @@ def get_all():
 
     except Exception as e:
         print("error occurred", e)
-        return jsonify({"message": e}), 500
+        return jsonify({"message": "An error occurred while processing the request"}), 500

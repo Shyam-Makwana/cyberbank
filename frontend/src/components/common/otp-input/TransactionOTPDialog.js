@@ -35,13 +35,10 @@ const TransactionOTPDialog = (props) => {
       const response = await axiosInstance.post('/auth/generate-otp', {
         "otp_source": otpSource,
       });
-      if (response.data.success) {
-        setShowWarning(false);
-        notifySuccess(response.data.success);
-      }
+      setShowWarning(false);
+      notifySuccess(response.data.message);
     } catch (error) {
-      console.error(error);
-      notifyError(error.response.data.error);
+      notifyError(error.message);
     } finally {
       setLoading(false);
     }
@@ -54,14 +51,11 @@ const TransactionOTPDialog = (props) => {
         "otp": otp,
         "otp_source": otpSource,
       });
-      if (response.data.success) {
-        notifySuccess(response.data.success)
-        setShowTransactionOTPDialog(false);
-        onVerified();
-      }
+      notifySuccess(response.data.message)
+      setShowTransactionOTPDialog(false);
+      onVerified();
     } catch (error) {
-      console.error(error);
-      notifyError(error.response.data.error)
+      notifyError(error.message)
     } finally {
       setLoading(false);
     }

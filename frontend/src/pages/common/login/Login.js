@@ -82,6 +82,7 @@ const Login = () => {
                 "otp_source": "Login"
             });
             setShowLoginOTPDialog(false);
+            setOtp('');
             login(response.data?.data?.access_token);
         } catch (error) {
             console.error(error);

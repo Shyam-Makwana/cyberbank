@@ -19,6 +19,9 @@ const Transactions = () => {
     const formattedData = data.map(item => {
       return {
         ...item,
+        id: item?.id.replace(/-/g, ""),
+        from_acc: item.from_acc.replace(/-/g, ''),
+        to_acc: item.to_acc.replace(/-/g, ''),
         amount: `$ ${item.amount}`,
         created_at: dayjs(item.created_at).format('MM/DD/YYYY HH:mm:ss'),
         status: item?.status.charAt(0).toUpperCase() + item?.status.slice(1).toLowerCase(),

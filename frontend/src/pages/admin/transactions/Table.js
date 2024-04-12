@@ -109,6 +109,7 @@ const Table = (props) => {
         columns,
         data,
         state: { showLoadingOverlay: actionLoading || loading },
+        initialState: { columnVisibility: { id: false } },
         muiCircularProgressProps: {
             color: "primary",
             thickness: 5,
