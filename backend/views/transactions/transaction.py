@@ -16,7 +16,7 @@ def get_all():
         user_id = uuid.UUID(g.user_id)
         print("this was user_id", g.user_id)
         session = get_session()
-        user_resp = session.execute(select(User).where(User.id == user_id)).all()
+        user_resp = session.execute(select(User).where(User.id == user_id).order_by(User.created_at.desc())).all()
         if len(user_resp) != 1:
             return jsonify({"message": "no user found!"}), 404
         user = user_resp[0]._asdict()["User"]
@@ -38,15 +38,15 @@ def get_all():
             data = add_is_authorized(data, AuthorizedType.TRANSACTION)
             return jsonify({"message": "success", "data": data}), 200
         elif user.role == Role.EMPLOYEE:
-            data = session.execute(select(Transaction).where(and_(Transaction.status == TransactionStatus.REVIEW, Transaction.amount <= float(10000)))).all()
+            data = session.execute(select(Transaction).where(and_(Transaction.status == TransactionStatus.REVIEW, Transaction.amount <= float(10000))).order_by(Transaction.created_at.desc())).all()
             data = [row._asdict()["Transaction"] for row in data]
             return jsonify({"message": "success", "data": data}), 200
         elif user.role == Role.MANAGER:
-            data = session.execute(select(Transaction).where(and_(Transaction.status == TransactionStatus.REVIEW, Transaction.amount > float(10000)))).all()
+            data = session.execute(select(Transaction).where(and_(Transaction.status == TransactionStatus.REVIEW, Transaction.amount > float(10000))).order_by(Transaction.created_at.desc())).all()
             data = [row._asdict()["Transaction"] for row in data]
             return jsonify({"message": "success", "data": data}), 200
         data = {}
-        acc_resp = session.execute(select(Account).where(Account.user_id == user_id)).all()
+        acc_resp = session.execute(select(Account).where(Account.user_id == user_id).order_by(Transaction.created_at.desc())).all()
         if len(acc_resp) == 0:
             return jsonify({"message": "no account found!"}), 404
         acc_ids = []
@@ -226,7 +226,7 @@ def review_transaction():
 def get_pending():
     try:
         session = get_session()
-        transactions = session.query(Transaction).filter(Transaction.reviewed_status == ReviewStatus.PENDING, Transaction.deleted_at.is_(None)).all()
+        transactions = session.query(Transaction).filter(Transaction.reviewed_status == ReviewStatus.PENDING, Transaction.deleted_at.is_(None)).order_by(Transaction.created_at.desc()).all()
         return jsonify({"message": "success", "data": transactions}), 200
     except Exception as e:
         print("error occurred", e)
@@ -237,8 +237,8 @@ def get_pending():
 def get_authorized_transactions():
     try:
         session = get_session()
-        auth_trans = session.query(Authorized).filter(Authorized.auth_type == AuthorizedType.TRANSACTION).all()
-        transactions = session.query(Transaction).filter(Transaction.id.in_([at.review_id for at in auth_trans])).all()
+        auth_trans = session.query(Authorized).filter(Authorized.auth_type == AuthorizedType.TRANSACTION).order_by(Authorized.created_at.desc()).all()
+        transactions = session.query(Transaction).filter(Transaction.id.in_([at.review_id for at in auth_trans])).order_by(Transaction.created_at.desc()).all()
         return jsonify({"message": "success", "data": transactions}), 200
     except Exception as e:
         print("error occurred", e)
@@ -285,9 +285,9 @@ def get_collect_requests():
         current_user = session.query(User).get(user_id)
         collect_requests = []
         if current_user.role == Role.MERCHANT:
-            collect_requests = session.query(CollectRequest).filter(CollectRequest.merchant_id == user_id).all()
+            collect_requests = session.query(CollectRequest).filter(CollectRequest.merchant_id == user_id).order_by(CollectRequest.created_at.desc()).all()
         else:
-            collect_requests = session.query(CollectRequest).filter(CollectRequest.customer_id == user_id).all()
+            collect_requests = session.query(CollectRequest).filter(CollectRequest.customer_id == user_id).order_by(CollectRequest.created_at.desc()).all()
         res = []
         for cq in collect_requests:
             print("tran_id", cq.transaction_id)
@@ -328,7 +328,7 @@ def approve_collect_request():
 def add_is_authorized(data, auth_type):
     try:
         session = get_session()
-        auth_trans = session.query(Authorized).filter(Authorized.auth_type == auth_type).all()
+        auth_trans = session.query(Authorized).filter(Authorized.auth_type == auth_type).order_by(Authorized.created_at.desc()).all()
         for d in data:
             added = False
             for at in auth_trans:
@@ -338,7 +338,8 @@ def add_is_authorized(data, auth_type):
                     break
             if not added:
                 d["is_authorized"] = False
-            del d["_sa_instance_state"]
+            if ["_sa_instance_state"]:
+                del d["_sa_instance_state"]
         print("done editing", data[0], type(data[0]))
         return data
     except Exception as e:
