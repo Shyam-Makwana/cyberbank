@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Box, Typography, TextField, Grid, Button } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import axiosInstance from "../../../api/axios";
+// import axiosInstance from "../../../api/axios";
 import {
   notifySuccess,
   notifyError,
@@ -11,7 +11,6 @@ import contactImg from "../../../assests/images/contact.jpg";
 
 const ContactUs = () => {
   const theme = useTheme();
-  const [loading, setLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -57,7 +56,7 @@ const ContactUs = () => {
       return;
     }
 
-    setLoading(true);
+    
     try {
       // const response = await axiosInstance.post("/contact", formData); 
       setFormData({
@@ -69,7 +68,7 @@ const ContactUs = () => {
     } catch (error) {
       notifyError(error.message || "Failed to send your message. Please try again");
     }
-    setLoading(false);
+    
   };
 
   const textFieldTheme = {
@@ -103,8 +102,8 @@ const ContactUs = () => {
       <Grid item xs={12}>
         <Typography
           gutterBottom
-          align="center" 
-          sx={{ fontSize: "35px", color: "#990000", fontWeight: "bold",  }} 
+          align="center"
+          sx={{ fontSize: "35px", color: "#990000", fontWeight: "bold" }}
         >
           Tell us your problem!!
         </Typography>
@@ -118,7 +117,7 @@ const ContactUs = () => {
           mb: 2,
         }}
         alt="Login Image"
-        src={contactImg} 
+        src={contactImg}
       />
       <Grid item xs={12} sm={8} md={6} lg={4}>
         <Box
