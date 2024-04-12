@@ -1,10 +1,9 @@
-import { useState, useRef, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import axiosInstance from '../../../api/axios';
 import { useNavigate } from 'react-router-dom';
 import { Box, Typography, TextField, Grid } from '@mui/material';
 import { LockOpen } from '@mui/icons-material';
 import LoadingButton from '@mui/lab/LoadingButton';
-import ReCAPTCHA from "react-google-recaptcha";
 import { useTheme } from '@mui/material/styles';
 import { notifyError, notifySuccess } from "../../../components/common/toast/ToastFunc";
 import Image from "../../../assests/images/forgot_password.jpg";
@@ -17,8 +16,6 @@ const ForgotPassword = () => {
 
   const [loading, setLoading] = useState(false);
   const [userID, setUserID] = useState(null);
-
-  const captchaRef = useRef(null);
 
   const buttonTheme = useMemo(() => ({
     color: 'white',
@@ -56,17 +53,14 @@ const ForgotPassword = () => {
 
   const handleSubmit = useCallback(async () => {
     setLoading(true);
-    // const captchaToken = captchaRef.current.getValue();
-    captchaRef.current.reset();
 
     try {
       const response = await axiosInstance.post('/customer/user-info/forgot-password', { user_id: userID });
-      notifySuccess(response.data?.message);
+      notifySuccess(response?.data?.message || "Success");
       navigate("/login");
     }
     catch (error) {
-      // Specific error handling logic for this request
-      notifyError(error.message || "Something went wrong");;
+      notifyError(error.message || "Something went wrong");
     }
     finally {
       setLoading(false);
@@ -136,12 +130,6 @@ const ForgotPassword = () => {
                   sx={{
                     ...textFieldTheme
                   }}
-                />
-              </Grid>
-              <Grid item xs={12} display="flex" justifyContent="center">
-                <ReCAPTCHA
-                  sitekey={process.env.REACT_APP_SITE_KEY}
-                  ref={captchaRef}
                 />
               </Grid>
               <Grid item xs={12}>

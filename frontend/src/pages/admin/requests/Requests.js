@@ -15,21 +15,25 @@ const Requests = () => {
   const theme = useTheme();
 
   const formatData = useCallback((data) => {
-    const formattedData = data?.map(item => {
-      return {
-        ...item,
-        id: item?.id.replace(/-/g, ""),
-        role: item?.role.charAt(0).toUpperCase() + item?.role.slice(1).toLowerCase(),
-        dob: dayjs(item?.dob).format('MM/DD/YYYY'),
-      };
-    });
-    setData(formattedData);
+    try {
+      const formattedData = data?.map(item => {
+        return {
+          ...item,
+          id: item?.id.replace(/-/g, ""),
+          role: item?.role.charAt(0).toUpperCase() + item?.role.slice(1).toLowerCase(),
+          dob: dayjs(item?.dob).format('MM/DD/YYYY'),
+        };
+      });
+      setData(formattedData);
+    } catch (error) {
+      notifyError("Something went wrong.");
+    }
   }, []);
 
   useEffect(() => {
     const getData = async () => {
-      setLoading(true);
       try {
+        setLoading(true);
         const response = await axiosInstance.get('/customer/user-info/get-all', {
           params: {
             type: "All",
@@ -38,8 +42,7 @@ const Requests = () => {
         });
         formatData(response.data.data);
       } catch (error) {
-        console.error(error);
-        notifyError("Something went wrong!");
+        notifyError(error.message || "Something went wrong");
       } finally {
         setLoading(false);
       }

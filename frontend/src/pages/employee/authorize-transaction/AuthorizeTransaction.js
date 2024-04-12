@@ -18,55 +18,59 @@ const AuthorizeTransaction = (props) => {
   const theme = useTheme();
 
   const formatData = useCallback((data) => {
-    const formattedData = data.map(item => {
-      return {
-        ...item,
-        id: item.id.replace(/-/g, ''),
-        from_acc: item.from_acc.replace(/-/g, ''),
-        to_acc: item.to_acc.replace(/-/g, ''),
-        amount: `$ ${item.amount}`,
-        created_at: dayjs(item.created_at).format('MM/DD/YYYY HH:mm:ss'),
-        status: item?.status.charAt(0).toUpperCase() + item?.status.slice(1).toLowerCase(),
-        type: item?.type.charAt(0).toUpperCase() + item?.type.slice(1).toLowerCase()
-      };
-    });
-    setData(formattedData);
+    try {
+      const formattedData = data.map(item => {
+        return {
+          ...item,
+          id: item.id.replace(/-/g, ''),
+          from_acc: item.from_acc.replace(/-/g, ''),
+          to_acc: item.to_acc.replace(/-/g, ''),
+          amount: `$ ${item.amount}`,
+          created_at: dayjs(item.created_at).format('MM/DD/YYYY HH:mm:ss'),
+          status: item?.status.charAt(0).toUpperCase() + item?.status.slice(1).toLowerCase(),
+          type: item?.type.charAt(0).toUpperCase() + item?.type.slice(1).toLowerCase()
+        };
+      });
+      setData(formattedData);
+    } catch (error) {
+      notifyError("Something went wrong");
+    }
   }, []);
 
   const approveTransaction = useCallback(async (transaction_id) => {
-    setActionLoading(true);
     try {
-      await axiosInstance.post('/transaction/approve-transaction', { transaction_id });
-      notifySuccess("Transaction approved successfully!");
+      setActionLoading(true);
+      const response = await axiosInstance.post('/transaction/approve-transaction', { transaction_id });
+      notifySuccess(response?.data?.message || "Success");
       setReFetch(!reFetch);
     } catch (error) {
-      console.error(error);
-      notifyError("Something went wrong!");
+      notifyError(error.message || "Something went wrong");
+    } finally {
+      setActionLoading(false);
     }
-    setActionLoading(false);
   }, [reFetch]);
 
   const rejectTransaction = useCallback(async (transaction_id) => {
-    setActionLoading(true);
     try {
-      axiosInstance.post('/transaction/reject-transaction', { transaction_id });
-      notifySuccess("Transaction Rejected successfully!");
+      setActionLoading(true);
+      const response = axiosInstance.post('/transaction/reject-transaction', { transaction_id });
+      notifySuccess(response?.data?.message || "Success");
       setReFetch(!reFetch);
     } catch (error) {
-      console.error(error);
-      notifyError("Something went wrong!");
+      notifyError(error.message || "Something went wrong");
+    } finally {
+      setActionLoading(false);
     }
-    setActionLoading(false);
   }, [reFetch]);
 
   const reviewTransaction = useCallback(async (transaction_id) => {
-    setActionLoading(true);
     try {
+      setActionLoading(true);
       const response = await axiosInstance.post('/transaction/review-transaction', { transaction_id });
-      notifySuccess(response.data?.message);
+      notifySuccess(response?.data?.message || "Success");
       setReFetch(!reFetch);
     } catch (error) {
-      notifyError(error.message || "Something went wrong");;
+      notifyError(error.message || "Something went wrong");
     } finally {
       setActionLoading(false);
     }
@@ -74,14 +78,13 @@ const AuthorizeTransaction = (props) => {
 
   useEffect(() => {
     const getData = async () => {
-      setLoading(true);
       try {
+        setLoading(true);
         const url = isReviewTransaction ? '/transaction/get-pending' : isTransactionHistory ? '/transaction/get-authorized' : '/transaction/get-all';
         const response = await axiosInstance.get(url);
-        console.log(response.data);
         formatData(response.data?.data);
       } catch (error) {
-        notifyError(error.message || "Something went wrong");;
+        notifyError(error.message || "Something went wrong");
       } finally {
         setLoading(false);
       }

@@ -29,7 +29,7 @@ export const AuthProvider = ({ children }) => {
       const responseData = response.data?.data;
       return responseData;
     } catch (error) {
-      throw new Error("Login failed");
+      throw new Error("Something went wrong.");
     }
   }, []);
 

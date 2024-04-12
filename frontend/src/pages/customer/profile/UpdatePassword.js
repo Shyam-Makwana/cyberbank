@@ -94,34 +94,27 @@ const UpdatePassword = (props) => {
   };
 
   const handleUpdatePassword = async (e) => {
-    e.preventDefault();
-    let newErrors = {};
-    Object.keys(formData).forEach((key) => {
-      const error = validateField(key, formData[key]);
-      if (error) {
-        newErrors[key] = error;
-      }
-    });
-
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
-    }
-
-    setUpdPwdLoading(true);
     try {
+      e.preventDefault();
+      let newErrors = {};
+      Object.keys(formData).forEach((key) => {
+        const error = validateField(key, formData[key]);
+        if (error) {
+          newErrors[key] = error;
+        }
+      });
+
+      if (Object.keys(newErrors).length > 0) {
+        setErrors(newErrors);
+        return;
+      }
+
+      setUpdPwdLoading(true);
       const response = await axiosInstance.post('/customer/user-info/update-password', formData);
-      console.log(response);
-      if (response.data.message) {
-        notifySuccess(response.data.message);
-        handleClearPassword();
-      }
-      else {
-        notifyError('Failed to update password');
-      }
+      notifySuccess(response?.data?.message || "Success");
+      handleClearPassword();
     } catch (error) {
-      console.error('Error updating password', error);
-      notifyError('Failed to update password');
+      notifyError(error.message || "Something went wrong");
     } finally {
       setUpdPwdLoading(false);
     }

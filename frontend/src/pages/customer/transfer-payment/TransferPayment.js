@@ -47,35 +47,47 @@ const TransferPayment = () => {
   };
 
   const handleAmountChange = (event) => {
-    const newAmount = event.target.value.replace(/^0+/, '') || '0'; // Remove leading zeros
-    setAccount(prev => ({
-      ...prev,
-      amount: newAmount
-    }));
+    try {
+      const newAmount = event.target.value.replace(/^0+/, '') || '0'; // Remove leading zeros
+      setAccount(prev => ({
+        ...prev,
+        amount: newAmount
+      }));
+    } catch (error) {
+      notifyError("Something went wrong");
+    }
   };
 
   const currentBalance = useMemo(() => {
-    if (data && account["type"] && account["no"]) {
-      const matchedAccount = data[account["type"]].find(acc => acc.account_no === account["no"]);
-      return matchedAccount ? parseFloat(matchedAccount.account_balance) : 0;
+    try {
+      if (data && account["type"] && account["no"]) {
+        const matchedAccount = data[account["type"]].find(acc => acc.account_no === account["no"]);
+        return matchedAccount ? parseFloat(matchedAccount.account_balance) : 0;
+      }
+      return 0;
+    } catch (error) {
+      notifyError("Something went wrong");
     }
-    return 0;
   }, [account, data]);
 
   const updatedBalance = useMemo(() => {
-    if (!data) return 0;
-    if (isMerchantPayment) {
-      return currentBalance + parseFloat(account["amount"]);
-    } else {
-      return currentBalance - parseFloat(account["amount"]);
+    try {
+      if (!data) return 0;
+      if (isMerchantPayment) {
+        return currentBalance + parseFloat(account["amount"]);
+      } else {
+        return currentBalance - parseFloat(account["amount"]);
+      }
+    } catch (error) {
+      notifyError("Something went wrong");
     }
   }, [account, currentBalance, data, isMerchantPayment]);
 
   const isTransactionValid = transactionType === 'transfer' ? (parseFloat(account["amount"]) <= parseFloat(currentBalance) && parseFloat(account["amount"]) > 0) : parseFloat(account["amount"]) > 0;
 
   const submitTransaction = useCallback(async () => {
-    setTransferLoading(true);
     try {
+      setTransferLoading(true);
       let response;
       if (isMerchantPayment) {
         response = await axiosInstance.post('/transaction/collect-request',
@@ -96,48 +108,53 @@ const TransferPayment = () => {
           }
         );
       }
-      notifySuccess(response.data.message || "Transaction in review. Please wait for approval.");
+      notifySuccess(response?.data?.message || "Success");
       handleCancelClick();
       setReFetch(!reFetch);
     } catch (error) {
-      notifyError(error.message || "Something went wrong");;
+      notifyError(error.message || "Something went wrong");
+    } finally {
+      setTransferLoading(false);
     }
-    setTransferLoading(false);
   }, [account, isMerchantPayment, reFetch, toAcc, transactionType]);
 
   const formatData = useCallback((inputData) => {
-    const convertedData = {
-      Checking: [],
-      Savings: []
-    };
-    inputData[0].forEach(account => {
-      if (account.type === "CHECKING") {
-        convertedData.Checking.push({
-          account_no: account.id.replace(/-/g, ''),
-          account_balance: account.balance,
-        });
-      } else if (account.type === "SAVINGS") {
-        convertedData.Savings.push({
-          account_no: account.id.replace(/-/g, ''),
-          account_balance: account.balance,
-        });
-      }
-    });
-
-    setData(convertedData);
+    try {
+      const convertedData = {
+        Checking: [],
+        Savings: []
+      };
+      inputData[0].forEach(account => {
+        if (account.type === "CHECKING") {
+          convertedData.Checking.push({
+            account_no: account.id.replace(/-/g, ''),
+            account_balance: account.balance,
+          });
+        } else if (account.type === "SAVINGS") {
+          convertedData.Savings.push({
+            account_no: account.id.replace(/-/g, ''),
+            account_balance: account.balance,
+          });
+        }
+      });
+      setData(convertedData);
+    } catch (error) {
+      notifyError("Something went wrong");
+    }
   }, []);
 
   useEffect(() => {
     const getData = async () => {
-      setLoading(true);
-      setData(null);
       try {
+        setLoading(true);
+        setData(null);
         const response = await axiosInstance.get('/customer/account-summary/get-data');
         formatData(response.data.data);
       } catch (error) {
-        notifyError(error.message || "Something went wrong");;
+        notifyError(error.message || "Something went wrong");
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     }
     getData();
     // eslint-disable-next-line react-hooks/exhaustive-deps

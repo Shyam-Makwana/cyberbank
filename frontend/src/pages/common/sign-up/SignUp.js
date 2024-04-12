@@ -59,7 +59,6 @@ const SignUp = () => {
   const [currentInput, setCurrentInput] = useState('');
   const keyboardRef = useRef();
 
-  // New function to handle virtual keyboard changes
   const onKeyboardChange = (input) => {
     setFormData({ ...formData, [currentInput]: input });
   };
@@ -70,7 +69,6 @@ const SignUp = () => {
     setErrors({});
   };
 
-  // Focus management
   const handleFocus = (inputName) => {
     setCurrentInput(inputName);
     if (keyboardRef.current) {
@@ -212,41 +210,40 @@ const SignUp = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    let newErrors = {};
-    Object.keys(formData).forEach((key) => {
-      const error = validateField(key, formData[key]);
-      if (error) {
-        newErrors[key] = error;
-      }
-    });
-
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
-    }
-
-    const captcha_token = captchaRef.current.getValue();
-    captchaRef.current.reset();
-
-    if (!captcha_token) {
-      notifyError("Invalid Captcha");
-      return;
-    }
-
-    setLoading(true);
-    setFormData(prev => ({ ...prev, dob: dayjs(prev["dob"]).format('MM/DD/YYYY') }))
 
     try {
+      let newErrors = {};
+      Object.keys(formData).forEach((key) => {
+        const error = validateField(key, formData[key]);
+        if (error) {
+          newErrors[key] = error;
+        }
+      });
+
+      if (Object.keys(newErrors).length > 0) {
+        setErrors(newErrors);
+        return;
+      }
+
+      const captcha_token = captchaRef.current.getValue();
+      captchaRef.current.reset();
+
+      if (!captcha_token) {
+        notifyError("Invalid Captcha");
+        return;
+      }
+
+      setLoading(true);
+      setFormData(prev => ({ ...prev, dob: dayjs(prev["dob"]).format('MM/DD/YYYY') }))
       const response = await axiosInstance.post('/auth/signup', {
         ...formData,
         dob: dayjs(formData["dob"]).format('MM/DD/YYYY'),
         captcha_token
       });
-      notifySuccess(response.data.message);
+      notifySuccess(response?.data?.message || "Success");
       navigate('/login');
     } catch (error) {
-      console.error(error);
-      notifyError(error.message);
+      notifyError(error.message || "Something went wrong");
     }
     setLoading(false);
   };

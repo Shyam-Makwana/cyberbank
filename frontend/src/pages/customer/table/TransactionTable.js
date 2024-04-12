@@ -7,6 +7,7 @@ import dayjs from 'dayjs';
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
+import { notifyError } from "../../../components/common/toast/ToastFunc";
 
 const columnHelper = createMRTColumnHelper();
 
@@ -71,26 +72,31 @@ const TransactionTable = (props) => {
     }, []);
 
     const handleExportRows = (rows) => {
-        const doc = new jsPDF();
-        const tableData = rows.map((row, index) => [
-            index + 1,
-            row.original["id"],
-            row.original["status"],
-            row.original["from_acc"],
-            row.original["to_acc"],
-            `$${row.original["amount"]}`, // Format amount with dollar sign
-            dayjs(row.original["created_at"]).format('MM/DD/YYYY HH:mm:ss').toString(), // Format date
-            row.original["type"],
-        ]);
+        try {
 
-        const tableHeaders = ["No.", "Transaction ID", "Status", "From Account", "To Account", "Amount", "Date & Time", "Type"];
+            const doc = new jsPDF();
+            const tableData = rows.map((row, index) => [
+                index + 1,
+                row.original["id"],
+                row.original["status"],
+                row.original["from_acc"],
+                row.original["to_acc"],
+                `$${row.original["amount"]}`, // Format amount with dollar sign
+                dayjs(row.original["created_at"]).format('MM/DD/YYYY HH:mm:ss').toString(), // Format date
+                row.original["type"],
+            ]);
 
-        autoTable(doc, {
-            head: [tableHeaders],
-            body: tableData,
-        });
+            const tableHeaders = ["No.", "Transaction ID", "Status", "From Account", "To Account", "Amount", "Date & Time", "Type"];
 
-        doc.save("transaction_history_list.pdf");
+            autoTable(doc, {
+                head: [tableHeaders],
+                body: tableData,
+            });
+
+            doc.save("transaction_history_list.pdf");
+        } catch (error) {
+            notifyError("Something went wrong");
+        }
     };
 
 
