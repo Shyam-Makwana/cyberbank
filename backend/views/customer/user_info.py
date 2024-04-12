@@ -271,4 +271,4 @@ def get_all():
 
     except Exception as e:
         print("error occurred", e)
-        return jsonify({"error": e}), 500
+        return jsonify({"message": e}), 500
