@@ -2,8 +2,14 @@ import { createContext, useState, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { notifyError } from '../components/common/toast/ToastFunc';
+import EventEmitter from 'events';
 
 const AuthContext = createContext();
+const authEventEmitter = new EventEmitter();
+
+export const triggerLogoutEvent = (path = "/") => {
+  authEventEmitter.emit('logout', path);
+};
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState({ role: "", first_name: "" });
@@ -89,6 +95,7 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     try {
+      authEventEmitter.on('logout', logout);
       const sessionData = JSON.parse(sessionStorage.getItem('userData'))
       if (sessionData && sessionData.user && sessionData.token && new Date(sessionData.expiration) > new Date()) {
         validateSessionData(sessionData);
@@ -96,12 +103,15 @@ export const AuthProvider = ({ children }) => {
       else {
         logout(location.pathname);
       }
+      return () => {
+        authEventEmitter.removeListener('logout', logout); // Clean up listener
+      };
     }
     catch (error) {
       logout();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [logout]);
 
   return (
     <AuthContext.Provider value={{ user, token, login, logout, isAppRendered }}>
