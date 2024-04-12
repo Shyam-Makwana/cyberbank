@@ -228,12 +228,12 @@ def update_password():
 @user_info.route("/get-all", methods=["GET"])
 def get_all():
     try:
+        session = get_session()
         user_id = UUID(g.user_id)
         role_type = request.args.get('type')
         if role_type is None or role_type == "":
             return jsonify({"message": "no role type"}), 400
 
-        session = get_session()
         current_user = session.query(User).filter(User.id == user_id, User.deleted_at.is_(None)).first()
         if current_user is None:
             return jsonify({"message": "no user found"}), 404
@@ -281,3 +281,6 @@ def get_all():
     except Exception as e:
         print("error occurred", e)
         return jsonify({"message": "An error occurred while processing the request"}), 500
+
+    finally:
+        session.close()

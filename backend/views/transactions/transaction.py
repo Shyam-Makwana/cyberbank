@@ -13,9 +13,9 @@ transactions = Blueprint("transactions", __name__)
 def get_all():
     # TODO(ismail): add pagination, along with user_id check
     try:
+        session = get_session()
         user_id = uuid.UUID(g.user_id)
         print("this was user_id", g.user_id)
-        session = get_session()
         user_resp = session.execute(select(User).where(User.id == user_id).order_by(User.created_at.desc())).all()
         if len(user_resp) != 1:
             return jsonify({"message": "no user found!"}), 404
@@ -61,17 +61,19 @@ def get_all():
     except Exception as e:
         print("error occurred", e, type(e), str(e))
         return jsonify({"message": str(e)}), 500
+    finally:
+        session.close()
 
 
 @transactions.route("/create-transaction", methods=["POST"])
 def create_transaction(from_acc = None, to_acc = None, amount = None):
     # TODO(ismail): add validation for transaction
     try:
+        session = get_session()
         is_collect = False
         if from_acc:
             is_collect = True
             transaction = Transaction(from_acc=from_acc, to_acc=to_acc, type=TransactionType.TRANSFER, amount=amount, status=TransactionStatus.REVIEW)
-            session = get_session()
             session.add(transaction)
             session.commit()
             # print("completed transaction addition", transaction)
@@ -103,19 +105,21 @@ def create_transaction(from_acc = None, to_acc = None, amount = None):
     except Exception as e:
         print("error occurred", e)
         return jsonify({"message": "error"}), 500
+    finally:
+        session.close()
 
 
 @transactions.route("/approve-transaction", methods=["POST"])
 def approve_transaction(tran_id=None):
     # TODO(ismail): add validation for transaction, check for user role this to be accessed
     try:
+        session = get_session()
         req_data = request.get_json()
         transaction_id = None
         if tran_id:
             transaction_id = tran_id
         else:
             transaction_id = uuid.UUID(req_data.get("transaction_id"))
-        session = get_session()
         res = session.execute(select(Transaction).where(Transaction.id == transaction_id)).all()
         if len(res) == 0:
             return jsonify({"message": "no such transaction exists"})
@@ -153,18 +157,20 @@ def approve_transaction(tran_id=None):
     except Exception as e:
         print("error occurred", traceback.print_exc())
         return jsonify({"message": "error"})
+    finally:
+        session.close()
 
 @transactions.route("/reject-transaction", methods=["POST"])
 def reject_transaction(tran_id=None):
     # TODO(ismail): add validation for transaction, check for user role this to be accessed
     try:
+        session = get_session()
         req_data = request.get_json()
         transaction_id = None
         if tran_id:
             transaction_id = tran_id
         else:
             transaction_id = uuid.UUID(req_data.get("transaction_id"))
-        session = get_session()
         res = session.execute(select(Transaction).where(Transaction.id == transaction_id)).all()
         if len(res) == 0:
             return jsonify({"message": "no such transaction exists"})
@@ -177,12 +183,14 @@ def reject_transaction(tran_id=None):
     except Exception as e:
         print("error occurred", traceback.print_exc())
         return jsonify({"message": "error"})
+    finally:
+        session.close()
 
 @transactions.route("/review-transaction", methods=["POST"])
 def review_transaction():
     try:
-        user_id = uuid.UUID(g.user_id)
         session = get_session()
+        user_id = uuid.UUID(g.user_id)
         user = session.query(User).filter(User.id == user_id, User.deleted_at.is_(None)).first()
         req_data = request.get_json()
         transaction_id = uuid.UUID(req_data.get("transaction_id"))
@@ -220,6 +228,8 @@ def review_transaction():
     except Exception as e:
         print("error occurred", e)
         return jsonify({"message": "internal server error"}), 500
+    finally:
+        session.close()
 
 
 @transactions.route("/get-pending", methods=["GET"])
@@ -231,6 +241,8 @@ def get_pending():
     except Exception as e:
         print("error occurred", e)
         return jsonify({"message": "internal server error"}), 500
+    finally:
+        session.close()
     
 
 @transactions.route("/get-authorized", methods=["GET"])
@@ -243,6 +255,8 @@ def get_authorized_transactions():
     except Exception as e:
         print("error occurred", e)
         return jsonify({"message": "internal server error"}), 500
+    finally:
+        session.close()
     
 
 @transactions.route("/collect-request", methods=["POST"])
@@ -276,12 +290,14 @@ def initiate_collect_request():
     except Exception as e:
         print("error occurred", e)
         return jsonify({"message": "error occurred while initiating collect request"}), 500
+    finally:
+        session.close()
 
 @transactions.route("/collect-request", methods=["GET"])
 def get_collect_requests():
     try:
-        user_id = uuid.UUID(g.user_id)
         session = get_session()
+        user_id = uuid.UUID(g.user_id)
         current_user = session.query(User).get(user_id)
         collect_requests = []
         if current_user.role == Role.MERCHANT:
@@ -304,12 +320,14 @@ def get_collect_requests():
     except Exception as e:
         print("error occurred", e)
         return jsonify({"message": "error occurred while initiating collect request"}), 500
+    finally:
+        session.close()
 
 @transactions.route("/update-collect-request", methods=["POST"])
 def approve_collect_request():
     try:
-        user_id = uuid.UUID(g.user_id)
         session = get_session()
+        user_id = uuid.UUID(g.user_id)
         req_data = request.get_json()
         collect_id = uuid.UUID(req_data.get("id"))
         collect_res = session.query(CollectRequest).get(collect_id)
@@ -324,6 +342,8 @@ def approve_collect_request():
     except Exception as e:
         print("error occurred", e)
         return jsonify({"message": "error occurred while initiating collect request"}), 500
+    finally:
+        session.close()
 
 def add_is_authorized(data, auth_type):
     try:
@@ -344,6 +364,8 @@ def add_is_authorized(data, auth_type):
     except Exception as e:
         print("error occurred during is auth key", e)
         return {}
+    finally:
+        session.close()
 
 def delete_keys(data):
     keys_to_delete = ["pii_id", "pii_type", "password_hash", "_sa_instance_state"]
