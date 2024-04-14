@@ -29,7 +29,11 @@ axiosInstance.interceptors.response.use(
     }
     if (error.response) {
       // Notify specific error message from server response
-      throw new Error(error.response?.data?.message || "Something went wrong");
+      let error_msg = error.response?.data?.message;
+      if (error_msg) {
+        error_msg = error_msg.charAt(0).toUpperCase() + error_msg.slice(1).toLowerCase();
+      }
+      throw new Error(error_msg || "Something went wrong");
     } else if (error.request) {
       // The request was made but no response was received
       throw new Error("Unable to complete the request. Please try again later.");

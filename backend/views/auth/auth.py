@@ -209,7 +209,7 @@ def login():
 
         # If user and password are valid, generate access token
         generate_otp(user_id, OtpSource.LOGIN)
-        return jsonify({"message": "OTP sent to email!"}), 200
+        return jsonify({"message": "OTP sent to your email"}), 200
     except Exception as e:
         session.rollback()
         return jsonify({"message": "An error occurred while processing the request"}), 500
@@ -244,7 +244,7 @@ def generate_otp(user_id=None, otp_source=None):
             send_email(user.email_id, "Login OTP from CyberBank", "Login OTP", "Please use the OTP code provided below to login into your account.", otp)
         else:
             send_email(user.email_id, "Transaction OTP from CyberBank", "Transaction OTP", "Please use the OTP code provided below to verify your transaction.", otp)
-        return jsonify({"message": "OTP sent"})
+        return jsonify({"message": "OTP sent to your email"})
     except Exception as e:
         print("This is the error: ", e)
         return jsonify({"message": "internal server error"}), 500

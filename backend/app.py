@@ -36,7 +36,8 @@ def before_every_request():
             try:
                 current_user = session.query(User).filter(User.id == UUID(identity), User.deleted_at.is_(None)).first()
             except SQLAlchemyError as e:
-                return jsonify({'message': 'Database error occurred'}), 500
+                print("Database error occurred")
+                return jsonify({'message': 'Something went wrong'}), 500
             except Exception as e:
                 return jsonify({'message': 'Something went wrong'}), 500
             if ((identity is None)

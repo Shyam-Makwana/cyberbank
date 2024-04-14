@@ -73,24 +73,27 @@ def create_transaction(user_id = None, from_acc = None, to_acc = None, amount = 
         session = get_session()
         is_collect = False
         if from_acc:
-            _, status = verify_otp(user_id, otp, otp_source)
+            _, status = verify_otp(user_id, otp, otp_source.upper())
             if status != 200:
-                return jsonify({"message": "unsuccesful otp verification"}), 400
+                return jsonify({"message": "Failed to verify OTP"}), 400
             is_collect = True
-            transaction = Transaction(from_acc=from_acc, to_acc=to_acc, type=TransactionType.TRANSFER, amount=amount, status=TransactionStatus.REVIEW)
+            transaction = Transaction(from_acc=from_acc, to_acc=to_acc, type=TransactionType.PAYMENT, amount=amount, status=TransactionStatus.REVIEW)
             session.add(transaction)
             session.commit()
             # print("completed transaction addition", transaction)
-            return transaction.id
+            return [transaction.id, 200]
         user_id = uuid.UUID(g.user_id)
         req_data = request.get_json()
         from_acc = uuid.UUID(req_data.get("from_acc"))
         to_acc = uuid.UUID(req_data.get("to_acc"))
         transaction_type = getattr(TransactionType, req_data.get("type").upper())
         amount = float(req_data.get("amount"))
+        if amount <= 0:
+            print("amount should be greater than 0", amount)
+            return jsonify({"message": "Amount should be greater than 0"}), 400
         status = TransactionStatus.REVIEW
         otp = req_data.get("otp")
-        otp_source = req_data.get("otp_source")
+        otp_source = req_data.get("otp_source").upper()
         if not is_collect:
             acc = session.query(Account).get(from_acc)
             if acc is None or acc.user_id != user_id:
@@ -100,12 +103,12 @@ def create_transaction(user_id = None, from_acc = None, to_acc = None, amount = 
         if transaction_type in [TransactionType.CREDIT, TransactionType.DEBIT] and from_acc != to_acc:
             print("not possible, credit & debit belongs to same account", from_acc, to_acc)
             return jsonify({"message": "Not possible, credit & debit belongs to same account"}), 400
-        if transaction_type == TransactionType.TRANSFER and from_acc == to_acc:
-            print("not possible, transfer should be for different accounts", from_acc, to_acc)
-            return jsonify({"message": "Not possible, transfer should be from different accounts"}), 400
-        _, status = verify_otp(user_id, otp, otp_source)
-        if status != 200:
-            return jsonify({"message": "unsuccesful otp verification"}), 400
+        print(transaction_type, TransactionType.TRANSFER, from_acc, to_acc)
+        if transaction_type in [TransactionType.TRANSFER, TransactionType.PAYMENT] and from_acc == to_acc:
+            return jsonify({"message": "Not possible, transfer & payment should be from different accounts"}), 400
+        _, status_code = verify_otp(user_id, otp, otp_source)
+        if status_code != 200:
+            return jsonify({"message": "Failed to verify OTP"}), 400
         transaction = Transaction(from_acc=from_acc, to_acc=to_acc, type=transaction_type, amount=amount, status=status)
         session = get_session()
         session.add(transaction)
@@ -162,7 +165,7 @@ def approve_transaction(tran_id=None):
             to_account.balance += transaction.amount
             transaction.status = TransactionStatus.SUCCESS
             session.commit()
-        return jsonify({"message": "success"})
+        return jsonify({"message": "Transaction approved"}), 200
     except Exception as e:
         print("error occurred", traceback.print_exc())
         return jsonify({"message": "error"})
@@ -188,7 +191,7 @@ def reject_transaction(tran_id=None):
             return jsonify({"message": "not an in progress transaction!"})
         transaction.status = TransactionStatus.REJECT
         session.commit()
-        return jsonify({"message": "success"})
+        return jsonify({"message": "Transaction rejected"}), 200
     except Exception as e:
         print("error occurred", traceback.print_exc())
         return jsonify({"message": "error"})
@@ -276,29 +279,39 @@ def initiate_collect_request():
         req_data = request.get_json()
         customer_acc = uuid.UUID(req_data.get("customer_account"))
         merchant_acc = uuid.UUID(req_data.get("merchant_account"))
-        amt = float(req_data.get("amount"))
+        amount = float(req_data.get("amount"))
         otp = req_data.get("otp")
         otp_source = req_data.get("otp_source")
-        transaction_id, status = create_transaction(merchant_id, customer_acc, merchant_acc, amt, otp, otp_source)
-        if status != 200:
-            return jsonify({"message": "unsuccesful otp verification"}), 400
+        if amount <= 0:
+            print("amount should be greater than 0", amount)
+            return jsonify({"message": "Amount should be greater than 0"}), 400
         account_res = session.query(Account).get(customer_acc)
         if account_res is None:
             print("no account for customer found")
-            return jsonify({"message": "account doesn't exists"}), 400
+            return jsonify({"message": "Account doesn't exists"}), 400
         customer_id = account_res.user_id
+
+        customer_user = session.query(User).get(customer_id)
+        if customer_user.role == "MERCHANT":
+            return jsonify({"message": "Payment can only be done to customer account"}), 400
+        
         account_res = session.query(Account).get(merchant_acc)
         if account_res is None:
             print("no account for merchant found")
-            return jsonify({"message": "account doesn't exists"}), 400
+            return jsonify({"message": "Account doesn't exists"}), 400
         merchant_id_acc = account_res.user_id
         if merchant_id_acc != merchant_id:
             print("real id se aao merchant babu")
             return jsonify({"message": "please don't mess with the system"}), 400
+    
+        transaction_id, status_code = create_transaction(merchant_id, customer_acc, merchant_acc, amount, otp, otp_source.upper())
+        if status_code != 200:
+            return jsonify({"message": "Failed to verify OTP"}), 400
+        
         collect = CollectRequest(merchant_id=merchant_id, customer_id=customer_id, transaction_id=transaction_id)
         session.add(collect)
         session.commit()
-        return jsonify({"message": "success"}), 200
+        return jsonify({"message": "Transaction in review. Please wait for approval from Customer"}), 200
 
     except Exception as e:
         print("error occurred", e)
@@ -349,9 +362,11 @@ def approve_collect_request():
             print("invalid customer", collect_res, user_id)
         otp = req_data.get("otp")
         otp_source = req_data.get("otp_source")
-        _, status = verify_otp(user_id, otp, otp_source)
-        if status != 200:
-            return jsonify({"message": "unsuccesful otp verification"}), 400
+
+        _, status_code = verify_otp(user_id, otp, otp_source.upper())
+        if status_code != 200:
+            return jsonify({"message": "Failed to verify OTP"}), 400
+        
         if update_type == "APPROVE":
             return approve_transaction(collect_res.transaction_id)
         else:
