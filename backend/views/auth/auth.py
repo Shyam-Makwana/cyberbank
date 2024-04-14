@@ -276,6 +276,16 @@ def verify_otp(user_id = None, otp = None, otp_source=None):
         print("This is the error: ", e)
         return jsonify({"message": "internal server error"}), 500
 
+@auth.route("/random", methods=["POST"])
+def random_func():
+    data = request.get_json()
+    pswd = data["password"]
+    for i in range(0, 10):
+        generate_password_hash(pswd)
+    return jsonify({"message": "generated pass many times"}), 200
+
+    
+
 @auth.route("/verify-login-otp", methods=["POST"])
 def verify_login_otp():
     try:
