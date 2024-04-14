@@ -182,10 +182,6 @@ def reset_password():
         return jsonify({"message": "An error occurred while processing the request"}), 500   
     finally:
         session.close()
-        
-
-
-
 
 @user_info.route("/update-password", methods=["POST"])
 def update_password():

@@ -32,15 +32,15 @@ def before_every_request():
         try:
             verify_jwt_in_request()
             identity = get_jwt_identity()
-            print(identity)
             session = get_session()
             try:
-                current_user = session.query(User).get(UUID(identity))
+                current_user = session.query(User).filter(User.id == UUID(identity), User.deleted_at.is_(None)).first()
             except SQLAlchemyError as e:
                 return jsonify({'message': 'Database error occurred'}), 500
             except Exception as e:
                 return jsonify({'message': 'Something went wrong'}), 500
-            if ((identity is None) 
+            if ((identity is None)
+            or (current_user is None)
             or (current_user.role == "CUSTOMER" and request.path not in (common_paths+customer_paths))
             or (current_user.role == "EMPLOYEE" and request.path not in (common_paths+employee_paths))
             or (current_user.role == "MERCHANT" and request.path not in (common_paths+merchant_paths))
