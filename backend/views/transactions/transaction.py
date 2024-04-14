@@ -5,6 +5,7 @@ from db import get_session
 from sqlalchemy import select, or_, and_
 import uuid
 import traceback
+from views.auth.auth import verify_otp
 
 
 transactions = Blueprint("transactions", __name__)
@@ -66,12 +67,15 @@ def get_all():
 
 
 @transactions.route("/create-transaction", methods=["POST"])
-def create_transaction(from_acc = None, to_acc = None, amount = None):
+def create_transaction(user_id = None, from_acc = None, to_acc = None, amount = None, otp = None, otp_source = None):
     # TODO(ismail): add validation for transaction
     try:
         session = get_session()
         is_collect = False
         if from_acc:
+            _, status = verify_otp(user_id, otp, otp_source)
+            if status != 200:
+                return jsonify({"message": "unsuccesful otp verification"}), 400
             is_collect = True
             transaction = Transaction(from_acc=from_acc, to_acc=to_acc, type=TransactionType.TRANSFER, amount=amount, status=TransactionStatus.REVIEW)
             session.add(transaction)
@@ -85,9 +89,11 @@ def create_transaction(from_acc = None, to_acc = None, amount = None):
         transaction_type = getattr(TransactionType, req_data.get("type").upper())
         amount = float(req_data.get("amount"))
         status = TransactionStatus.REVIEW
+        otp = req_data.get("otp")
+        otp_source = req_data.get("otp_source")
         if not is_collect:
             acc = session.query(Account).get(from_acc)
-            if acc.user_id != user_id:
+            if acc is None or acc.user_id != user_id:
                 print("real account se aao", acc, user_id)
                 return jsonify({"message": "error"}), 400
 
@@ -97,6 +103,9 @@ def create_transaction(from_acc = None, to_acc = None, amount = None):
         if transaction_type == TransactionType.TRANSFER and from_acc == to_acc:
             print("not possible, transfer should be for different accounts", from_acc, to_acc)
             return jsonify({"message": "Not possible, transfer should be from different accounts"}), 400
+        _, status = verify_otp(user_id, otp, otp_source)
+        if status != 200:
+            return jsonify({"message": "unsuccesful otp verification"}), 400
         transaction = Transaction(from_acc=from_acc, to_acc=to_acc, type=transaction_type, amount=amount, status=status)
         session = get_session()
         session.add(transaction)
@@ -268,7 +277,11 @@ def initiate_collect_request():
         customer_acc = uuid.UUID(req_data.get("customer_account"))
         merchant_acc = uuid.UUID(req_data.get("merchant_account"))
         amt = float(req_data.get("amount"))
-        transaction_id = create_transaction(customer_acc, merchant_acc, amt)
+        otp = req_data.get("otp")
+        otp_source = req_data.get("otp_source")
+        transaction_id, status = create_transaction(merchant_id, customer_acc, merchant_acc, amt, otp, otp_source)
+        if status != 200:
+            return jsonify({"message": "unsuccesful otp verification"}), 400
         account_res = session.query(Account).get(customer_acc)
         if account_res is None:
             print("no account for customer found")
@@ -334,6 +347,11 @@ def approve_collect_request():
         update_type = str(req_data.get("update_type")).upper()
         if collect_res.customer_id != user_id:
             print("invalid customer", collect_res, user_id)
+        otp = req_data.get("otp")
+        otp_source = req_data.get("otp_source")
+        _, status = verify_otp(user_id, otp, otp_source)
+        if status != 200:
+            return jsonify({"message": "unsuccesful otp verification"}), 400
         if update_type == "APPROVE":
             return approve_transaction(collect_res.transaction_id)
         else:
