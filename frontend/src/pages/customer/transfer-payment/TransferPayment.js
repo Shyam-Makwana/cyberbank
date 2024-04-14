@@ -85,7 +85,7 @@ const TransferPayment = () => {
 
   const isTransactionValid = transactionType === 'transfer' ? (parseFloat(account["amount"]) <= parseFloat(currentBalance) && parseFloat(account["amount"]) > 0) : parseFloat(account["amount"]) > 0;
 
-  const submitTransaction = useCallback(async () => {
+  const submitTransaction = useCallback(async (otp, otp_source) => {
     try {
       setTransferLoading(true);
       let response;
@@ -94,7 +94,9 @@ const TransferPayment = () => {
           {
             "merchant_account": account["no"],
             "customer_account": toAcc,
-            "amount": parseFloat(account["amount"])
+            "amount": parseFloat(account["amount"]),
+            "otp": otp,
+            "otp_source": otp_source
           }
         );
       }
@@ -104,11 +106,14 @@ const TransferPayment = () => {
             "from_acc": account["no"],
             "to_acc": toAcc,
             "amount": parseFloat(account["amount"]),
-            "type": transactionType
+            "type": transactionType,
+            "otp": otp,
+            "otp_source": otp_source
           }
         );
       }
       notifySuccess(response?.data?.message || "Success");
+      setShowTransactionOTPDialog(false);
       handleCancelClick();
       setReFetch(!reFetch);
     } catch (error) {
@@ -162,7 +167,7 @@ const TransferPayment = () => {
 
   return (
     <>
-      {showTransactionOTPDialog && <TransactionOTPDialog onVerified={submitTransaction} showTransactionOTPDialog={showTransactionOTPDialog} setShowTransactionOTPDialog={setShowTransactionOTPDialog} otpSource={"Transaction"} />}
+      {showTransactionOTPDialog && <TransactionOTPDialog onVerified={submitTransaction} transferLoading={transferLoading} setTransferLoading={setTransferLoading} showTransactionOTPDialog={showTransactionOTPDialog} setShowTransactionOTPDialog={setShowTransactionOTPDialog} otpSource={"Transaction"} />}
       {loading && <Box mt={5}><Loading /></Box>}
       {data &&
         <Card sx={{ p: 3, mt: 5, borderRadius: "7px", maxWidth: 350, display: "flex", flexDirection: "column", alignItems: "center" }}>
@@ -261,11 +266,11 @@ const TransferPayment = () => {
             <LoadingButton
               variant="contained"
               onClick={() => setShowTransactionOTPDialog(true)}
-              disabled={!isTransactionValid}
+              disabled={!toAcc || !isTransactionValid}
               loading={transferLoading}
               sx={{ ...buttonTheme }}
             >
-              {transactionType.charAt(0).toUpperCase() + transactionType.slice(1)}
+              {transactionType}
             </LoadingButton>
           </Box>
         </Card >

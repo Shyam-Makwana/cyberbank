@@ -8,10 +8,9 @@ import OtpInput from 'react-otp-input';
 import { notifySuccess, notifyError } from "../toast/ToastFunc";
 
 const TransactionOTPDialog = (props) => {
-  const { onVerified, showTransactionOTPDialog, setShowTransactionOTPDialog, otpSource } = props;
+  const { onVerified, transferLoading, setTransferLoading, showTransactionOTPDialog, setShowTransactionOTPDialog, otpSource } = props;
   const [otp, setOtp] = useState('');
   const [showWarning, setShowWarning] = useState(true);
-  const [loading, setLoading] = useState(false);
 
   const theme = useTheme();
 
@@ -30,7 +29,7 @@ const TransactionOTPDialog = (props) => {
   }, [setShowTransactionOTPDialog]);
 
   const generateOTP = useCallback(async () => {
-    setLoading(true);
+    setTransferLoading(true);
     try {
       const response = await axiosInstance.post('/auth/generate-otp', {
         "otp_source": otpSource,
@@ -40,26 +39,31 @@ const TransactionOTPDialog = (props) => {
     } catch (error) {
       notifyError(error.message || "Something went wrong");
     } finally {
-      setLoading(false);
+      setTransferLoading(false);
     }
-  }, [otpSource]);
+  }, [otpSource, setTransferLoading]);
 
-  const verifyOTP = useCallback(async () => {
-    setLoading(true);
-    try {
-      const response = await axiosInstance.post('/auth/verify-otp', {
-        "otp": otp,
-        "otp_source": otpSource,
-      });
-      setShowTransactionOTPDialog(false);
-      notifySuccess(response?.data?.message || "Success");
-      onVerified();
-    } catch (error) {
-      notifyError(error.message || "Something went wrong");
-    } finally {
-      setLoading(false);
-    }
-  }, [onVerified, otp, otpSource, setShowTransactionOTPDialog]);
+  // const verifyOTP = useCallback(async () => {
+  //   onVerified(otp, otpSource);
+  //   setOtp('');
+  // }, [onVerified, otp, otpSource]);
+
+  // const verifyOTP = useCallback(async () => {
+  //   setTransferLoading(true);
+  //   try {
+  //     const response = await axiosInstance.post('/auth/verify-otp', {
+  //       "otp": otp,
+  //       "otp_source": otpSource,
+  //     });
+  //     setShowTransactionOTPDialog(false);
+  //     notifySuccess(response?.data?.message || "Success");
+  //     onVerified();
+  //   } catch (error) {
+  //     notifyError(error.message || "Something went wrong");
+  //   } finally {
+  //     setTransferLoading(false);
+  //   }
+  // }, [onVerified, otp, otpSource, setShowTransactionOTPDialog]);
 
   return (
     <Dialog open={showTransactionOTPDialog}>
@@ -94,11 +98,11 @@ const TransactionOTPDialog = (props) => {
               onClick={() => generateOTP()}
               loadingPosition="start"
               startIcon={<Send />}
-              disabled={loading}
-              loading={loading}
+              disabled={transferLoading}
+              loading={transferLoading}
               sx={{ ...buttonTheme }}
             >
-              {loading ? "Sending" : "Send OTP"}
+              {transferLoading ? "Sending" : "Send OTP"}
             </LoadingButton>
           </>
         ) : (
@@ -106,14 +110,14 @@ const TransactionOTPDialog = (props) => {
             <Button onClick={() => closeDialogBox()} startIcon={<Close />} sx={{ mr: 1, color: theme.mainColor }}>Cancel</Button>
             <LoadingButton
               variant="contained"
-              onClick={() => verifyOTP()}
+              onClick={() => onVerified(otp, otpSource)}
               loadingPosition="start"
               startIcon={<Verified />}
-              disabled={loading}
-              loading={loading}
+              disabled={otp.length !== 6 || transferLoading}
+              loading={transferLoading}
               sx={{ ...buttonTheme }}
             >
-              {loading ? "Verifying" : "Verify OTP"}
+              {transferLoading ? "Verifying" : "Verify OTP"}
             </LoadingButton>
           </>
         )}

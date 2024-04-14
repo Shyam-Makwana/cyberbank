@@ -17,7 +17,7 @@ const TransactionRequest = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [reFetch, setReFetch] = useState(false);
-  const [actionLoading, setActionLoading] = useState(false);
+  const [transferLoading, setTransferLoading] = useState(false);
   const [showTransactionOTPDialog, setShowTransactionOTPDialog] = useState(false);
   const [updTrans, setUpdTrans] = useState({ id: '', update_type: '' });
 
@@ -48,19 +48,25 @@ const TransactionRequest = () => {
     setShowTransactionOTPDialog(true);
   }, []);
 
-  const updateTransaction = useCallback(async (id, update_type) => {
+  const updateTransaction = useCallback(async (otp, otp_source) => {
     try {
-      setActionLoading(true);
-      const response = await axiosInstance.post('/transaction/update-collect-request', { id: updTrans.id, update_type: updTrans.update_type });
+      setTransferLoading(true);
+      const response = await axiosInstance.post('/transaction/update-collect-request', {
+        id: updTrans.id,
+        update_type: updTrans.update_type,
+        "otp": otp,
+        "otp_source": otp_source
+      });
       notifySuccess(response?.data?.message || "Success");
+      setShowTransactionOTPDialog(false);
       setUpdTrans({ id: '', update_type: '' });
       setReFetch(!reFetch);
     } catch (error) {
       notifyError(error.message || "Something went wrong");
     } finally {
-      setActionLoading(false);
+      setTransferLoading(false);
     }
-  }, [reFetch, setActionLoading, setReFetch, updTrans]);
+  }, [reFetch, setTransferLoading, setReFetch, updTrans]);
 
   useEffect(() => {
     const getData = async () => {
@@ -79,7 +85,7 @@ const TransactionRequest = () => {
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", my: 3 }}>
-      {showTransactionOTPDialog && <TransactionOTPDialog onVerified={updateTransaction} showTransactionOTPDialog={showTransactionOTPDialog} setShowTransactionOTPDialog={setShowTransactionOTPDialog} otpSource={"Transaction"} />}
+      {showTransactionOTPDialog && <TransactionOTPDialog onVerified={updateTransaction} transferLoading={transferLoading} setTransferLoading={setTransferLoading} showTransactionOTPDialog={showTransactionOTPDialog} setShowTransactionOTPDialog={setShowTransactionOTPDialog} otpSource={"Transaction"} />}
       <Typography variant="h5" sx={{ mb: 2, color: theme.mainColor }}>Transaction Request</Typography>
       <TransactionTable
         data={data}
@@ -87,7 +93,7 @@ const TransactionRequest = () => {
         loading={loading}
         setReFetch={setReFetch}
         updateTransaction={updateTransaction}
-        actionLoading={actionLoading}
+        transferLoading={transferLoading}
         isCustomerTransactionRequest={true}
         isMerchantTransactionRequest={isMerchant}
         updateOTPDialog={updateOTPDialog}

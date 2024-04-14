@@ -50,7 +50,7 @@ const TransactionOTPDialog = (props) => {
           onClick={() => verifyOTP()}
           loadingPosition="start"
           startIcon={<Verified />}
-          disabled={otpLoading}
+          disabled={otp.length !== 6 || otpLoading}
           loading={otpLoading}
           sx={{ ...buttonTheme }}
         >

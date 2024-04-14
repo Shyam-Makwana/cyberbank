@@ -70,7 +70,7 @@ const SideBar = () => {
 
     return (
         <Box sx={{ display: "flex", height: 'calc(100vh - 65px)' }}>
-            <Sidebar collapsed={collapsed} width="15%" sx={{ height: '100%', overflow: 'hidden' }}>
+            <Sidebar collapsed={collapsed} width="300px" sx={{ height: '100%', overflow: 'hidden' }}>
                 <Stack
                     direction="row"
                     sx={{
@@ -128,7 +128,7 @@ const SideBar = () => {
                 justifyContent: "center",
                 alignItems: "flex-start",
                 flexGrow: 1,
-                width:"85%",
+                // width:"85%",
                 backgroundColor: "#EFEFEF",
                 overflow: 'auto',
             }}>
