@@ -143,7 +143,7 @@ const Profile = (props) => {
 
               <Grid item xs={12} sm={3}>{renderTextField('First Name', 'first_name', !editMode)}</Grid>
               <Grid item xs={12} sm={3}>{renderTextField('Last Name', 'last_name', !editMode)}</Grid>
-              <Grid item xs={12} sm={3}>{renderTextField('Mobile No', 'mobile_no', !editMode)}</Grid>
+              <Grid item xs={12} sm={3}>{renderTextField('Mobile No', 'mobile_no', true)}</Grid>
 
               <Grid item xs={12} sm={3}>{renderTextField('DOB', 'dob', true)}</Grid>
               <Grid item xs={12} sm={3}>{renderTextField('Address', 'address', !editMode)}</Grid>
