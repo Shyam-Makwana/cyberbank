@@ -6,7 +6,6 @@ non_token_paths = [
     "/api/customer/user-info/reset-password",
     "/api/auth/verify-login-otp",
     "/api/customer/user-info/contact",
-    "/api/auth/random"
 ]
 
 common_paths = [
