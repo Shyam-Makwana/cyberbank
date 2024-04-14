@@ -93,10 +93,10 @@ def create_transaction(from_acc = None, to_acc = None, amount = None):
 
         if transaction_type in [TransactionType.CREDIT, TransactionType.DEBIT] and from_acc != to_acc:
             print("not possible, credit & debit belongs to same account", from_acc, to_acc)
-            return jsonify({"message": "Not possible, credit & debit belongs to same account"}), 200
+            return jsonify({"message": "Not possible, credit & debit belongs to same account"}), 400
         if transaction_type == TransactionType.TRANSFER and from_acc == to_acc:
             print("not possible, transfer should be for different accounts", from_acc, to_acc)
-            return jsonify({"message": "Not possible, transfer should be for different accounts"}), 200
+            return jsonify({"message": "Not possible, transfer should be from different accounts"}), 400
         transaction = Transaction(from_acc=from_acc, to_acc=to_acc, type=transaction_type, amount=amount, status=status)
         session = get_session()
         session.add(transaction)

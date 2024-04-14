@@ -110,8 +110,8 @@ export const AuthProvider = ({ children }) => {
     catch (error) {
       logout();
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [logout]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <AuthContext.Provider value={{ user, token, login, logout, isAppRendered }}>
