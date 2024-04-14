@@ -88,7 +88,8 @@ const SideBar = () => {
                     {collapsed ?
                         <IconButton onClick={() => setCollapsed(!collapsed)}>
                             <MenuClose sx={{ color: "black", pl: 1.5, fontSize: 28 }} />
-                        </IconButton> : <IconButton onClick={() => setCollapsed(!collapsed)}>
+                        </IconButton> :
+                        <IconButton onClick={() => setCollapsed(!collapsed)}>
                             <MenuOpen sx={{ color: "black", fontSize: 28 }} />
                         </IconButton>
                     }
@@ -96,28 +97,27 @@ const SideBar = () => {
                 <Menu
                     menuItemStyles={{
                         button: {
-                            // backgroundColor: 'red',
                             '&:hover': {
-                                backgroundColor: 'lightgrey',
+                                backgroundColor: '#e6e6e6',
                             },
                         },
                     }}
                 >
-                    {menus.map((menu) => {
+                    {menus.map((menu, index) => {
                         return (
-                            <>
-                                <div key={menu}>
-                                    <Divider />
-                                    <MenuItem
-                                        key={menu}
-                                        icon={getMenuIcon(menu)}
-                                        onClick={() => setActiveComponent(menu)}
-                                        rootStyles={{ fontSize: 19 }}
-                                    >
-                                        {menu}
-                                    </MenuItem>
-                                </div>
-                            </>
+                            <div key={index}>
+                                <Divider />
+                                <MenuItem
+                                    icon={getMenuIcon(menu)}
+                                    onClick={() => setActiveComponent(menu)}
+                                    rootStyles={{
+                                        fontSize: 19,
+                                        backgroundColor: menu === activeComponent ? "lightgrey" : ""
+                                    }}
+                                >
+                                    {menu}
+                                </MenuItem>
+                            </div>
                         )
                     })}
                     <Divider />
@@ -128,7 +128,6 @@ const SideBar = () => {
                 justifyContent: "center",
                 alignItems: "flex-start",
                 flexGrow: 1,
-                // width:"85%",
                 backgroundColor: "#EFEFEF",
                 overflow: 'auto',
             }}>

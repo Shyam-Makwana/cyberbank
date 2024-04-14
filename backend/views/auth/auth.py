@@ -345,7 +345,7 @@ def authorize_profile_transaction():
                 print("adding new auth obj", auth_obj)
                 session.add(auth_obj)
                 session.commit()
-                return jsonify({"message": "success"}), 200
+                return jsonify({"message": "Transaction authorized"}), 200
 
         elif auth_type == "PROFILE":
             id = UUID(data.get("id"))
@@ -358,7 +358,7 @@ def authorize_profile_transaction():
                 print("adding new auth obj", auth_obj)
                 session.add(auth_obj)
                 session.commit()
-                return jsonify({"message": "success"}), 200
+                return jsonify({"message": "Profile authorized"}), 200
         else:
             auth_entry = session.query(Authorized).filter(Authorized.user_id == user_id)
             if auth_entry is not None:
@@ -366,7 +366,7 @@ def authorize_profile_transaction():
             auth_obj = Authorized(review_id=user_id, auth_type=AuthorizedType.DELETE, authorized_by=user_id)
             session.add(auth_obj)
             session.commit()
-            return jsonify({"message": "success"}), 200
+            return jsonify({"message": "Delete profile request initiated. Please wait for approval."}), 200
 
     except Exception as e:
         print("This is the error: ", e)
