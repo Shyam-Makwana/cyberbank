@@ -224,7 +224,7 @@ def review_transaction():
 
             transaction.reviewed_status = ReviewStatus.PENDING
             session.commit()
-            return jsonify({"message": "success"}), 200
+            return jsonify({"message": "Transaction in review state"}), 200
         elif user.role == Role.MANAGER or user.role == Role.EMPLOYEE:
             print("inside for manager")
             transaction = session.query(Transaction).filter(Transaction.id == transaction_id, Transaction.deleted_at.is_(None)).first()
@@ -236,7 +236,7 @@ def review_transaction():
             transaction.reviewed_status = ReviewStatus.COMPLETED
             session.add(transaction)
             session.commit()
-            return jsonify({"message": "success"}), 200
+            return jsonify({"message": "Transaction reviewed"}), 200
     except Exception as e:
         print("error occurred", e)
         return jsonify({"message": "internal server error"}), 500

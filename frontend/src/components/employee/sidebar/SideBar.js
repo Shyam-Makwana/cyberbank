@@ -91,28 +91,27 @@ const SideBar = () => {
                 <Menu
                     menuItemStyles={{
                         button: {
-                            // backgroundColor: 'red',
                             '&:hover': {
-                                backgroundColor: 'lightgrey',
+                                backgroundColor: '#e6e6e6',
                             },
                         },
                     }}
                 >
-                    {menus.map((menu) => {
+                    {menus.map((menu, index) => {
                         return (
-                            <>
-                                <div key={menu}>
-                                    <Divider />
-                                    <MenuItem
-                                        key={menu}
-                                        icon={getMenuIcon(menu)}
-                                        onClick={() => setActiveComponent(menu)}
-                                        rootStyles={{ fontSize: 19 }}
-                                    >
-                                        {menu}
-                                    </MenuItem>
-                                </div>
-                            </>
+                            <div key={index}>
+                                <Divider />
+                                <MenuItem
+                                    icon={getMenuIcon(menu)}
+                                    onClick={() => setActiveComponent(menu)}
+                                    rootStyles={{
+                                        fontSize: 19,
+                                        backgroundColor: menu === activeComponent ? "lightgrey" : ""
+                                    }}
+                                >
+                                    {menu}
+                                </MenuItem>
+                            </div>
                         )
                     })}
                     <Divider />
