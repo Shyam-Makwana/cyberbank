@@ -250,11 +250,16 @@ def generate_otp(user_id=None, otp_source=None):
         return jsonify({"message": "internal server error"}), 500
 
 @auth.route("/verify-otp", methods=["POST"])
-def verify_otp():
+def verify_otp(user_id = None, otp = None, otp_source=None):
     try:
         data = request.get_json()
-        user_id, otp_source = uuid.UUID(g.user_id), OtpSource(data.get("otp_source").upper())
-        req_otp = data.get("otp")
+        if user_id is not None:
+            req_otp = otp
+            otp_source = OtpSource(otp_source)
+        else:
+            user_id = uuid.UUID(g.user_id)
+            otp_source = OtpSource(data.get("otp_source").upper())
+            req_otp = data.get("otp")
         session = get_session()
         res = session.execute(select(OTP).where(and_(OTP.user_id == user_id, OTP.otp_source == otp_source, OTP.deleted == None))).all()
         if len(res) == 0:
@@ -266,7 +271,7 @@ def verify_otp():
             return jsonify({"message": "Failed to verify OTP"}), 404
         otp_obj.deleted = True
         session.commit()
-        return jsonify({"message": "OTP verified"})
+        return jsonify({"message": "OTP verified"}), 200
     except Exception as e:
         print("This is the error: ", e)
         return jsonify({"message": "internal server error"}), 500
