@@ -18,6 +18,7 @@ common_paths = [
 ]
 
 customer_paths = [
+    "/api/auth/random",
     "/api/auth/generate-otp",
     "/api/auth/verify-otp",
     "/api/auth/authorize-profile-transaction",
