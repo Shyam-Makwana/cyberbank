@@ -6,6 +6,7 @@ non_token_paths = [
     "/api/customer/user-info/reset-password",
     "/api/auth/verify-login-otp",
     "/api/customer/user-info/contact",
+    "/api/auth/random"
 ]
 
 common_paths = [
@@ -18,7 +19,6 @@ common_paths = [
 ]
 
 customer_paths = [
-    "/api/auth/random",
     "/api/auth/generate-otp",
     "/api/auth/verify-otp",
     "/api/auth/authorize-profile-transaction",
