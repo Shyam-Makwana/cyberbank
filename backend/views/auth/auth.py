@@ -360,9 +360,9 @@ def authorize_profile_transaction():
                 session.commit()
                 return jsonify({"message": "Profile authorized"}), 200
         else:
-            auth_entry = session.query(Authorized).filter(Authorized.user_id == user_id)
+            auth_entry = session.query(Authorized).filter(Authorized.review_id == user_id, Authorized.auth_type == AuthorizedType.DELETE).first()
             if auth_entry is not None:
-                return jsonify({"message": "already exists!"}), 400
+                return jsonify({"message": "Delete request already in review"}), 400
             auth_obj = Authorized(review_id=user_id, auth_type=AuthorizedType.DELETE, authorized_by=user_id)
             session.add(auth_obj)
             session.commit()
