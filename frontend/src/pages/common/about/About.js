@@ -1,12 +1,13 @@
 import { Box, Typography, Grid, Button } from "@mui/material";
-import about from "../../../assests/images/about.jpg"; 
-import { useNavigate } from "react-router-dom"; 
+import about from "../../../assests/images/about.jpg";
+import { useNavigate } from "react-router-dom";
+import useAuth from "../../../hooks/useAuth";
 
 const AboutUs = () => {
-  
-  const navigate= useNavigate()
 
-  
+  const navigate = useNavigate()
+  const { token } = useAuth();
+
   return (
     <Grid
       container
@@ -49,20 +50,36 @@ const AboutUs = () => {
             future of stability and security with Cyberbank, your partner in
             financial resilience.
           </Typography>
-          <Button
-            variant="contained"
-            color="primary"
-            sx={{
-              alignSelf: "start",
-              backgroundColor: "#990000", // Apply the custom color here
-              "&:hover": {
-                backgroundColor: "#7a0000", // Darken the color slightly on hover
-              },
-            }}
-            onClick={() => navigate("/sign-up")}
-          >
-            Sign Up for Free
-          </Button>
+          {token
+            ?
+            <Button
+              variant="contained"
+              color="primary"
+              sx={{
+                alignSelf: "start",
+                backgroundColor: "#990000", // Apply the custom color here
+                "&:hover": {
+                  backgroundColor: "#7a0000", // Darken the color slightly on hover
+                },
+              }}
+              onClick={() => navigate("/banking")}
+            >
+              Banking
+            </Button> :
+            <Button
+              variant="contained"
+              color="primary"
+              sx={{
+                alignSelf: "start",
+                backgroundColor: "#990000", // Apply the custom color here
+                "&:hover": {
+                  backgroundColor: "#7a0000", // Darken the color slightly on hover
+                },
+              }}
+              onClick={() => navigate("/sign-up")}
+            >
+              Sign Up for Free
+            </Button>}
           <Button
             variant="contained"
             color="primary"
