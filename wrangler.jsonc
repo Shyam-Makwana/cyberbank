@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cyberbank",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "cyberbank", "database_id": "23facbd9-bf59-417f-8c01-2e44ced9917b", "migrations_dir": "migrations" }],
+  "triggers": { "crons": ["*/10 * * * *", "0 10 * * *"] },
+  "routes": [{ "pattern": "cyberbank.shyammakwana.com", "custom_domain": true }],
+  "vars": { "APP_URL": "https://cyberbank.shyammakwana.com", "MAIL_FROM": "CyberBank <cyberbank@shyammakwana.com>", "MAIL_REPLY_TO": "hello@shyammakwana.com" },
+  "observability": { "enabled": true }
+}
